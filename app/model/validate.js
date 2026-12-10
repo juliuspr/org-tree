@@ -180,6 +180,16 @@ function relationshipNotes({ relationships }, report) {
   }
 }
 
+function positionsAreValid({ nodes }, report) {
+  const finite = (v) => typeof v === 'number' && Number.isFinite(v);
+  for (const { id, position } of nodes) {
+    if (position === undefined) continue;
+    const ok = position !== null && typeof position === 'object' && !Array.isArray(position) &&
+      finite(position.x) && finite(position.y);
+    if (!ok) report('invalid-position', 'error.invalidPosition', { id });
+  }
+}
+
 const RULES = [
   uniqueIds,
   knownKinds,
@@ -196,4 +206,5 @@ const RULES = [
   membershipFunctions,
   relationshipNotes,
   ...SIGNAL_RULES,
+  positionsAreValid,
 ];

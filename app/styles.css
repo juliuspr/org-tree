@@ -120,6 +120,15 @@ html, body { margin: 0; height: 100%; }
 .node-body .shape { fill: var(--body); stroke: var(--body-stroke); }
 .node-stakeholder .shape { fill: var(--stakeholder); stroke: var(--stakeholder-stroke); stroke-dasharray: 5 3; }
 
+/* Pinned positions */
+.canvas.editable .node { cursor: grab; }
+.canvas.editable .node.dragging { cursor: grabbing; }
+.node.dragging .shape { filter: drop-shadow(0 3px 6px rgb(0 0 0 / 0.25)); }
+.pin-marker circle { fill: var(--accent); stroke: #fff; stroke-width: 1.5; }
+.pin-marker .pin-head { fill: #fff; stroke: none; }
+.canvas.editable .pin-marker { cursor: pointer; }
+.canvas.editable .pin-marker:hover circle:first-child { fill: var(--error-ink); }
+
 .body-type rect { fill: var(--body-stroke); }
 .body-type text { font-size: 10px; font-weight: 600; fill: #fff; }
 

@@ -171,7 +171,7 @@ function drawNode(node, x, y, { selected = false, group } = {}) {
   return s(
     'g',
     {
-      class: `node node-${node.kind}${selected ? ' selected' : ''}`,
+      class: `node node-${node.kind}${selected ? ' selected' : ''}${node.position ? ' pinned' : ''}`,
       transform: `translate(${x},${y})`,
       'data-id': node.id,
       ...group?.attrs,
@@ -182,6 +182,18 @@ function drawNode(node, x, y, { selected = false, group } = {}) {
     s('text', { class: 'node-kind', y: H / 2 - 9, 'dominant-baseline': 'middle' }, kindLabel),
     tag && bodyTypeTag(node.bodyType),
     ...(group?.badges ?? []),
+    node.position && pinMarker(),
+  );
+}
+
+/** Marks a pinned Node (one with a stored position) at its bottom-right corner. */
+function pinMarker() {
+  return s(
+    'g',
+    { class: 'pin-marker edit-only', transform: `translate(${W / 2 - 4},${H / 2 - 4})` },
+    s('title', {}, t('pin.marker')),
+    s('circle', { r: 8 }),
+    s('circle', { class: 'pin-head', r: 3 }),
   );
 }
 

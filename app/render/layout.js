@@ -26,7 +26,9 @@ export function layoutScenario(scenario) {
   const positions = new Map();
   const links = [];
   layoutTree({ ...scenario, nodes: inTree }, positions, links);
-  const band = layoutStakeholderBand(nodes.filter((n) => n.kind === 'stakeholder'), positions);
+  // A pinned Stakeholder has left the band, so the band only holds the others.
+  const band = layoutStakeholderBand(nodes.filter((n) => n.kind === 'stakeholder' && !n.position), positions);
+  applyPins(nodes, positions);
   return { positions, links, band };
 }
 
@@ -61,4 +63,11 @@ function layoutStakeholderBand(stakeholders, positions) {
   const width = stakeholders.length * step - GAP_X + 2 * BAND_PADDING;
   const height = NODE_HEIGHT + 2 * BAND_PADDING;
   return { x: left - NODE_WIDTH / 2 - BAND_PADDING, y: y - height / 2, width, height };
+}
+
+/** Pinned Nodes are drawn at their stored position instead of the automatic one. */
+function applyPins(nodes, positions) {
+  for (const { id, position } of nodes) {
+    if (position) positions.set(id, { x: position.x, y: position.y });
+  }
 }

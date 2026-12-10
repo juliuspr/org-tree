@@ -16,6 +16,7 @@ import { createNodeEditor } from './node-editor.js';
 import { createPresentation } from './presentation.js';
 import { relationshipToggles } from './relationship-toggles.js';
 import { createSignalEditor } from './signal-editor.js';
+import { enablePinning } from './pinning.js';
 
 export async function showScenario(container, id) {
   const title = h('h1', {}, '');
@@ -101,6 +102,10 @@ export async function showScenario(container, id) {
       onShow: () => draw(session.scenario),
     });
   }
+  // Pinned positions (#9): drag a Node to pin it, press its marker to unpin.
+  // Presentation mode switches it off, as read-only mode does.
+  const pin = () => enablePinning({ svg, layer, viewport, session, preview: draw });
+  let disablePinning = pin();
 
   presentation = createPresentation({
     svg,
@@ -109,6 +114,10 @@ export async function showScenario(container, id) {
     panelHost: workspace,
     cardHost: canvasWrap,
     onChange: () => draw(session.scenario),
+    onToggle(active) {
+      disablePinning();
+      disablePinning = active ? () => {} : pin();
+    },
   });
 
   draw(scenario);
@@ -117,6 +126,7 @@ export async function showScenario(container, id) {
   return () => {
     stopGroupHover();
     stopListening();
+    disablePinning();
     editor?.destroy();
     signals?.destroy();
     presentation.destroy();

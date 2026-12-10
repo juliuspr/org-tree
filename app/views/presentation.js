@@ -38,11 +38,13 @@ const CLICK_SLOP = 4; // px the pointer may move and still count as a click
  *   panelHost: Element,           where the Signals panel goes
  *   cardHost: Element,            where the Node card goes (over the canvas)
  *   onChange: () => void,         what to draw changed (to redraw)
+ *   onToggle?: (active) => void,  presentation mode was switched on or off
+ *                                 (to switch off editing gestures such as dragging)
  * }} options
  * Returns { active, view, refresh(scenario), destroy() }; `view` is the view
  * state to draw with while presenting: { selected, pathways }.
  */
-export function createPresentation({ svg, scenario, toolbarHost, panelHost, cardHost, onChange }) {
+export function createPresentation({ svg, scenario, toolbarHost, panelHost, cardHost, onChange, onToggle }) {
   let active = false;
   let state = startPresentation();
   let playing = null; // interval id while playing
@@ -85,6 +87,7 @@ export function createPresentation({ svg, scenario, toolbarHost, panelHost, card
     } else {
       panel.remove();
     }
+    onToggle?.(active);
     redraw();
   }
 

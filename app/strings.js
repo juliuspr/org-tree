@@ -269,6 +269,11 @@ const en = {
   'present.card': 'Node details',
   'present.members': 'Members',
   'present.noHops': 'This Pathway has no Hops yet.',
+
+  // Pinned positions
+  'error.invalidPosition': ({ id }) =>
+    `Node "${id}" has an invalid position: it must be { "x": number, "y": number }.`,
+  'pin.marker': 'Pinned position. Click this marker to unpin and return to the automatic layout.',
 };
 
 const dictionaries = { en };

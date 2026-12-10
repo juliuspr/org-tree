@@ -42,3 +42,4 @@ export {
   updateSignal,
 } from './signals.js';
 export { isLeadershipGroup, LEADERSHIP_GROUP_TYPE, membersOf } from './groups.js';
+export { pinNode, unpinNode } from './positions.js';
