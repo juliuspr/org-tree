@@ -177,6 +177,13 @@ const en = {
   'rel.refused.invalid-membership': () => 'A Membership goes from a Role to a Body or a Unit.',
   'pick.cancel': 'Cancel',
   'pick.done': 'Done',
+
+  // Live updates and data broken on disk
+  'live.invalidHint': 'Changes are only saved once the Scenario has no errors. Fix them here or in the data files.',
+  'live.fileProblems': 'This Scenario’s data files cannot be read:',
+  'live.fileProblemsHint':
+    'Fix the files on disk (see docs/data-format.md); this page updates as soon as they are fixed. Until then nothing can be saved here.',
+  'live.saveBlocked': 'Not saved: this Scenario’s data files must be fixed first.',
 };
 
 const dictionaries = { en };

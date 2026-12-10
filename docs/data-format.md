@@ -196,3 +196,12 @@ The page saves every edit at once by sending the whole changed file to the serve
 3. **Writes the file** in one step (written to a temporary file, then renamed) as JSON indented by two spaces, and answers with the new version.
 
 Deleting a Node changes two files: the page first writes `relationships.json` without the Node's Relationships, then `nodes.json` without the Node, so the data on disk is valid after each write. When editing by hand, make the same change in both files.
+
+## Live updates and editing by hand
+
+The server watches the data folder. When a file changes, whoever changed it (Claude, an editor, `git checkout`), it announces the change on an event stream (`GET /api/events`, server-sent events): `event: change` with `{ "scenario": "<id>", "file": "<nodes|relationships|signals>", "version": "<token>" }` (`version` is `null` if the file was deleted), or `{ "index": true }` when `scenarios.json` changed. A new connection first gets `event: ready`. An open page reloads the Scenario when a file's version differs from the one it holds, keeping its view position and selected Node, so edits made by hand appear within a moment.
+
+If a hand edit leaves the data broken, the page still shows the Scenario as far as it can and lists the problems in readable form:
+
+- **A rule is broken** (e.g. a Relationship points at a Node that does not exist): the Scenario is drawn and the broken rules are listed. A change made in the page is only saved if the Scenario has no errors afterwards, so fix the errors by hand or with one edit in the page that removes them all.
+- **A file is not valid JSON or does not have the expected shape**: reading the Scenario gives that file `content: null`, its `version`, and an `error` with a readable `message`; the page draws the Scenario without it, says which file is broken, and saves nothing until the file is fixed (saving would replace the broken file). Once the file is fixed on disk the page updates by itself.

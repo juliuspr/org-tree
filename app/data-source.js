@@ -5,6 +5,7 @@
 // A static source returns the same shapes as the API, so views don't care
 // which one they read from. It has no version tokens: it cannot write.
 import { SCENARIO_FILES } from './model/index.js';
+import { t } from './strings.js';
 
 /**
  * Whether our server's API answers at `origin`. A static host answers the
@@ -74,9 +75,20 @@ export function createStaticSource(dataUrl, fetchFn = globalThis.fetch) {
       for (const file of SCENARIO_FILES) {
         const res = await fetchFn(fileUrl(id, file));
         if (res.status !== 404 && !res.ok) throw new Error(`${file}.json: ${res.status} ${res.statusText}`);
-        files[file] = { version: null, content: res.ok ? await res.json() : null };
+        files[file] = res.ok ? await parseFile(file, res) : { version: null, content: null };
       }
       return { id, name: entry.name, description: entry.description ?? '', files };
     },
   };
+}
+
+/** A file's { version: null, content }, or a readable error if it is not valid JSON (as the API gives it). */
+async function parseFile(file, res) {
+  const text = await res.text();
+  try {
+    return { version: null, content: JSON.parse(text) };
+  } catch {
+    const params = { file };
+    return { version: null, content: null, error: { code: 'unreadable-file', params, message: t('error.unreadableFile', params) } };
+  }
 }

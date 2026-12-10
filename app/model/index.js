@@ -24,3 +24,4 @@ export {
   removeRelationship,
   updateRelationship,
 } from './relationships.js';
+export { checkScenarioFiles } from './check-files.js';

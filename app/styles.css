@@ -345,3 +345,6 @@ dialog::backdrop { background: rgb(0 0 0 / 0.3); overflow: hidden; overscroll-be
 .overlay-labels { pointer-events: none; }
 .side-panel .rel-add .inline-add { display: grid; justify-items: start; }
 .side-panel .rel-add select { width: 100%; }
+
+/* Live updates: data broken on disk (#3) */
+.error .hint { margin: 0.4rem 0 0; font-size: 0.9em; }

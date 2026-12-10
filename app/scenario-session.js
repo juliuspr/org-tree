@@ -12,8 +12,18 @@
 //
 // Writes run one at a time; edits made during a write are coalesced into the
 // next one. No Save button anywhere.
+//
+// Live updates (#3): `diskChanged` takes the server's change events. Once
+// the session's own writes have settled, it reloads the Scenario if the
+// file's version differs from the one it holds (so its own saves are
+// ignored) and reports the fresh Scenario through `onChange`.
+//
+// Data broken on disk (e.g. by a hand edit) is shown as far as possible,
+// with readable `problems`. If a whole file could not be used, edits are not
+// saved, since saving would replace that file.
 import { readScenario, writeScenarioFile } from './api.js';
-import { SCENARIO_FILES, filesFromScenario, scenarioFromFiles } from './model/index.js';
+import { SCENARIO_FILES, checkScenarioFiles, filesFromScenario, scenarioFromFiles } from './model/index.js';
+import { t } from './strings.js';
 
 /**
  * @param {string} id  the Scenario id
@@ -28,18 +38,65 @@ export function createScenarioSession(id, { onChange, onError }) {
   let details = null; // { id, name, description }
   let writing = null; // the running flush, if any
   let pending = false; // another flush is needed after the running one
+  let fileProblems = false; // a file on disk could not be used: don't save
+  let problems = []; // readable problems with the data as last read
+  let reloads = Promise.resolve(); // live reloads, one at a time
 
   /** Read the Scenario from the server, replacing any local state. */
   async function load() {
-    const loaded = await readScenario(id);
-    details = { id: loaded.id, name: loaded.name, description: loaded.description };
-    saved = loaded.files;
-    current = scenarioFromFiles(contentsOf(saved));
+    apply(await readScenario(id));
     return current;
   }
 
+  function apply(loaded) {
+    details = { id: loaded.id, name: loaded.name, description: loaded.description };
+    saved = loaded.files;
+    ({ scenario: current, problems, fileProblems } = checkScenarioFiles(saved));
+  }
+
+  /**
+   * A change event from the server: { scenario, file, version } or
+   * { index: true }. Reloads if the data on disk is not what the session
+   * holds. Resolves once handled.
+   */
+  function diskChanged(change) {
+    if (!change.index && change.scenario !== id) return reloads;
+    reloads = reloads.then(() => reloadIfChanged(change)).catch((error) => {
+      onError({ kind: 'failed', message: t('scenario.loadFailed', error) });
+    });
+    return reloads;
+  }
+
+  /** Reload everything, e.g. after missing events while disconnected. */
+  function reload() {
+    reloads = reloads.then(() => reloadIfChanged(null)).catch((error) => {
+      onError({ kind: 'failed', message: t('scenario.loadFailed', error) });
+    });
+    return reloads;
+  }
+
+  async function reloadIfChanged(change) {
+    for (;;) {
+      await settled();
+      if (change?.file && (saved?.[change.file]?.version ?? null) === change.version) return;
+      const loaded = await readScenario(id);
+      // An edit started while reading: let it save (or conflict) first.
+      if (writing) continue;
+      apply(loaded);
+      onChange(current);
+      return;
+    }
+  }
+
+  const settled = () => writing ?? Promise.resolve();
+
   /** Show `next` at once and save the files that differ from what is saved. */
   function commit(next) {
+    if (fileProblems) {
+      onError({ kind: 'invalid', message: t('live.saveBlocked') });
+      onChange(current);
+      return Promise.resolve();
+    }
     current = next;
     onChange(current);
     pending = true;
@@ -89,6 +146,16 @@ export function createScenarioSession(id, { onChange, onError }) {
   return {
     load,
     commit,
+    diskChanged,
+    reload,
+    /** Readable problems with the data as last read from disk. */
+    get problems() {
+      return problems;
+    },
+    /** True when a file on disk could not be used, so edits are not saved. */
+    get fileProblems() {
+      return fileProblems;
+    },
     /** The Scenario as shown. */
     get scenario() {
       return current;
@@ -98,7 +165,7 @@ export function createScenarioSession(id, { onChange, onError }) {
       return details;
     },
     /** Resolves once every committed change has been written (or refused). */
-    settled: () => writing ?? Promise.resolve(),
+    settled,
   };
 }
 

@@ -1,7 +1,10 @@
 // One Scenario on the canvas. Loads the Scenario, validates it, draws it,
 // and wires the canvas controls. Editing Nodes lives in node-editor.js and
-// saving in scenario-session.js; neither is wired in read-only mode.
+// saving in scenario-session.js; neither is wired in read-only mode, and
+// neither are live updates (live-updates.js). A live reload redraws in
+// place: the view position and the selection stay.
 import { h, s } from '../dom.js';
+import { listenForChanges } from '../live-updates.js';
 import { validateScenario } from '../model/index.js';
 import { isReadOnly } from '../read-only.js';
 import { renderScenario } from '../render/renderer.js';
@@ -39,11 +42,19 @@ export async function showScenario(container, id) {
   let editor = null;
   const draw = (scenario) => {
     renderScenario(layer, scenario, { selected: editor?.selected ?? null });
-    showProblems(problems, validateScenario(scenario));
+    if (session.fileProblems) showProblems(problems, session.problems, t('live.fileProblems'), t('live.fileProblemsHint'));
+    else showProblems(problems, validateScenario(scenario), t('scenario.invalid'), isReadOnly() ? null : t('live.invalidHint'));
+  };
+  const showDetails = () => {
+    const { name } = session.details;
+    title.textContent = name;
+    document.title = `${name} · ${t('appTitle')}`;
+    svg.setAttribute('aria-label', name);
   };
 
   const session = createScenarioSession(id, {
     onChange(scenario) {
+      showDetails();
       draw(scenario);
       editor?.refresh(scenario);
     },
@@ -60,12 +71,13 @@ export async function showScenario(container, id) {
     return () => viewport.destroy();
   }
 
-  const { name } = session.details;
-  title.textContent = name;
-  document.title = `${name} · ${t('appTitle')}`;
-  svg.setAttribute('aria-label', name);
+  showDetails();
 
+  let stopListening = () => {};
   if (!isReadOnly()) {
+    stopListening = listenForChanges((change) => session.diskChanged(change), {
+      onReconnect: () => session.reload(),
+    });
     editor = createNodeEditor({
       session,
       svg,
@@ -78,13 +90,14 @@ export async function showScenario(container, id) {
   draw(scenario);
   viewport.fit();
   return () => {
+    stopListening();
     editor?.destroy();
     viewport.destroy();
   };
 }
 
-/** List the data's validation errors, or nothing if it is valid. */
-function showProblems(container, errors) {
+/** List the data's errors under `heading`, or nothing if there are none. */
+function showProblems(container, errors, heading, hint) {
   container.replaceChildren(
     ...(errors.length === 0
       ? []
@@ -92,8 +105,9 @@ function showProblems(container, errors) {
           h(
             'div',
             { class: 'error', role: 'alert' },
-            h('p', {}, t('scenario.invalid')),
+            h('p', {}, heading),
             h('ul', {}, ...errors.map((e) => h('li', {}, e.message))),
+            hint && h('p', { class: 'hint' }, hint),
           ),
         ]),
   );
