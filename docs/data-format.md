@@ -99,8 +99,8 @@ A **Role** (`"kind": "role"`) may also have:
 | Field            | Meaning |
 | ---------------- | ------- |
 | `roleType`       | One of the Scenario's `roleTypes`, e.g. `Studieleder`. Shown as a tag on the Node. Leave it out for a Role with no type. |
-| `fte`            | FTE share: a number of 0 or more, the total across all holders (e.g. `4` for four full-time Rådgivere, `0.5` for one half-time Prorektor). |
-| `headcount`      | Headcount: a whole number of 0 or more, how many people hold the Role. |
+| `fte`            | Position share (FTE): a number of 0 or more, the total across all holders (e.g. `4` for four full-time Rådgivere, `0.5` for one half-time Prorektor). |
+| `headcount`      | Number of people: a whole number of 0 or more, how many people hold the Role. |
 | `jobDescription` | Job description: `{ "text": "...", "url": "..." }`, either or both, each a string. `text` is the responsibilities written out; `url` links to the official document. |
 
 A **Body** (`"kind": "body"`) has:
