@@ -6,6 +6,7 @@
 // the version token of the last successful save.
 import { writePinnedNodesFile } from '../api.js';
 import { pinNode, unpinNode } from '../model/index.js';
+import { isReadOnly } from '../read-only.js';
 import { t } from '../strings.js';
 
 const DRAG_THRESHOLD = 4; // screen pixels before a press becomes a drag
@@ -22,6 +23,7 @@ const DRAG_THRESHOLD = 4; // screen pixels before a press becomes a drag
  * Returns a function that removes the listeners.
  */
 export function enablePinning({ svg, layer, viewport, scenarioId, nodesFile, setNodesFile, preview, reload, report }) {
+  if (isReadOnly()) return () => {}; // no server: pins are shown, not changed
   let drag = null;
   let saving = Promise.resolve();
 

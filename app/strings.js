@@ -38,6 +38,11 @@ const en = {
   'error.lineCycle': ({ nodes }) => `Lines form a cycle: ${nodes.join(' → ')}.`,
   'error.stakeholderLine': ({ node }) => `Stakeholder "${node}" cannot have a Line.`,
 
+  // Read-only mode (no server)
+  'readOnly.notice': 'Read-only',
+  'readOnly.explain': 'No save server is running, so this page can only show the data.',
+  'readOnly.refused': 'This page is read-only: there is no save server.',
+
   // Pinned positions
   'error.invalidPosition': ({ id }) =>
     `Node "${id}" has an invalid position: it must be { "x": number, "y": number }.`,

@@ -62,7 +62,7 @@ function drawNode(node, x, y) {
 function pinMarker() {
   return s(
     'g',
-    { class: 'pin-marker', transform: `translate(${W / 2 - 4},${-H / 2 + 4})` },
+    { class: 'pin-marker edit-only', transform: `translate(${W / 2 - 4},${-H / 2 + 4})` },
     s('title', {}, t('pin.marker')),
     s('circle', { r: 8 }),
     s('circle', { class: 'pin-head', r: 3 }),
