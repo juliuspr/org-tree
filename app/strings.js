@@ -64,7 +64,7 @@ const en = {
   'error.unreadableFile': ({ file }) => `The ${file} file is not valid JSON.`,
   'error.missingName': ({ id }) => `Node "${id}" needs a name.`,
   'error.invalidNumber': ({ id, field, value }) =>
-    `Node "${id}" has ${t(`field.${field}`)} ${JSON.stringify(value)}; it must be ${
+    `Node "${id}": ${t(`field.${field}`)} is ${JSON.stringify(value)}; it must be ${
       field === 'fte' ? 'a number' : 'a whole number'
     } of 0 or more.`,
   'error.invalidDocument': ({ id, field }) =>
@@ -78,10 +78,14 @@ const en = {
   // Node fields
   'field.name': 'Name',
   'field.description': 'Description',
-  'field.fte': 'FTE share',
-  'field.headcount': 'Headcount',
+  'field.fte': 'Position share (FTE)',
+  'field.fte.hint': 'Full-time equivalent: the share of one full-time position, summed over all holders (e.g. 0.5 or 2).',
+  'field.headcount': 'Number of people',
+  'field.headcount.hint': 'How many people hold this Role.',
   'field.students': 'Students',
+  'field.students.hint': 'How many students the Programme has.',
   'field.teachers': 'Undervisere',
+  'field.teachers.hint': 'How many Undervisere this Role covers.',
   'field.jobDescription': 'Job description',
   'field.mandate': 'Mandate',
   'field.bodyType': 'Body type',
@@ -145,8 +149,11 @@ const en = {
   'edit.newType.programme': 'New Programme type',
   'edit.newType.unit': 'New Unit type',
   'edit.addType': 'Add',
+  'edit.showNewType': '+ New',
+  'edit.cancel': 'Cancel',
   'edit.noType': '(none)',
   'edit.openLink': 'Open link',
+  'edit.addField': ({ field }) => `+ ${field}`,
   'edit.dismiss': 'Dismiss',
   'edit.selectedCount': ({ count }) => `${count} selected`,
   'edit.history': 'Undo and redo',
@@ -171,7 +178,6 @@ const en = {
   'canvas.programmes': 'Programmes',
   'canvas.relationshipTypes': 'Relationships shown',
   'rel.heading': 'Relationships',
-  'rel.lineHeading': 'Line',
   'rel.lineTo': ({ name }) => `Under ${name}`,
   'rel.noLine': 'No Line: shown as a separate root.',
   'rel.stakeholderNoLine': 'Stakeholders are outside the tree and have no Line.',
@@ -179,6 +185,7 @@ const en = {
   'rel.programmeGroupNoLine': 'Programme groups are outside the tree and have no Line.',
   'rel.setLine': 'Set Line…',
   'rel.changeLine': 'Change Line…',
+  'rel.changeLineShort': 'Change…',
   'rel.removeLine': 'Remove Line',
   'rel.none': 'No other Relationships.',
   'rel.out.line': ({ name }) => `Under ${name}`,
@@ -192,7 +199,7 @@ const en = {
   'rel.out.stakeholder_of': ({ name }) => `Stakeholder of ${name}`,
   'rel.in.stakeholder_of': ({ name }) => `Has Stakeholder ${name}`,
   'rel.out.responsible_for': ({ name }) => `Responsible for ${name}`,
-  'rel.in.responsible_for': ({ name }) => `In the charge of ${name}`,
+  'rel.in.responsible_for': ({ name }) => `${name} is Responsible for it`,
   'rel.add': 'Add a Relationship',
   'rel.addType': 'Type',
   'rel.pick': 'Pick on canvas…',
@@ -203,7 +210,7 @@ const en = {
   'rel.option.stakeholder_of': 'Stakeholder of…',
   'rel.option.stakeholder_of.reverse': 'Add Stakeholder…',
   'rel.option.responsible_for': 'Responsible for… (a Programme)',
-  'rel.option.responsible_for.reverse': 'Add who is in charge… (a Role or Body)',
+  'rel.option.responsible_for.reverse': 'Add who is Responsible… (a Role or Body)',
   'rel.function': 'Function',
   'rel.noFunction': '(none)',
   'rel.note': 'Note',
@@ -311,7 +318,7 @@ const en = {
   'programmeGroup.delete.relationship': ({ from, type, to }) => `${from}: ${type} ${to}`,
   'programmeGroup.delete.copy': 'Copy each Responsible for to the Programme group onto every Programme in it (skipping any a Programme already has)',
   'programmeGroup.delete.confirm': 'Delete Programme group',
-  'programmeGroup.inChargeThrough': ({ name, group }) => `In the charge of ${name}, through the Programme group ${group}`,
+  'programmeGroup.inChargeThrough': ({ name, group }) => `${name} is Responsible for it, through the Programme group ${group}`,
 
   // Presentation mode (#5)
   'present.button': 'Present',
@@ -334,7 +341,7 @@ const en = {
   'present.card': 'Node details',
   'present.members': 'Members',
   'present.responsibleFor': 'Responsible for',
-  'present.inChargeOf': 'In the charge of',
+  'present.inChargeOf': 'Who is Responsible',
   'present.throughGroup': ({ name, group }) => `${name}, through the Programme group ${group}`,
   'present.noHops': 'This Pathway has no Hops yet.',
 

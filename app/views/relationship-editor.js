@@ -1,6 +1,7 @@
-// The Relationships section of a Node's side panel: set or change the Node's
-// Line, list its other Relationships (edit a note or Membership function,
-// remove one) and add new ones by clicking the other Node on the canvas.
+// The Relationships section of a Node's side panel: one list with the Node's
+// Line first (set, change or remove it), then its other Relationships (edit a
+// note or Membership function, remove one), and below it, behind "+ Add a
+// Relationship", adding new ones by clicking the other Node on the canvas.
 // Every change goes through the Scenario session, which saves it at once.
 import { h } from '../dom.js';
 import {
@@ -14,6 +15,7 @@ import {
 } from '../model/index.js';
 import { t } from '../strings.js';
 import { pickNode } from './canvas-pick.js';
+import { collapsible } from './collapsible.js';
 
 let nextSection = 0;
 
@@ -28,35 +30,44 @@ let nextSection = 0;
 export function relationshipSection({ session, svg, nodeId }) {
   const n = ++nextSection;
   let picking = null;
-  let inputs = new Map(); // Relationship id → { note, select } in the list
+  let inputs = new Map(); // Relationship id → { note, noteField, select } in the list
 
-  const lineInfo = h('p', { class: 'rel-line-info' });
-  const setLine = h('button', { type: 'button', onclick: () => pickLine() });
-  const removeLine = h('button', { type: 'button', onclick: () => commitRemove(ownLine()?.id) }, t('rel.removeLine'));
-  const lineActions = h('div', { class: 'rel-actions' }, setLine, removeLine);
+  // The Line's card, always first in the list; its contents follow the Line.
+  const lineText = h('span');
+  const setLine = h('button', { type: 'button', class: 'small', onclick: () => pickLine() });
+  const removeLine = h(
+    'button',
+    { type: 'button', class: 'remove', title: t('rel.removeLine'), 'aria-label': t('rel.removeLine'), onclick: () => commitRemove(ownLine()?.id) },
+    '×',
+  );
+  const lineItem = h('li', { class: 'rel-item rel-line' }, h('div', { class: 'rel-summary' }, lineText, setLine, removeLine));
   const list = h('ul', { class: 'rel-list' });
   const problem = h('div', { 'aria-live': 'polite' });
 
   const typeSelect = h('select', { id: `rel-${n}-type` });
+  const showAdd = h('button', { type: 'button', class: 'add-field' }, t('edit.addField', { field: t('rel.add') }));
   const addForm = h(
     'form',
-    { class: 'rel-add', onsubmit: (event) => (event.preventDefault(), pickOther()) },
-    h('label', { for: typeSelect.id }, t('rel.addType')),
-    h('div', { class: 'inline-add' }, typeSelect, h('button', { type: 'submit' }, t('rel.pick'))),
+    { class: 'rel-add', hidden: true, onsubmit: (event) => (event.preventDefault(), pickOther()) },
+    h('label', { for: typeSelect.id, class: 'visually-hidden' }, t('rel.addType')),
+    typeSelect,
+    h(
+      'div',
+      { class: 'inline-add' },
+      h('button', { type: 'submit' }, t('rel.pick')),
+      h('button', { type: 'button', onclick: () => adding(false) }, t('edit.cancel')),
+    ),
   );
+  showAdd.addEventListener('click', () => adding(true));
 
-  const element = h(
-    'section',
-    { class: 'relationships' },
-    h('h3', {}, t('rel.lineHeading')),
-    lineInfo,
-    lineActions,
-    h('h3', {}, t('rel.heading')),
-    list,
-    h('h4', {}, t('rel.add')),
-    addForm,
-    problem,
-  );
+  const element = h('section', { class: 'relationships' }, h('h3', {}, t('rel.heading')), list, showAdd, addForm, problem);
+
+  function adding(on) {
+    if (!on) picking?.stop();
+    showAdd.hidden = on;
+    addForm.hidden = !on;
+    (on ? typeSelect : showAdd).focus();
+  }
 
   const scenario = () => session.scenario;
   const node = () => scenario().nodes.find((x) => x.id === nodeId);
@@ -128,6 +139,7 @@ export function relationshipSection({ session, svg, nodeId }) {
       return;
     }
     session.commit(result.scenario);
+    if (!addForm.hidden) adding(false);
   }
 
   function commitRemove(id) {
@@ -184,9 +196,11 @@ export function relationshipSection({ session, svg, nodeId }) {
     }
     if (r.type !== 'line') {
       const note = h('input', { id: `rel-${n}-${r.id}-note`, type: 'text', autocomplete: 'off', value: r.note ?? '' });
-      inputs.get(r.id).note = note;
+      const noteField = collapsible(t('rel.note'), h('div', { class: 'field' }, h('label', { for: note.id }, t('rel.note')), note));
+      noteField.sync(!r.note);
+      Object.assign(inputs.get(r.id), { note, noteField });
       note.addEventListener('change', () => session.commit(updateRelationship(scenario(), r.id, { note: note.value })));
-      li.append(h('div', { class: 'field' }, h('label', { for: note.id }, t('rel.note')), note));
+      li.append(noteField.element);
     }
     return li;
   }
@@ -198,14 +212,15 @@ export function relationshipSection({ session, svg, nodeId }) {
     // Stakeholders, Programmes and Programme groups are outside the tree: they get no Line.
     const noLine = { stakeholder: 'rel.stakeholderNoLine', programme: 'rel.programmeNoLine', programme_group: 'rel.programmeGroupNoLine' };
     const outside = Object.hasOwn(noLine, self.kind);
-    lineInfo.textContent = outside
+    lineText.textContent = outside
       ? t(noLine[self.kind])
       : line
         ? t('rel.lineTo', { name: labelOf(line.to) })
         : t('rel.noLine');
-    lineActions.hidden = outside && !line;
+    lineItem.classList.toggle('is-empty', !line);
     setLine.hidden = outside;
-    setLine.textContent = line ? t('rel.changeLine') : t('rel.setLine');
+    setLine.textContent = line ? t('rel.changeLineShort') : t('rel.setLine');
+    setLine.title = line ? t('rel.changeLine') : '';
     removeLine.hidden = !line;
 
     // Rebuild the list only when its rows change, so a field being edited
@@ -216,11 +231,12 @@ export function relationshipSection({ session, svg, nodeId }) {
     if (signature !== list.dataset.signature) {
       list.dataset.signature = signature;
       inputs = new Map();
-      list.replaceChildren(...(others.length ? others.map(item) : [h('li', { class: 'rel-empty' }, t('rel.none'))]));
+      list.replaceChildren(lineItem, ...(others.length ? others.map(item) : [h('li', { class: 'rel-empty' }, t('rel.none'))]));
     } else {
       for (const r of others) {
-        const { note, select } = inputs.get(r.id) ?? {};
+        const { note, noteField, select } = inputs.get(r.id) ?? {};
         if (note && note !== document.activeElement) note.value = r.note ?? '';
+        noteField?.sync(!r.note);
         if (select && select !== document.activeElement) select.value = r.function ?? '';
       }
     }

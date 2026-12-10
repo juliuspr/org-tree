@@ -13,6 +13,7 @@ import { pathwaysUsingNode } from '../model/index.js';
 import { toggleInSelection } from '../selection.js';
 import { t } from '../strings.js';
 import { layoutScenario } from '../render/layout.js';
+import { collapsible } from './collapsible.js';
 import { commitKeepingFrames } from './empty-frames.js';
 import { confirmDeleteProgrammeGroup } from './programme-group-delete.js';
 import { programmeGroupSection } from './programme-group-section.js';
@@ -235,6 +236,12 @@ let nextPanel = 0;
 function nodePanel(node, scenario, actions) {
   const n = ++nextPanel;
   const fields = []; // { input, read: (node) => value }
+  const collapsibles = []; // { sync, isEmpty: (node) => boolean }
+  const optional = (label, content, isEmpty) => {
+    const { element, sync } = collapsible(label, content);
+    collapsibles.push({ sync, isEmpty });
+    return element;
+  };
   const field = (label, input, read, hint) => {
     input.id = `node-${n}-${fields.length}`;
     const wrapper = h('div', { class: 'field' }, h('label', { for: input.id }, label), input, hint);
@@ -247,13 +254,16 @@ function nodePanel(node, scenario, actions) {
     input.addEventListener('change', () => actions.change({ [name]: input.value }));
     return field(t(`field.${name}`), input, read);
   };
+  const optionalText = (name, read) =>
+    optional(t(`field.${name}`), text(name, read, { multiline: true }), (node) => !read(node));
 
   const number = (name, step, { when } = {}) => {
-    const input = h('input', { name, type: 'number', min: 0, step, inputmode: 'decimal' });
+    const hint = h('small', { class: 'hint', id: `node-${n}-${name}-hint` }, t(`field.${name}.hint`));
+    const input = h('input', { name, type: 'number', min: 0, step, inputmode: 'decimal', 'aria-describedby': hint.id });
     input.addEventListener('change', () =>
       actions.change({ [name]: input.value === '' ? undefined : Number(input.value) }),
     );
-    const wrapper = field(t(`field.${name}`), input, (node) => node[name] ?? '');
+    const wrapper = field(t(`field.${name}`), input, (node) => node[name] ?? '', hint);
     if (when) fields.at(-1).when = when;
     return wrapper;
   };
@@ -275,43 +285,61 @@ function nodePanel(node, scenario, actions) {
     urlInput.addEventListener('change', save);
     const link = h('a', { target: '_blank', rel: 'noopener noreferrer' }, t('edit.openLink'));
     fields.push({ input: link, read: (node) => node[name]?.url ?? '', link: true });
-    return h(
-      'fieldset',
-      {},
-      h('legend', {}, t(`field.${name}`)),
-      field(t('field.text'), textInput, (node) => node[name]?.text ?? ''),
-      field(t('field.url'), urlInput, (node) => node[name]?.url ?? '', link),
+    return optional(
+      t(`field.${name}`),
+      h(
+        'fieldset',
+        {},
+        h('legend', {}, t(`field.${name}`)),
+        field(t('field.text'), textInput, (node) => node[name]?.text ?? ''),
+        field(t('field.url'), urlInput, (node) => node[name]?.url ?? '', link),
+      ),
+      (node) => !node[name]?.text && !node[name]?.url,
     );
   };
 
   // The type of a Node of kind `kind` (see TYPE_LISTS): pick one from the
-  // Scenario's list, or add a new one. An optional type's list starts with "none".
+  // Scenario's list, or add a new one behind "+ New", which swaps the select
+  // for a text field on the same line. An optional type's list starts with "none".
   const typeFields = (kind) => {
     const { typeField: name, required } = TYPE_LISTS[kind];
-    const select = h('select', { name });
+    const select = h('select', { name, id: `node-${n}-${name}` });
     select.addEventListener('change', () => actions.change({ [name]: select.value }));
     fields.push({ input: select, read: (node) => node[name] ?? '', options: { kind, optional: !required } });
     const label = t(`edit.newType.${kind}`);
     const newType = h('input', { name: `new-${name}`, type: 'text', autocomplete: 'off', placeholder: label });
     newType.id = `node-${n}-new-${name}`;
-    const addType = (event) => {
+
+    const showNew = h('button', { type: 'button', title: label }, t('edit.showNewType'));
+    const pickRow = h('div', { class: 'inline-add' }, select, showNew);
+    const newForm = h(
+      'form',
+      { class: 'inline-add', hidden: true },
+      h('label', { for: newType.id, class: 'visually-hidden' }, label),
+      newType,
+      h('button', { type: 'submit' }, t('edit.addType')),
+      h('button', { type: 'button', onclick: () => adding(false) }, t('edit.cancel')),
+    );
+    const adding = (on) => {
+      pickRow.hidden = on;
+      newForm.hidden = !on;
+      newType.value = '';
+      (on ? newType : select).focus();
+    };
+    showNew.addEventListener('click', () => adding(true));
+    newType.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        event.stopPropagation(); // don't also close the panel
+        adding(false);
+      }
+    });
+    newForm.addEventListener('submit', (event) => {
       event.preventDefault();
       if (!newType.value.trim()) return;
       actions.addType(newType.value);
-      newType.value = '';
-    };
-    return h(
-      'div',
-      {},
-      field(t(`field.${name}`), select, (node) => node[name] ?? ''),
-      h(
-        'form',
-        { class: 'inline-add', onsubmit: addType },
-        h('label', { for: newType.id, class: 'visually-hidden' }, label),
-        newType,
-        h('button', { type: 'submit' }, t('edit.addType')),
-      ),
-    );
+      adding(false);
+    });
+    return h('div', { class: 'field' }, h('label', { for: select.id }, t(`field.${name}`)), pickRow, newForm);
   };
 
   const kindFields = {
@@ -341,7 +369,7 @@ function nodePanel(node, scenario, actions) {
       'div',
       { class: 'fields' },
       text('name', (node) => node.name ?? ''),
-      text('description', (node) => node.description ?? '', { multiline: true }),
+      optionalText('description', (node) => node.description ?? ''),
       ...(kindFields[node.kind]?.() ?? []),
     ),
     h('button', { type: 'button', class: 'danger', onclick: actions.remove }, t('edit.delete')),
@@ -367,6 +395,7 @@ function nodePanel(node, scenario, actions) {
       }
       if (input !== document.activeElement) input.value = value;
     }
+    for (const { sync, isEmpty } of collapsibles) sync(isEmpty(node));
   }
   update(node, scenario);
 
