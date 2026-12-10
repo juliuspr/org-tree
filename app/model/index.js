@@ -6,4 +6,5 @@
 
 export { NODE_KINDS, RELATIONSHIP_TYPES, SCENARIO_FILES } from './constants.js';
 export { validateScenario } from './validate.js';
-export { findLineCycles } from './tree.js';
+export { buildLineTree, findLineCycles } from './tree.js';
+export { scenarioFromFiles } from './files.js';

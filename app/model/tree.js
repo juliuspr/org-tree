@@ -13,6 +13,27 @@ export function lineParents({ relationships = [] }) {
 }
 
 /**
+ * Build the Line tree. Returns { roots }, where each tree entry is
+ * { node, children } and children keep the order of `nodes`.
+ * A Node without a Line (or whose Line points at a missing Node) is a root.
+ * Nodes caught in a Line cycle cannot be placed and are left out; validation
+ * reports them.
+ */
+export function buildLineTree(scenario) {
+  const nodes = scenario.nodes ?? [];
+  const parents = lineParents(scenario);
+  const entries = new Map(nodes.map((node) => [node.id, { node, children: [] }]));
+  const roots = [];
+
+  for (const node of nodes) {
+    const parent = entries.get(parents.get(node.id));
+    if (parent) parent.children.push(entries.get(node.id));
+    else roots.push(entries.get(node.id));
+  }
+  return { roots };
+}
+
+/**
  * Find cycles in the Lines. Returns a list of cycles, each a list of Node ids
  * in Line order, starting from the cycle's Node that comes first in `nodes`.
  */
