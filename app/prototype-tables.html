@@ -32,6 +32,9 @@
   .t td.name { min-width: 15rem; }
   .kpi input { width: 4.5rem; font: inherit; font-size: 1.3rem; text-align: right; border: 1px solid var(--border); }
   .sheet h3 input { font: inherit; border: 1px solid transparent; width: 100%; }
+  .slrow { display: flex; align-items: center; gap: 0.4rem; }
+  .slrow button { flex: none; white-space: nowrap; opacity: 0; }
+  td:hover > .slrow button, .slrow:focus-within button, .slrow button:focus-visible { opacity: 1; }
   .tagrow { display: flex; align-items: center; white-space: nowrap; }
   .tagrow .tag { flex: none; }
   .tag { display: inline-block; font-size: 0.7rem; padding: 0 0.3rem; border-radius: 3px; background: var(--programme); border: 1px solid var(--programme-stroke); margin-right: 0.3rem; }
@@ -280,7 +283,7 @@ function VariantA() {
         h('td', {}, h('div', { class: 'tagrow' }, h('span', { class: 'tag' }, p.programmeType), textIn(p, 'name'))),
         h('td', { class: 'n' }, numIn(p, 'students')),
         i === 0 && h('td', { class: 'n', rowspan: n }, h('b', {}, m.students)),
-        i === 0 && h('td', { rowspan: n, class: 'name' }, textIn(sl, 'name'), h('div', { class: 'addrow' }, h('button', { onclick: () => addProgramme(sl.id) }, '+ Programme'))),
+        i === 0 && h('td', { rowspan: n, class: 'name' }, h('div', { class: 'slrow addrow' }, textIn(sl, 'name'), h('button', { onclick: () => addProgramme(sl.id) }, '+ Programme'))),
         i === 0 && h('td', { class: 'n', rowspan: n }, fteIn(sl)),
         h('td', { class: 'n' }, contacts.map((c) => h('div', { title: c.name }, fteIn(c)))),
         i === 0 && h('td', { class: 'n', rowspan: n }, h('b', {}, pct(m.total))),
