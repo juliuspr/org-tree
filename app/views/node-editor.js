@@ -254,7 +254,7 @@ function nodePanel(node, scenario, actions) {
       actions.change({ [name]: input.value === '' ? undefined : Number(input.value) }),
     );
     const wrapper = field(t(`field.${name}`), input, (node) => node[name] ?? '');
-    if (when) fields.find((f) => f.wrapper === wrapper).when = when;
+    if (when) fields.at(-1).when = when;
     return wrapper;
   };
 

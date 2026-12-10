@@ -102,7 +102,7 @@ How many students a Programme has.
 _Avoid_: Studenter, enrolment
 
 **Undervisere**:
-The number of teachers a Studieleder, Fagkontakt or Programkontakt Role covers.
+The number of Undervisere (`teachers` in the data) a Studieleder, Fagkontakt or Programkontakt Role covers.
 _Avoid_: Teachers, lærere
 
 **Job description**:
