@@ -22,16 +22,16 @@ export async function askNewProgramme(scenario, { studieleder = null } = {}) {
   const n = ++nextId;
   const id = (field) => `new-programme-${field}-${n}`;
   const field = (field, label, input) => [h('label', { for: id(field) }, label), input];
-  const none = h('option', { value: '' }, t('tables.programme.new.none'));
+  const none = h('option', { value: '' }, t('tables.none'));
   const options = (nodes, selected) => nodes.map((node) => h('option', { value: node.id, selected: node.id === selected }, node.name));
 
   const name = h('input', { id: id('name'), name: 'name', required: true, pattern: '.*\\S.*', autocomplete: 'off', autofocus: true });
   const type = h('select', { id: id('type'), name: 'type', required: true }, options(typeListOf(scenario, 'programme').map((value) => ({ id: value, name: value }))));
   const students = h('input', { id: id('students'), name: 'students', type: 'number', min: 0, step: 1 });
-  const leaders = h('select', { id: id('studieleder'), name: 'studieleder' }, h('option', { value: '' }, t('tables.programme.new.none')), options(studieledere(scenario), studieleder));
+  const leaders = h('select', { id: id('studieleder'), name: 'studieleder' }, h('option', { value: '' }, t('tables.none')), options(studieledere(scenario), studieleder));
   const utvalg = h('select', { id: id('programutvalg'), name: 'programutvalg' }, none, options(programutvalgBodies(scenario)));
   const groups = (scenario.nodes ?? []).filter((node) => node.kind === 'programme_group');
-  const group = h('select', { id: id('group'), name: 'group' }, h('option', { value: '' }, t('tables.programme.new.none')), options(groups, programmeGroupOfStudieleder(scenario, studieleder)?.id));
+  const group = h('select', { id: id('group'), name: 'group' }, h('option', { value: '' }, t('tables.none')), options(groups, programmeGroupOfStudieleder(scenario, studieleder)?.id));
   // The Studieleder and Programutvalg are ignored while a Programme group is chosen (its own apply).
   const syncParties = () => {
     leaders.disabled = utvalg.disabled = group.value !== '';

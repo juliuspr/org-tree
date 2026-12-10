@@ -25,10 +25,10 @@ const label = (column) => (column.category ?? t(`tables.load.${column.key}`));
 /** The load table of `ctx.scenario`; `ctx` is { scenario, editable, update, redraw, refresh } (see cells.js and tables-view.js). */
 export function renderLoad(ctx) {
   const { columns, rows, sort: applied } = studiederLoad(ctx.scenario, sort);
-  const heading = (column) =>
+  const heading = (column, class_ = 'n') =>
     h(
       'th',
-      { class: 'n', 'aria-sort': column.key === applied.key ? (applied.direction === 'asc' ? 'ascending' : 'descending') : 'none' },
+      { class: class_, 'aria-sort': column.key === applied.key ? (applied.direction === 'asc' ? 'ascending' : 'descending') : 'none' },
       h(
         'button',
         {
@@ -52,7 +52,7 @@ export function renderLoad(ctx) {
     h(
       'table',
       { class: 't' },
-      h('thead', {}, h('tr', {}, h('th', {}, t('tables.load.studieleder')), h('th', {}, t('tables.load.programmes')), columns.map(heading))),
+      h('thead', {}, h('tr', {}, heading({ key: 'studieleder' }, ''), heading({ key: 'programmes' }, ''), columns.map((column) => heading(column)))),
       h('tbody', {}, rows.map((row) => loadRow(ctx, columns, row))),
     ),
   );
@@ -82,7 +82,7 @@ function valueCell(ctx, role, column, value) {
     case 'teachers':
       return countCell(ctx, role, 'teachers', t('tables.undervisereOf', { name: role.name }));
     case 'perStudent':
-    case 'perStakeholder':
+    case 'perOverhead':
       return figure(value);
     default:
       return value;

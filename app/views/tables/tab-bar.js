@@ -1,6 +1,6 @@
 // The tabs that choose the table. Each is a link to the table's address, so
 // the choice is in the URL and survives a reload; the arrow keys move between
-// the tabs. Not shown while there is only one table.
+// the tabs.
 import { h } from '../../dom.js';
 import { scenarioHash } from '../../route.js';
 import { t } from '../../strings.js';
@@ -8,7 +8,6 @@ import { TABLES } from './registry.js';
 
 /** The tab bar for Scenario `id` with table `current` selected; `params` are the other address parameters to keep. */
 export function tabBar(id, current, params = {}) {
-  if (TABLES.length < 2) return null;
   const links = TABLES.map((table) =>
     h(
       'a',

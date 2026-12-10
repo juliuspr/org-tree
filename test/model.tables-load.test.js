@@ -70,15 +70,15 @@ test('the figures of a Studieleder: students through the Programme group, share 
   assert.equal(figures.studieplaner, 3);
   assert.equal(figures.teachers, 3);
   assert.equal(figures.overhead, 8); // 5 counterparts + 3 Undervisere
-  close(figures.perStakeholder, 6.25);
+  close(figures.perOverhead, 6.25);
   assert.equal(figures.contactFte, 0.1); // the Fagkontakt counted once, though it serves two Programmes
   close(figures.total, 0.6);
 });
 
-test('a Role without students or counterparts has no share per student or per stakeholder', () => {
+test('a Role without students or counterparts has no share per student or per unit of overhead', () => {
   const lone = { nodes: [{ id: 'sl', kind: 'role', name: 'SL', roleType: 'Studieleder', fte: 0.5 }], relationships: [] };
   const figures = roleFigures(lone, lone.nodes[0]);
-  assert.deepEqual([figures.students, figures.perStudent, figures.overhead, figures.perStakeholder], [0, null, 0, null]);
+  assert.deepEqual([figures.students, figures.perStudent, figures.overhead, figures.perOverhead], [0, null, 0, null]);
 });
 
 test('Undervisere count only on Roles that have them (hasTeachers)', () => {
@@ -94,7 +94,7 @@ test('the load table has a row per Studieleder, and a column per category presen
   assert.deepEqual(table.rows.map((row) => row.role.id).sort(), ['sl1', 'sl2']);
   assert.deepEqual(
     table.columns.map((c) => c.key),
-    ['students', 'fte', 'perStudent', 'category:Fagkontakt', 'category:Fagseksjon', 'category:Ledergruppe', 'category:Programutvalg', 'category:Stakeholder', 'studieplaner', 'teachers', 'overhead', 'perStakeholder'],
+    ['students', 'fte', 'perStudent', 'category:Fagkontakt', 'category:Fagseksjon', 'category:Ledergruppe', 'category:Programutvalg', 'category:Stakeholder', 'studieplaner', 'teachers', 'overhead', 'perOverhead'],
   );
   assert.deepEqual(table.columns.filter((c) => c.category).map((c) => c.category), ['Fagkontakt', 'Fagseksjon', 'Ledergruppe', 'Programutvalg', 'Stakeholder']);
   const a = rowOf(table, 'sl1');
@@ -107,7 +107,7 @@ test('the load table has a row per Studieleder, and a column per category presen
     [b.values.students, b.values['category:Programutvalg'], b.values['category:Fagseksjon'], b.values.studieplaner, b.values.teachers, b.values.overhead, b.values.perStudent],
     [0, 0, 1, 1, 0, 1, null],
   );
-  close(b.values.perStakeholder, 40);
+  close(b.values.perOverhead, 40);
 });
 
 test('rows sort by any column, descending first and then toggled, with an empty figure last when descending', () => {
@@ -115,10 +115,19 @@ test('rows sort by any column, descending first and then toggled, with an empty 
   assert.deepEqual(order(), ['sl1', 'sl2']); // overhead, descending
   assert.deepEqual(order({ key: 'overhead', direction: 'asc' }), ['sl2', 'sl1']);
   assert.deepEqual(order({ key: 'students', direction: 'asc' }), ['sl2', 'sl1']);
-  assert.deepEqual(order({ key: 'perStakeholder', direction: 'desc' }), ['sl2', 'sl1']);
+  assert.deepEqual(order({ key: 'perOverhead', direction: 'desc' }), ['sl2', 'sl1']);
   assert.deepEqual(order({ key: 'perStudent', direction: 'desc' }), ['sl1', 'sl2']); // sl2 has none
   assert.deepEqual(order({ key: 'perStudent', direction: 'asc' }), ['sl2', 'sl1']);
   assert.deepEqual(order({ key: 'category:Fagkontakt', direction: 'desc' }), ['sl1', 'sl2']);
+});
+
+test('rows sort by the Studieleder name and by the Programmes too', () => {
+  const order = (sort) => studiederLoad(scenario(), sort).rows.map((row) => row.role.id);
+  assert.deepEqual(order({ key: 'studieleder', direction: 'asc' }), ['sl1', 'sl2']);
+  assert.deepEqual(order({ key: 'studieleder', direction: 'desc' }), ['sl2', 'sl1']);
+  assert.deepEqual(order({ key: 'programmes', direction: 'asc' }), ['sl2', 'sl1']); // Folkemusikk before Jazz, Komposisjon
+  assert.deepEqual(order({ key: 'programmes', direction: 'desc' }), ['sl1', 'sl2']);
+  assert.deepEqual(studiederLoad(scenario(), { key: 'studieleder', direction: 'asc' }).sort, { key: 'studieleder', direction: 'asc' });
 });
 
 test('a column that does not exist sorts like the default, and the table reports the sort it applied', () => {

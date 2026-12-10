@@ -6,7 +6,7 @@ import { h } from '../../dom.js';
 import { nodeLabel, programmeLedger, programutvalgBodies, studieledere } from '../../model/index.js';
 import { t } from '../../strings.js';
 import { countCell, fteCell, nameCell, responsibleCell } from './cells.js';
-import { deltaMarker } from './delta.js';
+import { deltaMarker, nodeNewMarker } from './delta.js';
 import { figure, percent } from './format.js';
 
 const COLUMNS = ['programme', 'students', 'studentsSum', 'studieleder', 'fte', 'contacts', 'total', 'perStudent', 'moveStudieleder', 'programutvalg'];
@@ -55,7 +55,7 @@ function sectionRows(ctx, section) {
       i === 0 && own.studieleder,
       i === 0 && own.fte,
       // A group's contacts show on each of its Programmes.
-      cell('contacts', row.kind === 'programme' && row.contacts.map((c) => h('div', { class: 'contact' }, h('span', { class: 'muted' }, c.name), ' ', fteCell(ctx, c, `${row.programme.id}/`)))),
+      cell('contacts', row.kind === 'programme' && row.contacts.map((c) => h('div', { class: 'contact' }, h('span', { class: 'muted' }, c.name), ' ', fteCell(ctx, c, `${row.programme.id}/`), nodeNewMarker(ctx, c.id)))),
       i === 0 && own.total,
       i === 0 && own.perStudent,
       cell('moveStudieleder', row.kind !== 'empty' && partyCell(ctx, row, 'studieleder', studieledere(ctx.scenario), scope(row))),
@@ -68,7 +68,7 @@ function programmeCell(ctx, row) {
   if (row.kind === 'empty') return h('span', { class: 'muted' }, t('tables.ledger.noProgrammes'));
   if (row.kind === 'group') return h('b', {}, nodeLabel(ctx.scenario, row.group));
   const { programme } = row;
-  return h('div', { class: `tagrow${row.group ? ' in-group' : ''}` }, h('span', { class: 'tag' }, programme.programmeType), nameCell(ctx, programme), deleteButton(ctx, programme));
+  return h('div', { class: `tagrow${row.group ? ' in-group' : ''}` }, h('span', { class: 'tag' }, programme.programmeType), nameCell(ctx, programme), nodeNewMarker(ctx, programme.id), deleteButton(ctx, programme));
 }
 
 /** "+ Programme" under a Studieleder: opens the New Programme dialog with that Studieleder chosen. Not shown without a server. */
@@ -98,7 +98,7 @@ function studentsCell(ctx, row) {
 function partyCell(ctx, row, kind, options, scope) {
   const current = row[kind];
   if (row.kind === 'programme' && row.group) {
-    if (!current) return h('span', { class: 'muted' }, '–');
+    if (!current) return h('span', { class: 'muted' }, t('tables.noFigure'));
     const via = row[`${kind}Via`];
     return [current.name, via && h('span', { class: 'via' }, ` ${t('tables.via', { name: via.name })}`)];
   }

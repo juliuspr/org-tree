@@ -11,5 +11,5 @@ export function percent(fte) {
 
 /** A figure with at most two decimals, or an en dash when there is none (null). */
 export function figure(value) {
-  return value == null ? '–' : number().format(value);
+  return value == null ? t('tables.noFigure') : number().format(value);
 }

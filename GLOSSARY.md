@@ -105,6 +105,9 @@ _Avoid_: Studenter, enrolment
 The number of Undervisere (`teachers` in the data) a Studieleder, Fagkontakt or Programkontakt Role covers.
 _Avoid_: Teachers, lærere
 
+**Contact**:
+A Fagkontakt or Programkontakt Role: it works under a Studieleder for the Programmes it is Responsible for, and its FTE share counts with the Studieleder's in the Programme ledger. The tables show "Other contacts" on the Role sheet. In the code a Node a Role deals with is a counterpart, and the Roles the tables count figures for (Studieleder and the Contacts) are resource Roles; the UI says "everyone it deals with" and does not show these two terms.
+
 **Job description**:
 The written responsibilities of a Role: optional text and/or a link to the official document.
 _Avoid_: Instruks

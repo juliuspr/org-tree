@@ -14,3 +14,8 @@ export const CONTACT_ROLE_TYPES = Object.freeze([FAGKONTAKT, PROGRAMKONTAKT]);
 
 /** The Role types the tables count resources for, in the order the tables list them. */
 export const RESOURCE_ROLE_TYPES = Object.freeze([STUDIELEDER, ...CONTACT_ROLE_TYPES]);
+
+/** Whether a Node is a Role that can carry Undervisere (`teachers`): the ones the tables count resources for (ADR 0004). */
+export function hasTeachers(node) {
+  return node.kind === 'role' && RESOURCE_ROLE_TYPES.includes(node.roleType);
+}

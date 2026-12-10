@@ -57,7 +57,7 @@ function sectionRows(ctx, { studieleder, rows }, columns) {
         'tr',
         {},
         h('td', {}, h('div', { class: `tagrow${row.group ? ' in-group' : ''}` }, h('span', { class: 'tag' }, row.programme.programmeType), nodeLabel(ctx.scenario, row.programme))),
-        h('td', { class: 'n' }, row.programme.students ?? '–'),
+        h('td', { class: 'n' }, row.programme.students ?? t('tables.noFigure')),
         columns.map((column) => matrixCell(ctx, row, column)),
         h('td', { class: 'n' }, row.count),
       ),
@@ -67,7 +67,7 @@ function sectionRows(ctx, { studieleder, rows }, columns) {
 
 function matrixCell(ctx, { programme, filled }, { node, kind }) {
   const entry = filled[node.id];
-  const mark = !entry ? '' : node.kind === 'role' && node.fte != null ? percent(node.fte) : '●';
+  const mark = !entry ? '' : node.kind === 'role' && node.fte != null ? percent(node.fte) : t('tables.matrix.mark');
   const via = entry?.via ? ` ${t('tables.via', { name: entry.via.name })}` : '';
   if (!ctx.editable) return h('td', { class: `n${entry ? ' on' : ''}${kind === 'programutvalg' ? ' body' : ''}`, title: via.trim() || null }, mark);
   return h(

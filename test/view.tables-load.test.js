@@ -86,8 +86,24 @@ test('rows start sorted by comm. overhead, high first, and a heading sorts by it
 test('a heading has a key of its own, so the focus can be put back on it after the redraw', () => {
   const { ctx } = calls();
   const keys = dom.find(renderLoad(ctx), (el) => el.tag === 'button').map((b) => b.dataset.cell);
-  assert.equal(keys[0], 'sort:students');
+  assert.deepEqual(keys.slice(0, 3), ['sort:studieleder', 'sort:programmes', 'sort:students']);
   assert.equal(new Set(keys).size, keys.length);
+});
+
+test('the Studieleder and Programmes headings sort the rows too', () => {
+  const { ctx } = calls();
+  let table = renderLoad(ctx);
+  heading(table, 'Studieleder').listeners.click(); // descending first
+  table = renderLoad(ctx);
+  assert.deepEqual(rowNames(table), ['sl2:name', 'sl1:name']);
+  assert.match(dom.textOf(table), /Studieleder ↓/);
+  heading(table, 'Programmes').listeners.click();
+  table = renderLoad(ctx);
+  assert.deepEqual(rowNames(table), ['sl1:name', 'sl2:name']); // Komposisjon before Folkemusikk, descending
+  heading(table, 'Programmes').listeners.click();
+  table = renderLoad(ctx);
+  assert.deepEqual(rowNames(table), ['sl2:name', 'sl1:name']);
+  assert.equal(dom.find(table, (el) => el.tag === 'th' && el.attrs['aria-sort'] === 'ascending').length, 1);
 });
 
 test('when the sorted column is gone the table shows the sort it applied, not the old one', () => {

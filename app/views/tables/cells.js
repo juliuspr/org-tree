@@ -52,10 +52,10 @@ export function countCell(ctx, node, field, label, scope = '') {
 /** The FTE share of the Role `node`, shown and typed as a percentage. */
 export function fteCell(ctx, node, scope = '') {
   const label = t('tables.fteOf', { name: node.name });
-  if (!ctx.editable) return node.fte == null ? '' : `${percentFromFte(node.fte)} %`;
+  if (!ctx.editable) return node.fte == null ? '' : `${percentFromFte(node.fte)} ${t('tables.percentSign')}`;
   return [
     numberInput(ctx, node, 'fte', label, scope, { value: percentFromFte(node.fte), step: 0.5, read: fteFromPercentText }),
-    ' %',
+    ' ' + t('tables.percentSign'),
   ];
 }
 
@@ -85,7 +85,7 @@ function numberInput(ctx, node, field, label, scope, { value, step, read }) {
  * Without a server it is the name as plain text.
  */
 export function responsibleCell(ctx, target, kind, options, current, label, scope = '') {
-  if (!ctx.editable) return current?.name ?? '–';
+  if (!ctx.editable) return current?.name ?? t('tables.noFigure');
   return h(
     'select',
     {
@@ -93,7 +93,7 @@ export function responsibleCell(ctx, target, kind, options, current, label, scop
       'aria-label': label,
       onchange: (event) => ctx.setResponsible(target.id, kind, event.target.value || null, event.target.dataset?.cell),
     },
-    h('option', { value: '', selected: !current }, '—'),
+    h('option', { value: '', selected: !current }, t('tables.none')),
     options.map((node) => h('option', { value: node.id, selected: node.id === current?.id }, node.name)),
   );
 }

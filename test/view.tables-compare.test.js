@@ -104,6 +104,26 @@ test('a Node missing from the baseline is marked "new"', async () => {
   view.destroy();
 });
 
+test('in the ledger a Programme and a contact missing from the baseline are marked "new"', async () => {
+  const roleTypes = ['Studieleder', 'Fagkontakt'];
+  const fk = { id: 'fk', kind: 'role', name: 'Kontakt', roleType: 'Fagkontakt', fte: 0.1 };
+  const p2 = { id: 'p2', kind: 'programme', name: 'Rock', programmeType: 'BA', students: 3 };
+  const now = make({ extra: [fk] });
+  now.roleTypes = roleTypes;
+  now.nodes.push(p2);
+  const before = make();
+  before.roleTypes = roleTypes;
+  const { container, view } = await open(now, { view: 'ledger', baseline: 'plan' }, { plan: () => before });
+  const isNew = (el) => /\bnew\b/.test(el.attrs.class ?? '');
+  assert.equal(dom.find(container, isNew).length, 2);
+  const rows = dom.find(container, (el) => el.tag === 'tr');
+  const marked = (name) => rows.filter((row) => dom.find(row, (el) => el.tag === 'input' && el.attrs.value === name).length > 0 && dom.find(row, isNew).length > 0);
+  assert.equal(marked('Rock').length, 1);
+  assert.equal(marked('Kontakt').length, 0); // a contact is a name, not an input
+  assert.ok(rows.some((row) => dom.textOf(row).includes('Kontakt') && dom.find(row, isNew).length > 0));
+  view.destroy();
+});
+
 test('Δ is read-only: markers are not inputs and take no data-cell', async () => {
   const { container, view } = await open(make({ fte: 0.6 }), { view: 'load', baseline: 'plan' }, { plan: () => make() });
   for (const mark of dom.find(container, (el) => /\bd\b/.test(el.attrs.class ?? ''))) {

@@ -2,6 +2,7 @@
 // Programmes, by any Relationship, in either direction. A Programme group
 // counts with its Programmes, so what is connected to the group is connected
 // to the Role Responsible for it.
+import { t } from '../../strings.js';
 import { programmesOfRole } from './parties.js';
 
 /**
@@ -11,17 +12,17 @@ import { programmesOfRole } from './parties.js';
 export function categoryOf(node) {
   switch (node.kind) {
     case 'role':
-      return node.roleType ?? 'Role';
+      return node.roleType ?? t('kind.role');
     case 'body':
-      return node.bodyType ?? 'Body';
+      return node.bodyType ?? t('kind.body');
     case 'unit':
-      return node.unitType ?? 'Unit';
+      return node.unitType ?? t('kind.unit');
     case 'stakeholder':
-      return 'Stakeholder';
+      return t('kind.stakeholder');
     case 'programme_group':
-      return 'Programme group';
+      return t('kind.programme_group');
     default:
-      return 'Programme';
+      return t('kind.programme');
   }
 }
 

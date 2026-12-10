@@ -8,7 +8,7 @@ export { MEMBERSHIP_FUNCTIONS, NODE_KINDS, RELATIONSHIP_TYPES, SCENARIO_FILES } 
 export { validateScenario } from './validate.js';
 export { buildLineTree, findLineCycles } from './tree.js';
 export { scenarioFromFiles } from './files.js';
-export { DEFAULT_BODY_TYPES, DEFAULT_PROGRAMME_TYPES, DEFAULT_ROLE_TYPES, DEFAULT_UNIT_TYPES, TYPE_LISTS, TEACHER_ROLE_TYPES, hasTeachers, typeListOf } from './type-lists.js';
+export { DEFAULT_BODY_TYPES, DEFAULT_PROGRAMME_TYPES, DEFAULT_ROLE_TYPES, DEFAULT_UNIT_TYPES, TYPE_LISTS, typeListOf } from './type-lists.js';
 export { duplicateScenario, emptyScenario, newScenarioId } from './scenarios.js';
 export { filesFromScenario } from './files.js';
 export { newId } from './ids.js';

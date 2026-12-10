@@ -2,6 +2,12 @@
 // (matched by Node id) in another Scenario. Read-only; the tables only show it.
 import { roleFigures } from './load.js';
 
+/** Whether Node `id` is in `scenario` but not in `baseline` (false without a baseline). */
+export function isNewNode(scenario, baseline, id) {
+  if (!baseline) return false;
+  return (scenario.nodes ?? []).some((n) => n.id === id) && !(baseline.nodes ?? []).some((n) => n.id === id);
+}
+
 /** The figures the Δ overlay covers. */
 export const DELTA_KEYS = Object.freeze(['fte', 'total', 'students', 'overhead']);
 

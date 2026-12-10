@@ -12,7 +12,7 @@ import { checkScenarioFiles } from '../../model/index.js';
  *   { id: null }                                   no baseline
  *   { id, status: 'loading' }                      being read
  *   { id, status: 'ready', name, scenario }        the baseline Scenario
- *   { id, status: 'unreadable', message }          it could not be read
+ *   { id, status: 'unreadable', name?, message }          it could not be read
  * A reload keeps the Scenario shown until the new one has been read.
  */
 export function createBaseline({ onChange, read = readScenario }) {
