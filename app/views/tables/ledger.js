@@ -24,7 +24,7 @@ export function renderLedger(ctx) {
       'table',
       { class: 't' },
       h('thead', {}, h('tr', {}, COLUMNS.map((key) => h('th', { class: NUMERIC.has(key) ? 'n' : '' }, t(`tables.ledger.${key}`))))),
-      h('tbody', {}, sections.map((section) => sectionRows(ctx, section))),
+      h('tbody', {}, sections.flatMap((section) => sectionRows(ctx, section))),
       h('tfoot', {}, h('tr', {}, sums.map((value, i) => h('td', { class: NUMERIC.has(COLUMNS[i]) ? 'n' : '' }, value)))),
     ),
   );
@@ -53,7 +53,7 @@ function sectionRows(ctx, section) {
       i === 0 && own.studieleder,
       i === 0 && own.fte,
       // A group's contacts show on each of its Programmes.
-      cell('contacts', row.kind === 'programme' && row.contacts.map((c) => h('div', { class: 'contact' }, h('span', { class: 'muted' }, c.name), ' ', fteCell(ctx, c)))),
+      cell('contacts', row.kind === 'programme' && row.contacts.map((c) => h('div', { class: 'contact' }, h('span', { class: 'muted' }, c.name), ' ', fteCell(ctx, c, `${row.programme.id}/`)))),
       i === 0 && own.total,
       i === 0 && own.perStudent,
       cell('programutvalg', row.kind !== 'empty' && programutvalgCell(row)),

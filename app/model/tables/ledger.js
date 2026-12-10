@@ -14,10 +14,13 @@ const distinct = (nodes) => [...new Map(nodes.map((n) => [n.id, n])).values()];
  *                 `studieleder: null` for Programmes without one (if any):
  *                 { studieleder, rows, students, fte, contactFte, total, perStudent }
  *                 `total` is the Studieleder's FTE share plus that of the
- *                 contacts of the section's Programmes, each counted once;
- *                 `perStudent` is `total` in percentage points per student
- *                 (null without students or a Studieleder).
- *   totals        { students, fte, contactFte, total } over the whole Scenario
+ *                 contacts of the section's Programmes, each counted once
+ *                 in the section; `perStudent` is the Studieleder's own FTE
+ *                 share in percentage points per student (null without
+ *                 students or a Studieleder).
+ *   totals        { students, fte, contactFte, total } over the whole
+ *                 Scenario, each contact counted once even if it serves
+ *                 Programmes under several Studieledere
  *
  * A row is a Programme { kind: 'programme', programme, group, students,
  * studieleder, studielederVia, programutvalg, programutvalgVia, contacts }

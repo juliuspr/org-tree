@@ -20,9 +20,14 @@ import { tabBar } from './tab-bar.js';
 
 /**
  * Show the Tables view in `container`, with its undo buttons in `topbar`.
- * `params` are the address parameters (`view`: the table to show). Returns
- * { onChange(scenario), onError(problem), setParams(params), destroy() }:
- * see scenario-page.js.
+ * `params` are the address parameters (`view`: the table to show;
+ * `baseline`: the Scenario to compare with). Returns { onChange(scenario),
+ * onError(problem), setParams(params), destroy() }: see scenario-page.js.
+ *
+ * Each table is drawn from a `ctx` { scenario, editable, params, commit(scenario),
+ * update(id, changes), refresh() }: `commit` saves any new Scenario through
+ * the session, `update` changes fields of one Node, `refresh` redraws with
+ * the saved values (to put back a value that was refused).
  */
 export function showTables({ session, container, topbar, params }) {
   const editable = !isReadOnly();
@@ -34,46 +39,52 @@ export function showTables({ session, container, topbar, params }) {
   container.append(page);
 
   const undoControls = editable ? enableUndo({ session, toolbarHost: topbar, active: () => true }) : null;
+  const commit = (scenario) => session.commit(scenario);
   const ctx = {
     editable,
     scenario: session.scenario,
-    update: (id, changes) => session.commit(updateNode(session.scenario, id, changes)),
-    refresh: () => scheduleDraw(),
+    params,
+    commit,
+    update: (id, changes) => commit(updateNode(session.scenario, id, changes)),
+    refresh: () => scheduleDraw({ revert: true }),
   };
 
   let table = tableFor(params.view);
   let timer = null;
-  let { view: _view, ...others } = params; // the address parameters the tabs keep
+  let revert = false; // the redraw is to put back refused values, not to keep what is typed
 
   function draw() {
     timer = null;
     const scenario = session.scenario;
-    const restoreFocus = captureFocus(page);
+    const restoreFocus = captureFocus(page, { keepText: !revert });
+    revert = false;
     undoControls?.refresh();
     if (session.fileProblems) showProblems(problems, session.problems, t('live.fileProblems'), t('live.fileProblemsHint'));
     else showProblems(problems, validateScenario(scenario), t('scenario.invalid'), editable ? t('live.invalidHint') : null);
     ctx.scenario = scenario;
+    const { view: _view, ...others } = ctx.params; // the address parameters the tabs keep
     body.replaceChildren(
       ...(studieledere(scenario).length === 0
         ? [h('p', { class: 'tables-empty' }, t('tables.noStudieleder'))]
-        : [tabBar(session.details.id, table.id, others), gapsNote(scenario), table.render(ctx)]),
+        : [tabBar(session.details.id, table.id, others), gapsNote(scenario), table.render(ctx)].filter(Boolean)),
     );
     restoreFocus();
   }
 
-  function scheduleDraw() {
+  function scheduleDraw({ revert: reverting = false } = {}) {
+    revert ||= reverting;
     timer ??= setTimeout(draw, 0);
   }
 
   draw();
   return {
-    onChange: scheduleDraw,
+    onChange: () => scheduleDraw(),
     onError(problem) {
       showNotice(notices, problem);
     },
     setParams(next) {
       table = tableFor(next.view);
-      ({ view: _view, ...others } = next);
+      ctx.params = next;
       scheduleDraw();
     },
     destroy() {

@@ -1,0 +1,138 @@
+// The Tables view (#30) drawn into a fake DOM (test/helpers/fake-dom.js):
+// what the ledger puts on the page and how its cells and redraws behave.
+import { test, beforeEach, afterEach } from 'node:test';
+import assert from 'node:assert/strict';
+import { installFakeDom } from './helpers/fake-dom.js';
+import { h } from '../app/dom.js';
+import { renderLedger } from '../app/views/tables/ledger.js';
+import { showTables } from '../app/views/tables/tables-view.js';
+
+const scenario = () => ({
+  bodyTypes: ['Programutvalg'],
+  roleTypes: ['Studieleder', 'Fagkontakt'],
+  programmeTypes: ['BA', 'MA'],
+  nodes: [
+    { id: 'sl', kind: 'role', name: 'Studieleder A', roleType: 'Studieleder', fte: 0.5 },
+    { id: 'fk', kind: 'role', name: 'Fagkontakt X', roleType: 'Fagkontakt', fte: 0.1 },
+    { id: 'g', kind: 'programme_group', name: 'Komposisjon' },
+    { id: 'p-ba', kind: 'programme', name: 'Komposisjon', programmeType: 'BA', group: 'g', students: 10 },
+    { id: 'p-solo', kind: 'programme', name: 'Jazz', programmeType: 'BA', students: 5 },
+  ],
+  relationships: [
+    { id: 'r1', type: 'responsible_for', from: 'sl', to: 'g' },
+    { id: 'r2', type: 'responsible_for', from: 'sl', to: 'p-solo' },
+    { id: 'r3', type: 'responsible_for', from: 'fk', to: 'p-solo' },
+    { id: 'r4', type: 'responsible_for', from: 'fk', to: 'p-ba' },
+  ],
+  signals: [],
+});
+
+let dom;
+beforeEach(() => {
+  dom = installFakeDom();
+});
+afterEach(() => dom.restore());
+
+const cell = (root, key) => dom.find(root, (el) => el.dataset.cell === key)[0];
+const calls = () => {
+  const log = { updates: [], refreshes: 0 };
+  return { log, ctx: { scenario: scenario(), editable: true, update: (...a) => log.updates.push(a), refresh: () => log.refreshes++ } };
+};
+
+test('the ledger body holds table rows, and no stray text from arrays or nothing', () => {
+  const { ctx } = calls();
+  const table = renderLedger(ctx);
+  const [tbody] = dom.find(table, (el) => el.tag === 'tbody');
+  assert.ok(tbody.children.length > 0);
+  assert.ok(tbody.children.every((child) => child.tag === 'tr'));
+  assert.doesNotMatch(dom.textOf(table), /\[object|null|undefined/);
+});
+
+test('a contact shown on two Programmes has an input key of its own in each row', () => {
+  const { ctx } = calls();
+  const keys = dom.find(renderLedger(ctx), (el) => el.dataset.cell?.endsWith('fk:fte')).map((el) => el.dataset.cell);
+  assert.equal(keys.length, 2);
+  assert.equal(new Set(keys).size, 2);
+});
+
+test('a typed students value is saved; blank clears it; a refused or unreadable value is put back', () => {
+  const { ctx, log } = calls();
+  const input = cell(renderLedger(ctx), 'p-solo:students');
+  const change = (value, validity = {}) => input.listeners.change({ target: { value, validity } });
+  change('12');
+  change('');
+  assert.deepEqual(log.updates, [['p-solo', { students: 12 }], ['p-solo', { students: undefined }]]);
+  change('1.5');
+  change('7', { badInput: false });
+  change('', { badInput: true }); // "1e": the browser reads it as blank
+  assert.equal(log.updates.length, 3); // only the valid 7 was saved
+  assert.equal(log.refreshes, 2);
+});
+
+test('an FTE share is typed as a percentage', () => {
+  const { ctx, log } = calls();
+  const input = cell(renderLedger(ctx), 'sl:fte');
+  input.listeners.change({ target: { value: '62.5', validity: {} } });
+  assert.deepEqual(log.updates, [['sl', { fte: 0.625 }]]);
+});
+
+test('read-only: the ledger has no inputs', () => {
+  const { ctx } = calls();
+  const table = renderLedger({ ...ctx, editable: false });
+  assert.deepEqual(dom.find(table, (el) => el.tag === 'input'), []);
+  assert.match(dom.textOf(table), /50 %/);
+});
+
+const fakeSession = () => ({
+  scenario: scenario(),
+  details: { id: 'now', name: 'Nåsituasjon' },
+  fileProblems: false,
+  problems: [],
+  canUndo: false,
+  canRedo: false,
+  commit() {},
+  undo() {},
+  redo() {},
+});
+const tick = () => new Promise((resolve) => setTimeout(resolve, 5));
+
+test('the Tables view shows the ledger without a tab bar while there is one table, and adds undo buttons to the top bar', () => {
+  const container = h('div');
+  const topbar = h('header');
+  const view = showTables({ session: fakeSession(), container, topbar, params: {} });
+  assert.doesNotMatch(dom.textOf(container), /null|\[object/);
+  assert.equal(dom.find(container, (el) => el.tag === 'table').length, 1);
+  assert.equal(topbar.children.length, 1);
+  view.destroy();
+  assert.equal(topbar.children.length, 0);
+  assert.equal(container.children.length, 0);
+});
+
+test('a Scenario without Studieleder Roles shows a plain message instead of tables', () => {
+  const session = fakeSession();
+  session.scenario = { ...scenario(), nodes: scenario().nodes.filter((n) => n.roleType !== 'Studieleder') };
+  const container = h('div');
+  showTables({ session, container, topbar: h('header'), params: {} });
+  assert.deepEqual(dom.find(container, (el) => el.tag === 'table'), []);
+  assert.match(dom.textOf(container), /no Studieleder Roles/);
+});
+
+test('a redraw from a live update keeps what is being typed in the focused field; putting a value back does not', async () => {
+  const session = fakeSession();
+  const container = h('div');
+  const view = showTables({ session, container, topbar: h('header'), params: {} });
+  const field = () => cell(container, 'p-solo:students');
+
+  field().focus();
+  field().value = '12'; // typed, not yet committed
+  view.onChange(session.scenario);
+  await tick();
+  assert.equal(document.activeElement, field());
+  assert.equal(field().value, '12');
+
+  field().value = 'abc';
+  field().listeners.change({ target: { value: 'abc', validity: {} } }); // refused: ctx.refresh()
+  await tick();
+  assert.equal(field().value, '5');
+  view.destroy();
+});

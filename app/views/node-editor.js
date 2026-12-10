@@ -39,16 +39,15 @@ export function createNodeEditor({ session, svg, toolbarHost, panelHost, countHo
   let relationships = null; // the panel's Relationships section (#4)
   let grouping = null; // the panel's Programme group section, for a Programme or a group (#23)
 
-  toolbarHost.append(
-    h(
-      'div',
-      { class: 'node-toolbar edit-only', role: 'toolbar', 'aria-label': t('edit.toolbar') },
-      // A Programme group is made from selected Programmes ("Group Programmes"), not added empty.
-      ...NODE_KINDS.filter((kind) => kind !== 'programme_group').map((kind) =>
-        h('button', { type: 'button', onclick: () => add(kind) }, t('edit.add', { kind: t(`kind.${kind}`) })),
-      ),
+  const toolbar = h(
+    'div',
+    { class: 'node-toolbar edit-only', role: 'toolbar', 'aria-label': t('edit.toolbar') },
+    // A Programme group is made from selected Programmes ("Group Programmes"), not added empty.
+    ...NODE_KINDS.filter((kind) => kind !== 'programme_group').map((kind) =>
+      h('button', { type: 'button', onclick: () => add(kind) }, t('edit.add', { kind: t(`kind.${kind}`) })),
     ),
   );
+  toolbarHost.append(toolbar);
   // With several Nodes selected: how many, and what can be done with them.
   const countText = h('span', { 'aria-live': 'polite' });
   const groupButton = h('button', { type: 'button', onclick: () => groupSelection(), hidden: true }, t('programmeGroup.create'));
@@ -218,6 +217,7 @@ export function createNodeEditor({ session, svg, toolbarHost, panelHost, countHo
     destroy() {
       relationships?.destroy();
       grouping?.destroy();
+      toolbar.remove();
       count.remove();
       svg.removeEventListener('pointerdown', onPointerDown);
       svg.removeEventListener('click', onClick);

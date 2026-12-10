@@ -19,7 +19,8 @@ import { showTables } from './tables/tables-view.js';
 /**
  * Open Scenario `id` in `container`. Resolves to { id, show(view, params),
  * destroy() }, where `view` is 'canvas' or 'tables'. When the Scenario cannot
- * be loaded, the error is shown and `show` does nothing.
+ * be loaded, the error is shown with `id: null`, so that going to the
+ * Scenario's address again tries again.
  */
 export async function openScenarioPage(container, id, view, params) {
   let active = null; // the mounted view: { name, handle }
@@ -43,7 +44,9 @@ export async function openScenarioPage(container, id, view, params) {
     await session.load();
   } catch (error) {
     container.append(h('p', { class: 'error', role: 'alert' }, t('scenario.loadFailed', error)));
-    return { id, show() {}, destroy() {} };
+    // The switch stays, and the page is not registered under this id (`id: null`), so a click on it opens the Scenario again.
+    drawSwitch(view);
+    return { id: null, show() {}, destroy() {} };
   }
 
   const stopListening = isReadOnly()
