@@ -128,5 +128,5 @@ One step of a Pathway from one Node to another, with a channel (e.g. email, meet
 _Avoid_: Hopp, step, edge
 
 **Off-structure Hop**:
-A Hop between two Nodes that no Relationship connects: information bypassing the structure.
+A Hop between two Nodes that no Relationship connects: information bypassing the structure. Being in a Programme group counts as a connection: a Hop between a Programme group and one of its own Programmes is not Off-structure, and neither is one between a Role or Body and a Programme in a Programme group it is Responsible for.
 _Avoid_: Shortcut, bypass

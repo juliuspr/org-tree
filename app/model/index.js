@@ -39,4 +39,4 @@ export {
 } from './signals.js';
 export { isLeadershipGroup, LEADERSHIP_GROUP_TYPE, membersOf } from './groups.js';
 export { moveNodes, pinNode, pinNodes, unpinNode } from './positions.js';
-export { groupProgrammes, programmesOf } from './programme-groups.js';
+export { groupProgrammes, isGroupAndOwnProgramme, isProgrammeOrGroup, pinEmptiedGroups, programmeGroupIds, programmeGroupTypes, programmesOf, responsibleFor } from './programme-groups.js';

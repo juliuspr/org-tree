@@ -19,6 +19,12 @@ const OUTSIDE_TREE = ['stakeholder', 'programme', 'programme_group'];
 export const FRAME_PADDING = 12;
 export const FRAME_TITLE = 22;
 
+/** The size of what is drawn for the Node `id` in `layout`: a Programme group's frame, otherwise a Node box. */
+export function boxSize(layout, id) {
+  const frame = layout.frames?.get(id);
+  return frame ? { width: frame.width, height: frame.height } : { width: NODE_WIDTH, height: NODE_HEIGHT };
+}
+
 /**
  * Lay out a Scenario. Returns
  *   { positions: Map<nodeId, { x, y }>, links: [{ from, to }], band, programmeBand, frames }
@@ -46,6 +52,11 @@ export function layoutScenario(scenario) {
     gapBetween: (a, b) => (groupOf(a) !== groupOf(b) ? 2 * FRAME_PADDING : 0),
     extraTop: titles,
   });
+  // An empty group's frame is centred on its position; raise it by half a
+  // title strip so it lines up with the frames around Programmes and fits the band.
+  for (const node of inBand) {
+    if (node.kind === 'programme_group') positions.get(node.id).y -= FRAME_TITLE / 2;
+  }
   applyPins(nodes, positions);
   const frames = layoutFrames(nodes, positions);
   return { positions, links, band, programmeBand, frames };

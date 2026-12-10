@@ -10,7 +10,7 @@
 // Which Pathways and Hops are shown is kept in app/presentation-state.js;
 // drawing them is the renderer's job (view.pathways).
 import { h } from '../dom.js';
-import { membersOf, nodeLabel, nodeType, programmesOf } from '../model/index.js';
+import { isProgrammeOrGroup, membersOf, nodeType, programmesOf, responsibleFor } from '../model/index.js';
 import {
   chooseSignal,
   comparePathway,
@@ -314,13 +314,21 @@ export function createPresentation({ svg, scenario, toolbarHost, panelHost, card
       );
     };
     const members = node.kind === 'body' || node.kind === 'unit' ? membersOf(current, node.id) : [];
-    // Responsible for: a Programme lists who is in charge of it, a Role or Body the Programmes it is in charge of.
+    // Responsible for: a Programme lists who is in charge of it, directly and through its group;
+    // a Programme group who is in charge of it; a Role or Body the Programmes and groups it is in charge of.
     const byId = new Map(current.nodes.map((n) => [n.id, n]));
-    const programme = node.kind === 'programme';
-    const responsibilities = current.relationships
-      .filter((r) => r.type === 'responsible_for' && (programme ? r.to : r.from) === node.id)
-      .map((r) => byId.get(programme ? r.from : r.to))
-      .filter(Boolean);
+    const programme = isProgrammeOrGroup(node.kind);
+    // "Name · Type", and for a Programme group "Name · BA, MA, VU".
+    const typed = (n) => [n.name, nodeType(current, n)].filter(Boolean).join(' · ');
+    const responsibilities =
+      node.kind === 'programme'
+        ? responsibleFor(current, node.id).map(({ node: by, group }) =>
+            group ? t('present.throughGroup', { name: typed(by), group: group.name }) : typed(by))
+        : current.relationships
+            .filter((r) => r.type === 'responsible_for' && (programme ? r.to : r.from) === node.id)
+            .map((r) => byId.get(programme ? r.from : r.to))
+            .filter(Boolean)
+            .map(typed);
     const listSection = (heading, items) =>
       items.length > 0 &&
       h('section', { class: 'card-document' }, h('h3', {}, heading), h('ul', {}, ...items.map((item) => h('li', {}, item))));
@@ -331,7 +339,7 @@ export function createPresentation({ svg, scenario, toolbarHost, panelHost, card
         h(
           'span',
           { class: `card-kind node-kind-${node.kind}` },
-          [t(`kind.${node.kind}`), nodeType(node)].filter(Boolean).join(' · '),
+          [t(`kind.${node.kind}`), nodeType(current, node)].filter(Boolean).join(' · '),
         ),
         h('button', { type: 'button', class: 'close', onclick: closeCard, 'aria-label': t('edit.close'), title: t('edit.close') }, '×'),
       ),
@@ -341,11 +349,11 @@ export function createPresentation({ svg, scenario, toolbarHost, panelHost, card
         (node.fte !== undefined || node.headcount !== undefined) &&
         h('dl', { class: 'card-facts' }, row(t('field.fte'), node.fte), row(t('field.headcount'), node.headcount)),
       listSection(t('present.members'), members.map(memberLabel)),
-      node.kind === 'programme_group' && listSection(t('group.programmes'), programmesOf(current, node.id).map((p) => nodeLabel(current, p))),
+      node.kind === 'programme_group' && listSection(t('programmeGroup.programmes'), programmesOf(current, node.id).map(typed)),
       node.group && byId.has(node.group) && listSection(t('kind.programme_group'), [byId.get(node.group).name]),
       listSection(
         t(programme ? 'present.inChargeOf' : 'present.responsibleFor'),
-        responsibilities.map((n) => [n.name, nodeType(n)].filter(Boolean).join(' · ')),
+        responsibilities,
       ),
       node.kind === 'role' && documentSection('jobDescription'),
       node.kind === 'body' && documentSection('mandate'),

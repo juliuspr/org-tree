@@ -8,10 +8,13 @@
 // Every change goes through the Scenario session, which saves it at once.
 // Only wired when the page is not read-only.
 import { h } from '../dom.js';
-import { NODE_KINDS, TYPE_LISTS, addNode, addNodeType, groupProgrammes, pinNode, removeNode, typeListOf, updateNode } from '../model/index.js';
+import { NODE_KINDS, TYPE_LISTS, addNode, addNodeType, groupProgrammes, isProgrammeOrGroup, pinNode, removeNode, typeListOf, updateNode } from '../model/index.js';
 import { pathwaysUsingNode } from '../model/index.js';
 import { toggleInSelection } from '../selection.js';
 import { t } from '../strings.js';
+import { layoutScenario } from '../render/layout.js';
+import { commitKeepingFrames } from './empty-frames.js';
+import { confirmDeleteProgrammeGroup } from './programme-group-delete.js';
 import { programmeGroupSection } from './programme-group-section.js';
 import { relationshipSection } from './relationship-editor.js';
 
@@ -48,7 +51,7 @@ export function createNodeEditor({ session, svg, toolbarHost, panelHost, countHo
   );
   // With several Nodes selected: how many, and what can be done with them.
   const countText = h('span', { 'aria-live': 'polite' });
-  const groupButton = h('button', { type: 'button', onclick: () => groupSelection(), hidden: true }, t('group.create'));
+  const groupButton = h('button', { type: 'button', onclick: () => groupSelection(), hidden: true }, t('programmeGroup.create'));
   const count = h('div', { class: 'selection-count edit-only', hidden: true }, countText, groupButton);
   countHost.append(count);
 
@@ -64,10 +67,10 @@ export function createNodeEditor({ session, svg, toolbarHost, panelHost, countHo
     if (!programmes) return;
     // Programmes run together often share a name (Kirkemusikk BA, MA, VU): suggest it.
     const names = new Set(programmes.map((p) => p.name));
-    const name = prompt(t('group.namePrompt'), names.size === 1 ? programmes[0].name : '');
+    const name = prompt(t('programmeGroup.namePrompt'), names.size === 1 ? programmes[0].name : '');
     if (!name?.trim()) return;
     const { scenario, group } = groupProgrammes(session.scenario, programmes.map((p) => p.id), name);
-    session.commit(scenario);
+    commitKeepingFrames(session, scenario);
     select(group.id);
   }
 
@@ -130,7 +133,7 @@ export function createNodeEditor({ session, svg, toolbarHost, panelHost, countHo
       });
       relationships = relationshipSection({ session, svg, nodeId: id });
       panel.element.querySelector('.fields').after(relationships.element);
-      if (node.kind === 'programme' || node.kind === 'programme_group') {
+      if (isProgrammeOrGroup(node.kind)) {
         grouping = programmeGroupSection({ session, svg, nodeId: id });
         relationships.element.before(grouping.element);
       }
@@ -140,16 +143,31 @@ export function createNodeEditor({ session, svg, toolbarHost, panelHost, countHo
     }
   }
 
-  function remove(id) {
+  async function remove(id) {
     const scenario = session.scenario;
     const node = scenario.nodes.find((n) => n.id === id);
-    const count = scenario.relationships.filter((r) => r.from === id || r.to === id).length;
+    const touching = scenario.relationships.filter((r) => r.from === id || r.to === id);
+    const count = touching.length;
     const used = pathwaysUsingNode(scenario, id).map(({ signal, pathway }) => `${signal.name}: ${pathway.name}`);
+    if (node.kind === 'programme_group') {
+      const name = (nodeId) => scenario.nodes.find((n) => n.id === nodeId)?.name ?? nodeId;
+      const relationships = touching.map((r) =>
+        t('programmeGroup.delete.relationship', { from: name(r.from), type: t(`relationship.${r.type}`), to: name(r.to) }),
+      );
+      const answer = await confirmDeleteProgrammeGroup(scenario, node, { relationships, pathways: used });
+      if (!answer) return;
+      // The Scenario may have changed under the open dialog (live reload): delete from the current one.
+      const current = session.scenario;
+      if (!current.nodes.some((n) => n.id === id)) return;
+      select(null);
+      session.commit(removeNode(current, id, { ...answer, drawnAt: layoutScenario(current).positions }));
+      return;
+    }
     let question = t('edit.confirmDelete', { name: node.name, count });
     if (used.length > 0) question += `\n\n${t('edit.deleteUsedByPathways', { name: node.name, pathways: used })}`;
     if (!confirm(question)) return;
     select(null);
-    session.commit(removeNode(scenario, id));
+    commitKeepingFrames(session, removeNode(scenario, id));
   }
 
   // Click a Node to select it, the background to deselect; Shift-click a

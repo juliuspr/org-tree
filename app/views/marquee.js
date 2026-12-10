@@ -2,6 +2,7 @@
 // added to the selection. A plain background drag still pans. Not wired in
 // read-only mode; switched off while presenting, as dragging Nodes is.
 import { s } from '../dom.js';
+import { programmeGroupIds } from '../model/index.js';
 import { isReadOnly } from '../read-only.js';
 import { layoutScenario, NODE_HEIGHT, NODE_WIDTH } from '../render/layout.js';
 import { nodesInBox } from '../selection.js';
@@ -54,7 +55,7 @@ export function enableMarquee({ svg, viewport, session, selection, setSelection 
     const [x1, y1] = canvas(sx, sy);
     const [x2, y2] = canvas(x, y);
     // A Programme group is a frame, not a Node box: the box catches its Programmes, not the group.
-    const groups = new Set(session.scenario.nodes.filter((n) => n.kind === 'programme_group').map((n) => n.id));
+    const groups = programmeGroupIds(session.scenario.nodes);
     const positions = new Map([...layoutScenario(session.scenario).positions].filter(([id]) => !groups.has(id)));
     const caught = nodesInBox(positions, { x1, y1, x2, y2 }, {
       width: NODE_WIDTH,

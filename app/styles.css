@@ -192,6 +192,7 @@ html, body { margin: 0; height: 100%; }
 .scenario-dialog form { display: grid; gap: 0.4rem; }
 .scenario-dialog h1 { margin: 0 0 0.5rem; font-size: 1.15rem; }
 .scenario-dialog p { margin: 0 0 0.5rem; }
+.scenario-dialog .group-delete-relationships { margin: 0 0 0.5rem; padding-left: 1.25rem; }
 .scenario-dialog label { font-weight: 600; font-size: 0.9rem; }
 .scenario-dialog input,
 .scenario-dialog textarea {

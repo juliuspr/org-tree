@@ -115,13 +115,13 @@ A **Programme** (`"kind": "programme"`) has:
 | Field           | Required | Meaning |
 | --------------- | -------- | ------- |
 | `programmeType` | yes      | One of the Scenario's `programmeTypes`, e.g. `BA`. Shown as a tag on the Node. |
-| `group`         | no       | The id of the Programme group the Programme is in. A Programme is in at most one group. |
+| `group`         | no       | The id of the Programme group the Programme is in. A Programme is in at most one Programme group. A copy of a Programme (Option-drag) is not in its Programme group. |
 
 A Programme is outside the tree: it has no Line, and no Node has a Line to it. Unpinned Programmes are drawn in their own band below the tree. Who is in charge of a Programme is shown with Responsible for.
 
-A **Programme group** (`"kind": "programme_group"`) is a named set of Programmes run together, e.g. "Kirkemusikk" (its BA, MA and VU). It has only the common fields: no type of its own and no Line. Its Programmes are the Programmes whose `group` is its id; the group itself holds no list of them. On the canvas it is a labelled frame drawn behind its Programmes, sized to fit them; in the Programme band, a group's unpinned Programmes sit side by side. Dragging the frame moves (and pins) all its Programmes by the same distance, and pins the group itself at the frame's centre; a Programme can still be dragged on its own. A group with no Programmes is drawn as a small empty frame at its own `position`, or in the Programme band if it has none.
+A **Programme group** (`"kind": "programme_group"`) is a named set of Programmes run together, e.g. "Kirkemusikk" (its BA, MA and VU). It has only the common fields: no type of its own and no Line. Its Programmes are the Programmes whose `group` is its id; the Programme group itself holds no list of them. On the canvas it is a labelled frame drawn behind its Programmes, sized to fit them; in the Programme band, a Programme group's unpinned Programmes sit side by side. An arrow to or from the frame leaves it at its edge; one between the frame and one of its own Programmes crosses the frame's title strip, from the frame's top edge to the Programme's top. Dragging the frame moves (and pins) all its Programmes by the same distance, and pins the group itself at the frame's centre; a Programme can still be dragged on its own. A Programme group with no Programmes is valid, keeps its Relationships and is drawn as a small empty frame at its own `position`, or in the Programme band if it has none. When the last Programme leaves a Programme group (removed, or taken out of it), the page pins the Programme group at the centre of the frame it had, so the empty frame stays where it was. Deleting a Programme group takes its Relationships with it and leaves its Programmes ungrouped where they are (the page pins any unpinned ones where they were drawn); the page can first copy each Responsible for to the Programme group onto every Programme in it, skipping any the Programme already has.
 
-In the page, selecting two or more Programmes (Shift-click or a Shift-drag box) shows "Group Programmes", which asks for a name and makes the group; a Programme already in another group moves to the new one. A group's panel lists its Programmes and adds one with "Add Programme…" (click it on the canvas); a Programme's panel shows its group and "Remove from group". Deleting a group leaves its Programmes ungrouped.
+In the page, selecting two or more Programmes (Shift-click or a Shift-drag box) shows "Group Programmes", which asks for a name and makes the Programme group; a Programme already in another Programme group moves to the new one. A Programme group's panel lists its Programmes and adds one with "Add Programme…" (click it on the canvas); a Programme's panel shows its Programme group and "Remove from Programme group".
 
 A **Unit** (`"kind": "unit"`) has:
 
@@ -170,13 +170,13 @@ Types:
 | `appoints`       | Appoints: one Node appoints the members of another. | From the appointer to the appointed. |
 | `advises`        | Advises: one Node gives advice to another. | From the adviser to the advised. |
 | `stakeholder_of` | Stakeholder of: connects a Stakeholder to a Node it relates to. | From the Stakeholder to the Node. |
-| `responsible_for` | Responsible for: a Role or Body is in charge of a Programme. | From the Role or Body to the Programme. |
+| `responsible_for` | Responsible for: a Role or Body is in charge of a Programme, or of each Programme in a Programme group. | From the Role or Body to the Programme or Programme group. |
 
 More about each:
 
 - **Line** places a Node in the tree under another Node. A Node has at most one Line, Lines never form a cycle, and a Stakeholder never has one. A Node without a Line is a separate root. Stakeholders are drawn in their own band above the tree, not in it.
 - **Membership** always goes from a **Role** to a **Body** or a **Unit** (a Role leading a Unit is a Membership with `"function": "leader"`). `function` is optional and is one of `leader`, `secretary`, `observer`, `member`; no other Relationship type has a `function`. A Leadership group is a Body of type `Ledergruppe` whose member Roles are linked to it by Membership.
-- **Responsible for** always goes from a **Role** or a **Body** to a **Programme**, e.g. a Studieleder or a Programutvalg to each Programme it covers. A Programme may have several (a Studieleder and a Programutvalg), and one Role or Body may be Responsible for several Programmes.
+- **Responsible for** always goes from a **Role** or a **Body** to a **Programme** or a **Programme group**, e.g. a Studieleder or a Programutvalg to each Programme it covers, or to the Programme group that holds them; Responsible for a Programme group means Responsible for each Programme in it. A Programme may have several (a Studieleder and a Programutvalg), and one Role or Body may be Responsible for several Programmes.
 - **Appoints**, **Advises** and **Stakeholder of** connect any two Nodes in the direction shown above.
 - `note` is optional text on any Relationship, e.g. `"Via the student union"`. Leave it out rather than writing it empty.
 
@@ -258,7 +258,7 @@ More about Pathways:
 
 - **Hops connect.** Each Hop starts at the Node where the previous Hop ended: `hops[i].from` equals `hops[i-1].to`.
 - **Entry point and End point are not stored.** The Entry point is the first Hop's `from`, the End point the last Hop's `to`. Don't add fields for them.
-- **Any two Nodes may be connected by a Hop.** A Hop between two Nodes that no Relationship connects (of any type, in either direction) is an **Off-structure Hop**: information bypassing the structure. That is allowed; it is drawn in red and dashed so it stands out.
+- **Any two Nodes may be connected by a Hop.** A Hop between two Nodes that no Relationship connects (of any type, in either direction) is an **Off-structure Hop**: information bypassing the structure. A Responsible for to a Programme group also connects its Role or Body to each Programme in the Programme group, so a Hop between them is not Off-structure. Being in a Programme group is part of the structure too: a Hop between a Programme group and one of its own Programmes, either way, is not Off-structure. Off-structure Hops are allowed; they are drawn in red and dashed so they stand out.
 - **Hops are the least settled part of the format.** Keep to the fields above; the shape may be refined once real Signals are entered.
 
 In the page, the "Signals" button opens a panel listing the Signals. Choose a Signal to edit it and its Pathways; the chosen Pathway is drawn on the canvas with numbered Hops, its Entry point marked and its outcome shown at its End point. "Record Pathway" adds Hops by clicking Nodes in order: on a Pathway without Hops the first click is the Entry point, and each later click adds a Hop from the End point to the clicked Node. Each Hop's channel and note are edited in the list. Hops stay connected when they are changed:
@@ -282,7 +282,7 @@ The data is invalid, and is rejected or reported, if any of these fail:
 9. Every Node has a `name` that is not blank.
 10. A Role's `fte` is a number of 0 or more and its `headcount` a whole number of 0 or more.
 11. A Role's `jobDescription` and a Body's `mandate` are objects whose `text` and `url`, if present, are strings.
-12. Each file has the shape shown above: an object whose lists (`bodyTypes`, `roleTypes`, `programmeTypes`, `unitTypes`, `nodes`, `relationships`, `signals`) are lists. A missing list counts as empty.
+12. Each file has the shape shown above: an object whose lists (`bodyTypes`, `roleTypes`, `programmeTypes`, `unitTypes`, `nodes`, `relationships`, `signals`) are lists. A missing list counts as empty, except `programmeTypes` and `unitTypes`, which get their default lists when missing.
 13. A Membership goes from a Role to a Body or a Unit.
 14. Only a Membership has a `function`, and it is one of `leader`, `secretary`, `observer`, `member`.
 15. A Relationship's `note`, if present, is text.
@@ -292,7 +292,7 @@ The data is invalid, and is rejected or reported, if any of these fail:
 19. In each Pathway, consecutive Hops connect: each Hop starts where the previous one ended.
 20. A Node's `position`, if present, is `{ "x": number, "y": number }` with finite numbers.
 21. A Programme's `programmeType` is in the Scenario's `programmeTypes`.
-22. A Responsible for goes from a Role or a Body to a Programme.
+22. A Responsible for goes from a Role or a Body to a Programme or a Programme group.
 23. Only a Programme has a `group`, and it is the id of a Programme group in the same Scenario.
 24. A Unit's `unitType`, if present, is in the Scenario's `unitTypes`.
 

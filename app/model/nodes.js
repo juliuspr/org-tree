@@ -1,7 +1,8 @@
-// Editing Nodes and the type lists (Body, Role and Programme types). Every function is pure: it takes a
+// Editing Nodes and the type lists (Body, Role, Programme and Unit types). Every function is pure: it takes a
 // Scenario and returns a new one, leaving the original untouched.
 import { TYPE_LISTS, addTypeTo, typeListOf } from './type-lists.js';
 import { newId } from './ids.js';
+import { programmeGroupTypes, responsibleForCopies } from './programme-groups.js';
 import { removeNodeFromPathways } from './signals.js';
 
 /** Every id in use in a Scenario (Nodes, Relationships, Signals, Pathways). */
@@ -25,9 +26,9 @@ export function addNode(scenario, { kind, name }) {
 }
 
 /**
- * Copy the Node `id` (every field but its id) to a new Node pinned at
- * `position`, added right after it. Relationships and Pathways are not
- * copied. Returns { scenario, node }, or { scenario, node: null } if there
+ * Copy the Node `id` (every field but its id and Programme group) to a new
+ * Node pinned at `position`, added right after it. Relationships and
+ * Pathways are not copied. Returns { scenario, node }, or { scenario, node: null } if there
  * is no such Node.
  */
 export function duplicateNode(scenario, id, position) {
@@ -35,6 +36,7 @@ export function duplicateNode(scenario, id, position) {
   const index = nodes.findIndex((n) => n.id === id);
   if (index === -1) return { scenario, node: null };
   const node = { ...structuredClone(nodes[index]), id: newId('n', idsIn(scenario)) };
+  delete node.group; // A copy of a grouped Programme stays out of the Programme group.
   node.position = { x: Math.round(position.x), y: Math.round(position.y) };
   return { scenario: { ...scenario, nodes: nodes.toSpliced(index + 1, 0, node) }, node };
 }
@@ -63,24 +65,41 @@ export function updateNode(scenario, id, changes) {
 /**
  * Remove the Node `id` and every Relationship from or to it, and take it out
  * of every Pathway (which stays connected; see removeNodeFromPathways). The
- * Programmes of a removed Programme group are left ungrouped.
+ * Programmes of a removed Programme group are left ungrouped; with
+ * `copyResponsibleFor`, each Responsible for to the Programme group is first copied onto
+ * every Programme in it that does not already have one from the same Role or Body.
+ * With `drawnAt` (the layout's Map of centres), its unpinned Programmes are pinned where
+ * they are drawn, since leaving the Programme group would move them.
  */
-export function removeNode(scenario, id) {
+export function removeNode(scenario, id, { copyResponsibleFor = false, drawnAt } = {}) {
+  const node = scenario.nodes.find((n) => n.id === id);
+  const relationships = scenario.relationships ?? [];
+  const copies = copyResponsibleFor && node?.kind === 'programme_group' ? responsibleForCopies(scenario, id) : [];
   return {
     ...removeNodeFromPathways(scenario, id),
-    nodes: scenario.nodes.filter((n) => n.id !== id).map((n) => (n.group === id ? ungrouped(n) : n)),
-    relationships: (scenario.relationships ?? []).filter((r) => r.from !== id && r.to !== id),
+    nodes: scenario.nodes.filter((n) => n.id !== id).map((n) => (n.group === id ? ungrouped(pinnedWhereDrawn(n, drawnAt)) : n)),
+    relationships: [...relationships.filter((r) => r.from !== id && r.to !== id), ...copies],
   };
 }
 
-/** A Body's Body type, a Role's Role type or a Programme's Programme type, or null if it has none. */
-export function nodeType(node) {
+/**
+ * A Node's type: a Body's Body type, a Role's Role type, a Programme's Programme
+ * type or a Unit's Unit type, or null if it has none. A Programme group's is its
+ * Programmes' types, distinct and in the order of the Scenario's Programme type
+ * list, joined with ", ": "BA, MA, VU".
+ */
+export function nodeType(scenario, node) {
+  if (node.kind === 'programme_group') return programmeGroupTypes(scenario, node.id).join(', ') || null;
   return node[TYPE_LISTS[node.kind]?.typeField] || null;
 }
 
-/** A Node's name, followed by its type in brackets when it has one: "Kirkemusikk (Studieleder)". */
+/**
+ * A Node's name, followed by its type in brackets when it has one: "Kirkemusikk (Studieleder)".
+ * A Programme group's brackets list its Programmes' types, distinct and in the
+ * order of the Scenario's Programme type list: "Kirkemusikk (BA, MA, VU)".
+ */
 export function nodeLabel(scenario, node) {
-  const type = nodeType(node);
+  const type = nodeType(scenario, node);
   return type ? `${node.name} (${type})` : node.name;
 }
 
@@ -107,6 +126,12 @@ export function addUnitType(scenario, unitType) {
 /** Add `type` to the list of types for Nodes of `kind` (body, role, programme, unit), unless blank or already there. */
 export function addNodeType(scenario, kind, type) {
   return addTypeTo(scenario, kind, type);
+}
+
+function pinnedWhereDrawn(node, drawnAt) {
+  const at = drawnAt?.get(node.id);
+  if (node.position || !at) return node;
+  return { ...node, position: { x: Math.round(at.x), y: Math.round(at.y) } };
 }
 
 function ungrouped({ group, ...node }) {

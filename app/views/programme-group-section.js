@@ -1,12 +1,14 @@
 // The Programme group section of a side panel (#23). A Programme's panel
-// shows the group it is in, with "Remove from group"; a Programme group's
+// shows the group it is in, who is Responsible for it through that group
+// (#25), and "Remove from group"; a Programme group's
 // panel lists its Programmes, with "Add Programme…" (click one on the
 // canvas; a Programme in another group moves to this one). Every change goes
 // through the Scenario session, which saves it at once.
 import { h } from '../dom.js';
-import { nodeLabel, programmesOf, updateNode } from '../model/index.js';
+import { nodeLabel, programmesOf, responsibleFor, updateNode } from '../model/index.js';
 import { t } from '../strings.js';
 import { pickNode } from './canvas-pick.js';
+import { commitKeepingFrames } from './empty-frames.js';
 
 /**
  * @param {{
@@ -23,34 +25,35 @@ export function programmeGroupSection({ session, svg, nodeId }) {
 
   // A Programme: its group.
   const groupInfo = h('p', { class: 'group-info' });
+  const through = h('ul', { class: 'rel-list group-responsible' }); // Responsible for through the group
   const leave = h(
     'button',
-    { type: 'button', onclick: () => session.commit(updateNode(scenario(), nodeId, { group: undefined })) },
-    t('group.remove'),
+    { type: 'button', onclick: () => commitKeepingFrames(session, updateNode(scenario(), nodeId, { group: undefined })) },
+    t('programmeGroup.remove'),
   );
 
   // A Programme group: its Programmes.
   const list = h('ul', { class: 'group-programmes' });
-  const add = h('button', { type: 'button', onclick: () => pickProgramme() }, t('group.addProgramme'));
+  const add = h('button', { type: 'button', onclick: () => pickProgramme() }, t('programmeGroup.addProgramme'));
 
   const isGroup = node()?.kind === 'programme_group';
   const element = h(
     'section',
     { class: 'programme-group' },
-    h('h3', {}, t(isGroup ? 'group.programmes' : 'kind.programme_group')),
-    ...(isGroup ? [list, h('div', { class: 'rel-actions' }, add)] : [groupInfo, h('div', { class: 'rel-actions' }, leave)]),
+    h('h3', {}, t(isGroup ? 'programmeGroup.programmes' : 'kind.programme_group')),
+    ...(isGroup ? [list, h('div', { class: 'rel-actions' }, add)] : [groupInfo, through, h('div', { class: 'rel-actions' }, leave)]),
   );
 
   function pickProgramme() {
     picking?.stop();
     element.classList.add('is-picking');
     picking = pickNode(svg, {
-      message: t('group.pickProgramme', { name: node().name }),
+      message: t('programmeGroup.pickProgramme', { name: node().name }),
       accept: (id) => {
         const other = scenario().nodes.find((n) => n.id === id);
         return other?.kind === 'programme' && other.group !== nodeId;
       },
-      onPick: (id) => session.commit(updateNode(scenario(), id, { group: nodeId })),
+      onPick: (id) => commitKeepingFrames(session, updateNode(scenario(), id, { group: nodeId })),
       onEnd: () => {
         picking = null;
         element.classList.remove('is-picking');
@@ -66,12 +69,21 @@ export function programmeGroupSection({ session, svg, nodeId }) {
       list.replaceChildren(
         ...(programmes.length > 0
           ? programmes.map((p) => h('li', {}, nodeLabel(current, p)))
-          : [h('li', { class: 'rel-empty' }, t('group.noProgrammes'))]),
+          : [h('li', { class: 'rel-empty' }, t('programmeGroup.noProgrammes'))]),
       );
     } else {
       const group = current.nodes.find((n) => n.id === self.group);
-      groupInfo.textContent = group ? t('group.in', { name: group.name }) : t('group.none');
+      groupInfo.textContent = group ? t('programmeGroup.in', { name: group.name }) : t('programmeGroup.none');
       leave.hidden = !self.group;
+      // Who is Responsible for this Programme through its group; the direct ones are in the Relationships list.
+      const viaGroup = responsibleFor(current, nodeId).filter((entry) => entry.group);
+      through.hidden = viaGroup.length === 0;
+      through.replaceChildren(
+        ...viaGroup.map(({ node: by, group: via }) =>
+          h('li', { class: 'rel-item rel-responsible_for through-group' },
+            t('programmeGroup.inChargeThrough', { name: nodeLabel(current, by), group: via.name })),
+        ),
+      );
     }
   }
 

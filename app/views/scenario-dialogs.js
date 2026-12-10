@@ -7,7 +7,7 @@ import { t } from '../strings.js';
 let nextId = 0;
 
 /** Open `dialog` modally; resolve with its returnValue ('' if dismissed). */
-function open(dialog) {
+export function open(dialog) {
   document.body.append(dialog);
   return new Promise((resolve) => {
     dialog.addEventListener('close', () => {
