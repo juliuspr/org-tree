@@ -80,6 +80,12 @@ export function nodeType(node) {
   return node[TYPE_FIELDS[node.kind]] || null;
 }
 
+/** A Node's name, followed by its type in brackets when it has one: "Kirkemusikk (Studieleder)". */
+export function nodeLabel(scenario, node) {
+  const type = nodeType(node);
+  return type ? `${node.name} (${type})` : node.name;
+}
+
 /** Add a Body type to the Scenario's list, unless blank or already there. */
 export function addBodyType(scenario, bodyType) {
   return addToList(scenario, 'bodyTypes', bodyType);

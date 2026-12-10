@@ -6,6 +6,7 @@ import { h } from '../dom.js';
 import {
   MEMBERSHIP_FUNCTIONS,
   addRelationship,
+  nodeLabel,
   relationshipsOf,
   removeRelationship,
   updateRelationship,
@@ -59,6 +60,10 @@ export function relationshipSection({ session, svg, nodeId }) {
   const scenario = () => session.scenario;
   const node = () => scenario().nodes.find((x) => x.id === nodeId);
   const nameOf = (id) => scenario().nodes.find((x) => x.id === id)?.name ?? id;
+  const labelOf = (id) => {
+    const other = scenario().nodes.find((x) => x.id === id);
+    return other ? nodeLabel(scenario(), other) : id;
+  };
   const ownLine = () => scenario().relationships.find((r) => r.type === 'line' && r.from === nodeId);
 
   /** The kinds of Relationship this Node can start, with which end it is. */
@@ -140,7 +145,7 @@ export function relationshipSection({ session, svg, nodeId }) {
   /** One row of the list: what the Relationship says, its note and function, a remove button. */
   function item(r) {
     const outgoing = r.from === nodeId;
-    const other = nameOf(outgoing ? r.to : r.from);
+    const other = labelOf(outgoing ? r.to : r.from);
     inputs.set(r.id, {});
     const li = h(
       'li',
@@ -194,7 +199,7 @@ export function relationshipSection({ session, svg, nodeId }) {
     lineInfo.textContent = outside
       ? t(self.kind === 'stakeholder' ? 'rel.stakeholderNoLine' : 'rel.programmeNoLine')
       : line
-        ? t('rel.lineTo', { name: nameOf(line.to) })
+        ? t('rel.lineTo', { name: labelOf(line.to) })
         : t('rel.noLine');
     lineActions.hidden = outside && !line;
     setLine.hidden = outside;
@@ -205,7 +210,7 @@ export function relationshipSection({ session, svg, nodeId }) {
     // keeps focus; otherwise just bring notes and functions up to date.
     const others = relationshipsOf(current, nodeId).filter((r) => r !== line);
     others.sort((a, b) => (a.type === 'line') - (b.type === 'line')); // Nodes below this one last
-    const signature = JSON.stringify(others.map((r) => [r.id, r.type, r.from, r.to, nameOf(r.from), nameOf(r.to)]));
+    const signature = JSON.stringify(others.map((r) => [r.id, r.type, r.from, r.to, labelOf(r.from), labelOf(r.to)]));
     if (signature !== list.dataset.signature) {
       list.dataset.signature = signature;
       inputs = new Map();
