@@ -4,13 +4,17 @@
 import { s } from '../dom.js';
 import { t } from '../strings.js';
 import { layoutScenario, NODE_HEIGHT, NODE_WIDTH } from './layout.js';
+import { findPathway } from '../model/index.js';
+import { drawPathways } from './pathway.js';
 
 const W = NODE_WIDTH;
 const H = NODE_HEIGHT;
 
 /**
  * Draw `scenario` into the SVG group `layer`, replacing its contents.
- * `view` is view state: `selected` is the id of the selected Node, if any.
+ * `view` is view state: `selected` is the id of the selected Node, if any;
+ * `pathways` lists Pathways to draw over the tree as [{ id, shown?, current? }]
+ * (see render/pathway.js).
  * Returns the layout used, so callers can find Node positions.
  */
 export function renderScenario(layer, scenario, view = {}) {
@@ -28,7 +32,18 @@ export function renderScenario(layer, scenario, view = {}) {
     nodes.append(drawNode(byId.get(id), x, y, { selected: id === view.selected }));
   }
 
-  layer.replaceChildren(...[arrowheads(), stakeholderBand(layout.band), lines, overlays, nodes, labels].filter(Boolean));
+  // Pathways (#10): view.pathways is [{ id, shown?, current? }], drawn over the Nodes.
+  const pathways = view.pathways?.length
+    ? drawPathways(
+        scenario,
+        layout.positions,
+        view.pathways.map(({ id, ...options }) => ({ pathway: findPathway(scenario, id)?.pathway, ...options })),
+      )
+    : null;
+
+  layer.replaceChildren(
+    ...[arrowheads(), stakeholderBand(layout.band), lines, overlays, nodes, labels, pathways].filter(Boolean),
+  );
   return layout;
 }
 
