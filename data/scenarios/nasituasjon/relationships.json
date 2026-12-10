@@ -29,6 +29,11 @@
 
     { "id": "r-sh-studenter", "type": "stakeholder_of", "from": "n-studenter", "to": "n-studieavdelingen",
       "note": "Via the student union" },
-    { "id": "r-sh-departementet", "type": "stakeholder_of", "from": "n-departementet", "to": "n-styret" }
+    { "id": "r-sh-departementet", "type": "stakeholder_of", "from": "n-departementet", "to": "n-styret" },
+    { "id": "r-resp-studieleder-ba", "type": "responsible_for", "from": "n-studieleder", "to": "n-ba-utoving" },
+    { "id": "r-resp-studieleder-ma", "type": "responsible_for", "from": "n-studieleder", "to": "n-ma-utoving" },
+    { "id": "r-resp-uu-ba", "type": "responsible_for", "from": "n-utdanningsutvalget", "to": "n-ba-utoving",
+      "note": "Approves changes to the study plan" },
+    { "id": "r-resp-uu-ma", "type": "responsible_for", "from": "n-utdanningsutvalget", "to": "n-ma-utoving" }
   ]
 }

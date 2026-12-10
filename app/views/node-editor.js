@@ -1,9 +1,9 @@
-// Editing Nodes: a toolbar to add a Role, Unit, Body or Stakeholder (pinned
+// Editing Nodes: a toolbar to add a Role, Unit, Body, Stakeholder or Programme (pinned
 // at the centre of the view), click a Node to select it, and a side panel to edit the selected Node's fields.
 // Every change goes through the Scenario session, which saves it at once.
 // Only wired when the page is not read-only.
 import { h } from '../dom.js';
-import { NODE_KINDS, addBodyType, addNode, addRoleType, pinNode, removeNode, updateNode } from '../model/index.js';
+import { NODE_KINDS, PROGRAMME_TYPES, addBodyType, addNode, addRoleType, pinNode, removeNode, updateNode } from '../model/index.js';
 import { pathwaysUsingNode } from '../model/index.js';
 import { t } from '../strings.js';
 import { relationshipSection } from './relationship-editor.js';
@@ -220,6 +220,13 @@ function nodePanel(node, scenario, actions) {
     );
   };
 
+  // A Programme type: one of the fixed list, which cannot be added to.
+  const programmeTypeField = () => {
+    const select = h('select', { name: 'programmeType' }, ...PROGRAMME_TYPES.map((v) => h('option', { value: v }, v)));
+    select.addEventListener('change', () => actions.change({ programmeType: select.value }));
+    return field(t('field.programmeType'), select, (node) => node.programmeType ?? '');
+  };
+
   const kindFields = {
     role: () => [
       typeFields('roleType', 'roleTypes', { optional: true }),
@@ -228,6 +235,7 @@ function nodePanel(node, scenario, actions) {
       documentFields('jobDescription'),
     ],
     body: () => [typeFields('bodyType', 'bodyTypes'), documentFields('mandate')],
+    programme: () => [programmeTypeField()],
   };
 
   const heading = h('h2', {}, t(`kind.${node.kind}`));

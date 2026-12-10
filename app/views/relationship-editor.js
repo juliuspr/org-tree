@@ -63,9 +63,13 @@ export function relationshipSection({ session, svg, nodeId }) {
 
   /** The kinds of Relationship this Node can start, with which end it is. */
   function addOptions(kind) {
+    if (kind === 'programme') {
+      return [{ type: 'responsible_for', reverse: true }, { type: 'stakeholder_of', reverse: true }];
+    }
     const options = [];
     if (kind === 'role') options.push({ type: 'membership', reverse: false });
     if (kind === 'body' || kind === 'unit') options.push({ type: 'membership', reverse: true });
+    if (kind === 'role' || kind === 'body') options.push({ type: 'responsible_for', reverse: false });
     options.push({ type: 'appoints', reverse: false }, { type: 'advises', reverse: false });
     options.push({ type: 'stakeholder_of', reverse: kind !== 'stakeholder' });
     return options;
@@ -185,14 +189,15 @@ export function relationshipSection({ session, svg, nodeId }) {
     const self = current.nodes.find((x) => x.id === nodeId);
     if (!self) return;
     const line = current.relationships.find((r) => r.type === 'line' && r.from === nodeId);
-    const stakeholder = self.kind === 'stakeholder';
-    lineInfo.textContent = stakeholder
-      ? t('rel.stakeholderNoLine')
+    // Stakeholders and Programmes are outside the tree: they get no Line.
+    const outside = self.kind === 'stakeholder' || self.kind === 'programme';
+    lineInfo.textContent = outside
+      ? t(self.kind === 'stakeholder' ? 'rel.stakeholderNoLine' : 'rel.programmeNoLine')
       : line
         ? t('rel.lineTo', { name: nameOf(line.to) })
         : t('rel.noLine');
-    lineActions.hidden = stakeholder && !line;
-    setLine.hidden = stakeholder;
+    lineActions.hidden = outside && !line;
+    setLine.hidden = outside;
     setLine.textContent = line ? t('rel.changeLine') : t('rel.setLine');
     removeLine.hidden = !line;
 

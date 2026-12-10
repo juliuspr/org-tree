@@ -59,7 +59,8 @@ Lists the Scenarios in the order the picker shows them.
       "jobDescription": { "text": "Advises students on exams." } },
     { "id": "n-studieavdelingen", "kind": "unit", "name": "Studieavdelingen",
       "position": { "x": 420, "y": 300 } },
-    { "id": "n-studenter", "kind": "stakeholder", "name": "Studenter" }
+    { "id": "n-studenter", "kind": "stakeholder", "name": "Studenter" },
+    { "id": "n-ba-utoving", "kind": "programme", "name": "Bachelor i utøving", "programmeType": "BA" }
   ]
 }
 ```
@@ -71,7 +72,7 @@ Every Node has:
 | Field         | Required | Meaning |
 | ------------- | -------- | ------- |
 | `id`          | yes      | Unique id. |
-| `kind`        | yes      | One of `role`, `unit`, `body`, `stakeholder`. |
+| `kind`        | yes      | One of `role`, `unit`, `body`, `stakeholder`, `programme`. |
 | `name`        | yes      | Shown on the canvas. Not blank. |
 | `description` | no       | Free text. |
 | `position`    | no       | Pinned position `{ "x": number, "y": number }` on the canvas. Leave it out to place the Node automatically. |
@@ -102,6 +103,14 @@ A **Body** (`"kind": "body"`) has:
 | `bodyType` | yes      | One of the Scenario's `bodyTypes`. Shown as a tag on the Node. |
 | `mandate`  | no       | Mandate: `{ "text": "...", "url": "..." }`, either or both, each a string; same shape as a Job description. |
 
+A **Programme** (`"kind": "programme"`) has:
+
+| Field           | Required | Meaning |
+| --------------- | -------- | ------- |
+| `programmeType` | yes      | `BA`, `MA`, `VU` or `Other`. A fixed list, not per Scenario. Shown as a tag on the Node. |
+
+A Programme is outside the tree: it has no Line, and no Node has a Line to it. Unpinned Programmes are drawn in their own band below the tree. Who is in charge of a Programme is shown with Responsible for.
+
 A **Unit** and a **Stakeholder** have only the common fields.
 
 Leave optional fields out rather than writing them empty: the page removes a field when it is cleared, and drops a Job description or Mandate whose text and link are both empty.
@@ -120,7 +129,8 @@ Never put named people in the data: a Role is a position, not a person.
     { "id": "r-advises-fr", "type": "advises", "from": "n-fagradet", "to": "n-utdanningsutvalget",
       "note": "Once per semester" },
     { "id": "r-sh-studenter", "type": "stakeholder_of", "from": "n-studenter", "to": "n-studieavdelingen",
-      "note": "Via the student union" }
+      "note": "Via the student union" },
+    { "id": "r-resp-studieleder-ba", "type": "responsible_for", "from": "n-studieleder", "to": "n-ba-utoving" }
   ]
 }
 ```
@@ -142,11 +152,13 @@ Types:
 | `appoints`       | Appoints: one Node appoints the members of another. | From the appointer to the appointed. |
 | `advises`        | Advises: one Node gives advice to another. | From the adviser to the advised. |
 | `stakeholder_of` | Stakeholder of: connects a Stakeholder to a Node it relates to. | From the Stakeholder to the Node. |
+| `responsible_for` | Responsible for: a Role or Body is in charge of a Programme. | From the Role or Body to the Programme. |
 
 More about each:
 
 - **Line** places a Node in the tree under another Node. A Node has at most one Line, Lines never form a cycle, and a Stakeholder never has one. A Node without a Line is a separate root. Stakeholders are drawn in their own band above the tree, not in it.
 - **Membership** always goes from a **Role** to a **Body** or a **Unit** (a Role leading a Unit is a Membership with `"function": "leader"`). `function` is optional and is one of `leader`, `secretary`, `observer`, `member`; no other Relationship type has a `function`. A Leadership group is a Body of type `Ledergruppe` whose member Roles are linked to it by Membership.
+- **Responsible for** always goes from a **Role** or a **Body** to a **Programme**, e.g. a Studieleder or a Programutvalg to each Programme it covers. A Programme may have several (a Studieleder and a Programutvalg), and one Role or Body may be Responsible for several Programmes.
 - **Appoints**, **Advises** and **Stakeholder of** connect any two Nodes in the direction shown above.
 - `note` is optional text on any Relationship, e.g. `"Via the student union"`. Leave it out rather than writing it empty.
 
@@ -242,12 +254,12 @@ In the page, the "Signals" button opens a panel listing the Signals. Choose a Si
 The data is invalid, and is rejected or reported, if any of these fail:
 
 1. Ids are unique within a Scenario (across Nodes, Relationships, Signals and Pathways).
-2. Every Node `kind` is one of `role`, `unit`, `body`, `stakeholder`.
+2. Every Node `kind` is one of `role`, `unit`, `body`, `stakeholder`, `programme`.
 3. Every Relationship `type` is one of the fixed types above.
 4. Every `from` and `to`, in Relationships and Hops, is the id of a Node in the same Scenario.
 5. A Node has at most one Line.
 6. Lines never form a cycle (A's Line to B, B's Line to A).
-7. A Stakeholder has no Line: Stakeholders are outside the tree.
+7. A Stakeholder has no Line, and a Programme has none and is no Node's Line target: both are outside the tree.
 8. A Body's `bodyType` is in the Scenario's `bodyTypes`, and a Role's `roleType`, if present, is in its `roleTypes`.
 9. Every Node has a `name` that is not blank.
 10. A Role's `fte` is a number of 0 or more and its `headcount` a whole number of 0 or more.
@@ -261,6 +273,8 @@ The data is invalid, and is rejected or reported, if any of these fail:
 18. A Hop's `channel` is text (may be `""`), and its `note`, if present, is text.
 19. In each Pathway, consecutive Hops connect: each Hop starts where the previous one ended.
 20. A Node's `position`, if present, is `{ "x": number, "y": number }` with finite numbers.
+21. A Programme's `programmeType` is one of `BA`, `MA`, `VU`, `Other`.
+22. A Responsible for goes from a Role or a Body to a Programme.
 
 A Node without a Line is drawn as a separate root of the tree; that is allowed.
 

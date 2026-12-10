@@ -1,7 +1,7 @@
 // Positions every Node from the Line tree using d3-hierarchy.
 // Loose Nodes (no Line) are extra roots, laid out side by side.
-// Stakeholders are outside the organisation: they sit in their own band
-// above the tree, never in it.
+// Stakeholders and Programmes are outside the tree: Stakeholders sit in
+// their own band above it, Programmes in their own band below it.
 import { hierarchy, tree } from 'd3-hierarchy';
 import { buildLineTree } from '../model/index.js';
 
@@ -10,26 +10,31 @@ export const NODE_HEIGHT = 60;
 const GAP_X = 28;
 const GAP_Y = 64;
 
-const BAND_GAP = 56; // between the Stakeholder band and the top of the tree
+const BAND_GAP = 56; // between a band and the tree
 const BAND_PADDING = 16;
+const OUTSIDE_TREE = ['stakeholder', 'programme'];
 
 /**
  * Lay out a Scenario. Returns
- *   { positions: Map<nodeId, { x, y }>, links: [{ from, to }], band }
+ *   { positions: Map<nodeId, { x, y }>, links: [{ from, to }], band, programmeBand }
  * where x, y is the centre of the Node and each link is a Line
  * (from the lower Node to the Node above it). `band` is the Stakeholder
- * band's box { x, y, width, height }, or null when there are none.
+ * band's box { x, y, width, height } and `programmeBand` the Programme
+ * band's; each is null when it has no Nodes.
  */
 export function layoutScenario(scenario) {
   const nodes = scenario.nodes ?? [];
-  const inTree = nodes.filter((n) => n.kind !== 'stakeholder');
+  const inTree = nodes.filter((n) => !OUTSIDE_TREE.includes(n.kind));
   const positions = new Map();
   const links = [];
   layoutTree({ ...scenario, nodes: inTree }, positions, links);
-  // A pinned Stakeholder has left the band, so the band only holds the others.
-  const band = layoutStakeholderBand(nodes.filter((n) => n.kind === 'stakeholder' && !n.position), positions);
+  // A pinned Node has left its band, so a band only holds the others.
+  const banded = (kind) => nodes.filter((n) => n.kind === kind && !n.position);
+  const treeBottom = Math.max(0, ...[...positions.values()].map((p) => p.y));
+  const band = layoutBand(banded('stakeholder'), positions, -(NODE_HEIGHT + BAND_GAP + 2 * BAND_PADDING));
+  const programmeBand = layoutBand(banded('programme'), positions, treeBottom + NODE_HEIGHT + BAND_GAP + 2 * BAND_PADDING);
   applyPins(nodes, positions);
-  return { positions, links, band };
+  return { positions, links, band, programmeBand };
 }
 
 function layoutTree(scenario, positions, links) {
@@ -50,17 +55,16 @@ function layoutTree(scenario, positions, links) {
   }
 }
 
-/** Stakeholders in one row above the tree, centred over it. */
-function layoutStakeholderBand(stakeholders, positions) {
-  if (stakeholders.length === 0) return null;
+/** `nodes` in one row at height `y`, centred over the tree. Returns the band's box. */
+function layoutBand(nodes, positions, y) {
+  if (nodes.length === 0) return null;
   const xs = [...positions.values()].map((p) => p.x);
   const centre = xs.length === 0 ? 0 : (Math.min(...xs) + Math.max(...xs)) / 2;
   const step = NODE_WIDTH + GAP_X;
-  const y = -(NODE_HEIGHT + BAND_GAP + 2 * BAND_PADDING);
-  const left = centre - ((stakeholders.length - 1) * step) / 2;
-  stakeholders.forEach((node, i) => positions.set(node.id, { x: left + i * step, y }));
+  const left = centre - ((nodes.length - 1) * step) / 2;
+  nodes.forEach((node, i) => positions.set(node.id, { x: left + i * step, y }));
 
-  const width = stakeholders.length * step - GAP_X + 2 * BAND_PADDING;
+  const width = nodes.length * step - GAP_X + 2 * BAND_PADDING;
   const height = NODE_HEIGHT + 2 * BAND_PADDING;
   return { x: left - NODE_WIDTH / 2 - BAND_PADDING, y: y - height / 2, width, height };
 }

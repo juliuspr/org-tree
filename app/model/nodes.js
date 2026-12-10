@@ -1,5 +1,6 @@
 // Editing Nodes and the Body and Role type lists. Every function is pure: it takes a
 // Scenario and returns a new one, leaving the original untouched.
+import { PROGRAMME_TYPES } from './constants.js';
 import { newId } from './ids.js';
 import { removeNodeFromPathways } from './signals.js';
 
@@ -14,11 +15,13 @@ function idsIn({ nodes = [], relationships = [], signals = [] }) {
 
 /**
  * Add a Node of `kind` named `name` at the end of the Node list. A new Body
- * gets the Scenario's first Body type. Returns { scenario, node }.
+ * gets the Scenario's first Body type, a new Programme the first Programme
+ * type. Returns { scenario, node }.
  */
 export function addNode(scenario, { kind, name }) {
   const node = { id: newId('n', idsIn(scenario)), kind, name };
   if (kind === 'body') node.bodyType = scenario.bodyTypes?.[0];
+  if (kind === 'programme') node.programmeType = PROGRAMME_TYPES[0];
   return { scenario: { ...scenario, nodes: [...(scenario.nodes ?? []), node] }, node };
 }
 
@@ -70,9 +73,11 @@ export function removeNode(scenario, id) {
   };
 }
 
-/** A Body's Body type or a Role's Role type, or null if it has none. */
+const TYPE_FIELDS = { body: 'bodyType', role: 'roleType', programme: 'programmeType' };
+
+/** A Body's Body type, a Role's Role type or a Programme's Programme type, or null if it has none. */
 export function nodeType(node) {
-  return (node.kind === 'body' && node.bodyType) || (node.kind === 'role' && node.roleType) || null;
+  return node[TYPE_FIELDS[node.kind]] || null;
 }
 
 /** Add a Body type to the Scenario's list, unless blank or already there. */

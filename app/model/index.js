@@ -4,7 +4,7 @@
 //
 // Each concern lives in its own file; this file is the public interface.
 
-export { MEMBERSHIP_FUNCTIONS, NODE_KINDS, RELATIONSHIP_TYPES, SCENARIO_FILES } from './constants.js';
+export { MEMBERSHIP_FUNCTIONS, NODE_KINDS, PROGRAMME_TYPES, RELATIONSHIP_TYPES, SCENARIO_FILES } from './constants.js';
 export { validateScenario } from './validate.js';
 export { buildLineTree, findLineCycles } from './tree.js';
 export { scenarioFromFiles } from './files.js';

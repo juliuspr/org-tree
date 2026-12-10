@@ -1,6 +1,6 @@
 // All user-facing strings. English only for now; a Norwegian dictionary can
-// be added later with the same keys. Node names and Body and Role type
-// values are user data and never live here.
+// be added later with the same keys. Node names and Body, Role and
+// Programme type values are user data and never live here.
 //
 // Values are plain strings or functions taking a params object.
 
@@ -27,6 +27,7 @@ const en = {
   'kind.unit': 'Unit',
   'kind.body': 'Body',
   'kind.stakeholder': 'Stakeholder',
+  'kind.programme': 'Programme',
 
   // Validation errors
   'error.duplicateId': ({ id }) => `The id "${id}" is used more than once.`,
@@ -43,6 +44,12 @@ const en = {
       : `Body "${id}" has a Body type "${bodyType}" that is not in this Scenario's list.`,
   'error.unknownRoleType': ({ id, roleType }) =>
     `Role "${id}" has a Role type ${JSON.stringify(roleType)} that is not in this Scenario's list.`,
+  'error.unknownProgrammeType': ({ id, programmeType }) =>
+    `Programme "${id}" has a Programme type ${JSON.stringify(programmeType)}; it must be BA, MA, VU or Other.`,
+  'error.programmeLine': ({ id }) =>
+    `Line "${id}" starts or ends at a Programme: Programmes are outside the tree and have no Line.`,
+  'error.invalidResponsibility': ({ id }) =>
+    `Responsible for "${id}" must go from a Role or a Body to a Programme.`,
   'error.invalidFile': ({ file }) =>
     `The ${file} file does not have the expected shape (see docs/data-format.md).`,
   'error.unreadableFile': ({ file }) => `The ${file} file is not valid JSON.`,
@@ -68,6 +75,7 @@ const en = {
   'field.mandate': 'Mandate',
   'field.bodyType': 'Body type',
   'field.roleType': 'Role type',
+  'field.programmeType': 'Programme type',
   'field.text': 'Text',
   'field.url': 'Link',
 
@@ -134,17 +142,20 @@ const en = {
   'relationship.appoints': 'Appoints',
   'relationship.advises': 'Advises',
   'relationship.stakeholder_of': 'Stakeholder of',
+  'relationship.responsible_for': 'Responsible for',
   'function.leader': 'leader',
   'function.secretary': 'secretary',
   'function.observer': 'observer',
   'function.member': 'member',
   'canvas.stakeholders': 'Stakeholders',
+  'canvas.programmes': 'Programmes',
   'canvas.relationshipTypes': 'Relationships shown',
   'rel.heading': 'Relationships',
   'rel.lineHeading': 'Line',
   'rel.lineTo': ({ name }) => `Under ${name}`,
   'rel.noLine': 'No Line: shown as a separate root.',
   'rel.stakeholderNoLine': 'Stakeholders are outside the tree and have no Line.',
+  'rel.programmeNoLine': 'Programmes are outside the tree and have no Line.',
   'rel.setLine': 'Set Line…',
   'rel.changeLine': 'Change Line…',
   'rel.removeLine': 'Remove Line',
@@ -159,6 +170,8 @@ const en = {
   'rel.in.advises': ({ name }) => `Advised by ${name}`,
   'rel.out.stakeholder_of': ({ name }) => `Stakeholder of ${name}`,
   'rel.in.stakeholder_of': ({ name }) => `Has Stakeholder ${name}`,
+  'rel.out.responsible_for': ({ name }) => `Responsible for ${name}`,
+  'rel.in.responsible_for': ({ name }) => `In the charge of ${name}`,
   'rel.add': 'Add a Relationship',
   'rel.addType': 'Type',
   'rel.pick': 'Pick on canvas…',
@@ -168,6 +181,8 @@ const en = {
   'rel.option.advises': 'Advises…',
   'rel.option.stakeholder_of': 'Stakeholder of…',
   'rel.option.stakeholder_of.reverse': 'Add Stakeholder…',
+  'rel.option.responsible_for': 'Responsible for… (a Programme)',
+  'rel.option.responsible_for.reverse': 'Add who is in charge… (a Role or Body)',
   'rel.function': 'Function',
   'rel.noFunction': '(none)',
   'rel.note': 'Note',
@@ -180,6 +195,9 @@ const en = {
   'rel.refused.stakeholder-line': ({ name }) =>
     `${name} is a Stakeholder: Stakeholders are outside the tree and cannot have a Line.`,
   'rel.refused.invalid-membership': () => 'A Membership goes from a Role to a Body or a Unit.',
+  'rel.refused.programme-line': ({ target }) =>
+    `${target} is a Programme: Programmes are outside the tree, so nothing can be put under one.`,
+  'rel.refused.invalid-responsibility': () => 'Responsible for goes from a Role or a Body to a Programme.',
   'pick.cancel': 'Cancel',
   'pick.done': 'Done',
 
@@ -273,6 +291,8 @@ const en = {
   'present.endsAt': ({ name }) => `Ends at ${name}:`,
   'present.card': 'Node details',
   'present.members': 'Members',
+  'present.responsibleFor': 'Responsible for',
+  'present.inChargeOf': 'In the charge of',
   'present.noHops': 'This Pathway has no Hops yet.',
 
   // Pinned positions

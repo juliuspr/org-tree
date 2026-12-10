@@ -17,6 +17,8 @@
   --body-stroke: #a0661c;
   --stakeholder: #f3ecf8;
   --stakeholder-stroke: #6d4a8a;
+  --programme: #fbeef0;
+  --programme-stroke: #9a3b55;
 
   font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
   color: var(--ink);
@@ -119,6 +121,8 @@ html, body { margin: 0; height: 100%; }
 .node-unit .shape-inner { fill: none; stroke: var(--unit-stroke); stroke-width: 0.75; }
 .node-body .shape { fill: var(--body); stroke: var(--body-stroke); }
 .node-stakeholder .shape { fill: var(--stakeholder); stroke: var(--stakeholder-stroke); stroke-dasharray: 5 3; }
+.node-programme .shape { fill: var(--programme); stroke: var(--programme-stroke); }
+.node-programme .shape-inner { fill: none; stroke: var(--programme-stroke); }
 
 /* Pinned positions */
 .canvas.editable .node { cursor: grab; }
@@ -132,6 +136,7 @@ html, body { margin: 0; height: 100%; }
 
 .node-type rect { fill: var(--body-stroke); }
 .node-role .node-type rect { fill: var(--role-stroke); }
+.node-programme .node-type rect { fill: var(--programme-stroke); }
 .node-type text { font-size: 10px; font-weight: 600; fill: #fff; }
 
 /* Read-only mode (#11): no server, no saving. Editing controls carry the
@@ -261,17 +266,19 @@ dialog::backdrop { background: rgb(0 0 0 / 0.3); overflow: hidden; overscroll-be
 }
 
 /* Relationships (#4): one style per type, secondary types as toggleable
-   overlays, the Stakeholder band, click-to-pick and the panel section. */
+   overlays, the Stakeholder and Programme bands, click-to-pick and the panel section. */
 :root {
   --rel-membership: #2a7f86;
   --rel-appoints: #b5531c;
   --rel-advises: #5a7a1e;
   --rel-stakeholder_of: #8a4a8a;
+  --rel-responsible_for: #9a3b55;
 }
 .rel-membership { --rel-colour: var(--rel-membership); --rel-dash: 2 4; }
 .rel-appoints { --rel-colour: var(--rel-appoints); --rel-dash: 9 4; }
 .rel-advises { --rel-colour: var(--rel-advises); --rel-dash: 10 3 2 3; }
 .rel-stakeholder_of { --rel-colour: var(--rel-stakeholder_of); --rel-dash: 4 4; }
+.rel-responsible_for { --rel-colour: var(--rel-responsible_for); --rel-dash: none; }
 .rel-line { --rel-colour: #8a939c; --rel-dash: none; }
 
 .overlays .rel-path,
@@ -294,10 +301,13 @@ dialog::backdrop { background: rgb(0 0 0 / 0.3); overflow: hidden; overscroll-be
 .canvas.hide-membership .overlays .rel-membership,
 .canvas.hide-appoints .overlays .rel-appoints,
 .canvas.hide-advises .overlays .rel-advises,
-.canvas.hide-stakeholder_of .overlays .rel-stakeholder_of { display: none; }
+.canvas.hide-stakeholder_of .overlays .rel-stakeholder_of,
+.canvas.hide-responsible_for .overlays .rel-responsible_for { display: none; }
 
 .stakeholder-band rect { fill: var(--stakeholder); fill-opacity: 0.45; stroke: var(--stakeholder-stroke); stroke-opacity: 0.4; stroke-dasharray: 6 4; }
 .stakeholder-band text { font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; fill: var(--stakeholder-stroke); }
+.programme-band rect { fill: var(--programme); fill-opacity: 0.45; stroke: var(--programme-stroke); stroke-opacity: 0.4; stroke-dasharray: 6 4; }
+.programme-band text { font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; fill: var(--programme-stroke); }
 
 .relationship-toggles {
   position: absolute;

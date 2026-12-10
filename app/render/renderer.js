@@ -5,7 +5,7 @@ import { s } from '../dom.js';
 import { t } from '../strings.js';
 import { focusGroup, groupDecorations } from './groups.js';
 import { layoutScenario, NODE_HEIGHT, NODE_WIDTH } from './layout.js';
-import { findPathway, nodeType } from '../model/index.js';
+import { RELATIONSHIP_TYPES, findPathway, nodeType } from '../model/index.js';
 import { drawPathways } from './pathway.js';
 
 const W = NODE_WIDTH;
@@ -44,7 +44,16 @@ export function renderScenario(layer, scenario, view = {}) {
     : null;
 
   layer.replaceChildren(
-    ...[arrowheads(), stakeholderBand(layout.band), lines, overlays, nodes, labels, pathways].filter(Boolean),
+    ...[
+      arrowheads(),
+      drawBand(layout.band, 'stakeholder-band', t('canvas.stakeholders')),
+      drawBand(layout.programmeBand, 'programme-band', t('canvas.programmes')),
+      lines,
+      overlays,
+      nodes,
+      labels,
+      pathways,
+    ].filter(Boolean),
   );
   focusGroup(layer, view.selected ?? null);
   return layout;
@@ -134,7 +143,7 @@ function arrowheads() {
   return s(
     'defs',
     {},
-    ...['membership', 'appoints', 'advises', 'stakeholder_of'].map((type) =>
+    ...RELATIONSHIP_TYPES.filter((type) => type !== 'line').map((type) =>
       s(
         'marker',
         {
@@ -153,14 +162,14 @@ function arrowheads() {
   );
 }
 
-/** The band Stakeholders sit in, outside the tree. */
-function stakeholderBand(band) {
+/** A band Nodes outside the tree sit in: Stakeholders above it, Programmes below. */
+function drawBand(band, className, label) {
   if (!band) return null;
   return s(
     'g',
-    { class: 'stakeholder-band' },
+    { class: className },
     s('rect', { x: band.x, y: band.y, width: band.width, height: band.height, rx: 12 }),
-    s('text', { x: band.x + 12, y: band.y - 8 }, t('canvas.stakeholders')),
+    s('text', { x: band.x + 12, y: band.y - 8 }, label),
   );
 }
 
@@ -215,6 +224,17 @@ const SHAPES = {
       [l + cut, top], [r - cut, top], [r, 0], [r - cut, bottom], [l + cut, bottom], [l, 0],
     ];
     return s('polygon', { class: 'shape', points: points.map((p) => p.join(',')).join(' ') });
+  },
+  // A folded corner, like a document: a Programme is something offered, not a group or position.
+  programme: () => {
+    const fold = 14;
+    const [l, r, top, bottom] = [-W / 2, W / 2, -H / 2, H / 2];
+    return s(
+      'g',
+      {},
+      s('polygon', { class: 'shape', points: `${l},${top} ${r - fold},${top} ${r},${top + fold} ${r},${bottom} ${l},${bottom}` }),
+      s('polyline', { class: 'shape-inner', points: `${r - fold},${top} ${r - fold},${top + fold} ${r},${top + fold}` }),
+    );
   },
 };
 

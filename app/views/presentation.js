@@ -314,6 +314,16 @@ export function createPresentation({ svg, scenario, toolbarHost, panelHost, card
       );
     };
     const members = node.kind === 'body' || node.kind === 'unit' ? membersOf(current, node.id) : [];
+    // Responsible for: a Programme lists who is in charge of it, a Role or Body the Programmes it is in charge of.
+    const byId = new Map(current.nodes.map((n) => [n.id, n]));
+    const programme = node.kind === 'programme';
+    const responsibilities = current.relationships
+      .filter((r) => r.type === 'responsible_for' && (programme ? r.to : r.from) === node.id)
+      .map((r) => byId.get(programme ? r.from : r.to))
+      .filter(Boolean);
+    const listSection = (heading, items) =>
+      items.length > 0 &&
+      h('section', { class: 'card-document' }, h('h3', {}, heading), h('ul', {}, ...items.map((item) => h('li', {}, item))));
     return [
       h(
         'header',
@@ -330,13 +340,11 @@ export function createPresentation({ svg, scenario, toolbarHost, panelHost, card
       node.kind === 'role' &&
         (node.fte !== undefined || node.headcount !== undefined) &&
         h('dl', { class: 'card-facts' }, row(t('field.fte'), node.fte), row(t('field.headcount'), node.headcount)),
-      members.length > 0 &&
-        h(
-          'section',
-          { class: 'card-document' },
-          h('h3', {}, t('present.members')),
-          h('ul', {}, ...members.map((m) => h('li', {}, memberLabel(m)))),
-        ),
+      listSection(t('present.members'), members.map(memberLabel)),
+      listSection(
+        t(programme ? 'present.inChargeOf' : 'present.responsibleFor'),
+        responsibilities.map((n) => [n.name, nodeType(n)].filter(Boolean).join(' · ')),
+      ),
       node.kind === 'role' && documentSection('jobDescription'),
       node.kind === 'body' && documentSection('mandate'),
     ];

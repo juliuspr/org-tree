@@ -1,5 +1,5 @@
 import { t } from '../strings.js';
-import { MEMBERSHIP_FUNCTIONS, NODE_KINDS, RELATIONSHIP_TYPES } from './constants.js';
+import { MEMBERSHIP_FUNCTIONS, NODE_KINDS, PROGRAMME_TYPES, RELATIONSHIP_TYPES } from './constants.js';
 import { findLineCycles } from './tree.js';
 import { SIGNAL_RULES, listOf } from './validate-signals.js';
 
@@ -103,6 +103,14 @@ function stakeholdersHaveNoLine({ nodes, relationships }, report) {
   }
 }
 
+/** Programmes are outside the tree: no Line from or to one. */
+function programmesHaveNoLine({ nodes, relationships }, report) {
+  const programmes = new Set(nodes.filter((n) => n.kind === 'programme').map((n) => n.id));
+  for (const { id, from, to } of lines(relationships)) {
+    if (programmes.has(from) || programmes.has(to)) report('programme-line', 'error.programmeLine', { id });
+  }
+}
+
 function noLineCycles(scenario, report) {
   for (const nodes of findLineCycles(scenario)) {
     report('line-cycle', 'error.lineCycle', { nodes });
@@ -122,6 +130,14 @@ function roleTypesKnown({ nodes, roleTypes }, report) {
   for (const { id, kind, roleType } of nodes) {
     if (kind === 'role' && roleType !== undefined && !roleTypes.includes(roleType)) {
       report('unknown-role-type', 'error.unknownRoleType', { id, roleType });
+    }
+  }
+}
+
+function programmeTypesKnown({ nodes }, report) {
+  for (const { id, kind, programmeType } of nodes) {
+    if (kind === 'programme' && !PROGRAMME_TYPES.includes(programmeType)) {
+      report('unknown-programme-type', 'error.unknownProgrammeType', { id, programmeType });
     }
   }
 }
@@ -174,6 +190,17 @@ function membershipEnds({ nodes, relationships }, report) {
   }
 }
 
+/** Responsible for goes from a Role or a Body to a Programme. */
+function responsibilityEnds({ nodes, relationships }, report) {
+  const kinds = new Map(nodes.map((n) => [n.id, n.kind]));
+  for (const { id, type, from, to } of relationships) {
+    if (type !== 'responsible_for' || !kinds.has(from) || !kinds.has(to)) continue;
+    if (!['role', 'body'].includes(kinds.get(from)) || kinds.get(to) !== 'programme') {
+      report('invalid-responsibility', 'error.invalidResponsibility', { id });
+    }
+  }
+}
+
 /** Only a Membership has a function, and it comes from the fixed set. */
 function membershipFunctions({ relationships }, report) {
   for (const r of relationships) {
@@ -208,13 +235,16 @@ const RULES = [
   oneLinePerNode,
   noLineCycles,
   stakeholdersHaveNoLine,
+  programmesHaveNoLine,
   bodyTypesKnown,
   roleTypesKnown,
+  programmeTypesKnown,
   nodesHaveNames,
   roleNumbers,
   documentsWellFormed,
   membershipEnds,
   membershipFunctions,
+  responsibilityEnds,
   relationshipNotes,
   ...SIGNAL_RULES,
   positionsAreValid,

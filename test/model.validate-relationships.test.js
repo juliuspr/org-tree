@@ -1,5 +1,6 @@
 // Validation rules about Relationships beyond the basics in
-// model.validate.test.js: Membership ends, Membership functions and notes.
+// model.validate.test.js: Membership ends, Membership functions, Responsible
+// for ends, Programmes outside the tree and notes.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { validateScenario } from '../app/model/index.js';
@@ -12,6 +13,7 @@ const scenario = (relationships) => ({
     { id: 'n-council', kind: 'body', name: 'Utdanningsutvalget', bodyType: 'Utvalg' },
     { id: 'n-faculty', kind: 'unit', name: 'Fakultet' },
     { id: 'n-students', kind: 'stakeholder', name: 'Studenter' },
+    { id: 'n-ba', kind: 'programme', name: 'BA Utøvende', programmeType: 'BA' },
   ],
   relationships,
   signals: [],
@@ -80,4 +82,33 @@ test('a Relationship note is text', () => {
   const s = scenario([{ id: 'r-1', type: 'appoints', from: 'n-rector', to: 'n-council', note: 42 }]);
   assert.deepEqual(codes(s), ['invalid-note']);
   assert.match(validateScenario(s)[0].message, /"r-1"/);
+});
+
+test('Responsible for goes from a Role or a Body to a Programme', () => {
+  assert.deepEqual(
+    codes(
+      scenario([
+        { id: 'r-1', type: 'responsible_for', from: 'n-dean', to: 'n-ba' },
+        { id: 'r-2', type: 'responsible_for', from: 'n-council', to: 'n-ba', note: 'Programutvalg' },
+      ]),
+    ),
+    [],
+  );
+  const wrong = scenario([
+    { id: 'r-1', type: 'responsible_for', from: 'n-faculty', to: 'n-ba' },
+    { id: 'r-2', type: 'responsible_for', from: 'n-dean', to: 'n-council' },
+    { id: 'r-3', type: 'responsible_for', from: 'n-ba', to: 'n-ba' },
+  ]);
+  assert.deepEqual(codes(wrong), ['invalid-responsibility', 'invalid-responsibility', 'invalid-responsibility']);
+  assert.match(validateScenario(wrong)[0].message, /"r-1"/);
+});
+
+test('a Programme has no Line, and nothing has a Line to a Programme', () => {
+  const s = scenario([
+    { id: 'r-1', type: 'line', from: 'n-ba', to: 'n-council' },
+    { id: 'r-2', type: 'line', from: 'n-dean', to: 'n-ba' },
+  ]);
+  assert.deepEqual(codes(s), ['programme-line', 'programme-line']);
+  assert.deepEqual(validateScenario(s).map((e) => e.params.id), ['r-1', 'r-2']);
+  assert.match(validateScenario(s)[0].message, /Programme/);
 });

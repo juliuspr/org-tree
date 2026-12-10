@@ -119,6 +119,18 @@
         "x": -24,
         "y": -209
       }
+    },
+    {
+      "id": "n-ba-utoving",
+      "kind": "programme",
+      "name": "Bachelor i utøving",
+      "programmeType": "BA"
+    },
+    {
+      "id": "n-ma-utoving",
+      "kind": "programme",
+      "name": "Master i utøving",
+      "programmeType": "MA"
     }
   ]
 }

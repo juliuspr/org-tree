@@ -11,7 +11,7 @@ One complete, self-contained model of the organisation, e.g. "Nåsituasjon" or "
 _Avoid_: Version, snapshot, draft
 
 **Node**:
-Anything placed on the canvas: a Role, a Unit, a Body or a Stakeholder.
+Anything placed on the canvas: a Role, a Unit, a Body, a Stakeholder or a Programme.
 _Avoid_: Box, item, entity
 
 **Role**:
@@ -42,6 +42,14 @@ _Avoid_: Ledergruppe (as a term; it is a Body type value)
 A party outside the organisation that interacts with it, e.g. students or a ministry. Often where a Signal enters.
 _Avoid_: Interessent, external, actor
 
+**Programme**:
+A study programme the organisation offers, e.g. "BA Utøvende klassisk". Not a group that meets and not a position: it is what Roles and Bodies are Responsible for. Outside the tree, like a Stakeholder.
+_Avoid_: Studieprogram, program, course
+
+**Programme type**:
+The level of a Programme: BA, MA, VU (videreutdanning) or Other. A fixed list, unlike Body and Role types.
+_Avoid_: Programtype, degree
+
 ## Relationships
 
 **Relationship**:
@@ -66,6 +74,10 @@ _Avoid_: Rådgir
 
 **Stakeholder of**:
 A Relationship connecting a Stakeholder to a Node it relates to.
+
+**Responsible for**:
+A Relationship from a Role or a Body to a Programme it is in charge of, e.g. a Studieleder or a Programutvalg to its Programmes.
+_Avoid_: Ansvarlig for, owns, manages
 
 ## Metadata
 

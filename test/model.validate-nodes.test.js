@@ -37,6 +37,18 @@ test("a Role's Role type is optional, but must be in the Scenario's Role type li
     'a Scenario without a Role type list has no Role types');
 });
 
+test("a Programme's Programme type is BA, MA, VU or Other", () => {
+  for (const programmeType of ['BA', 'MA', 'VU', 'Other']) {
+    assert.deepEqual(codes(scenario([{ id: 'p', kind: 'programme', name: 'P', programmeType }])), []);
+  }
+  for (const programmeType of [undefined, '', 'PhD']) {
+    const [error, ...rest] = validateScenario(scenario([{ id: 'p', kind: 'programme', name: 'P', programmeType }]));
+    assert.equal(error.code, 'unknown-programme-type');
+    assert.deepEqual(error.params, { id: 'p', programmeType });
+    assert.deepEqual(rest, []);
+  }
+});
+
 test('every Node needs a non-empty name', () => {
   for (const name of [undefined, '', '   ', 42]) {
     const [error, ...rest] = validateScenario(scenario([{ id: 'r', kind: 'role', name }]));

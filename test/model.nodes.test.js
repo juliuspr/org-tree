@@ -42,7 +42,7 @@ test('newId makes a prefixed id not already taken', () => {
 });
 
 test('addNode adds a Node of each kind with a fresh id, leaving the Scenario valid', () => {
-  for (const kind of ['role', 'unit', 'body', 'stakeholder']) {
+  for (const kind of ['role', 'unit', 'body', 'stakeholder', 'programme']) {
     const before = base();
     const { scenario, node } = addNode(before, { kind, name: 'Ny' });
     assert.equal(node.kind, kind);
@@ -55,6 +55,8 @@ test('addNode adds a Node of each kind with a fresh id, leaving the Scenario val
   }
   const { node } = addNode(base(), { kind: 'body', name: 'Ny' });
   assert.equal(node.bodyType, 'Styre', 'a new Body gets the first Body type');
+  assert.equal(addNode(base(), { kind: 'programme', name: 'Ny' }).node.programmeType, 'BA',
+    'a new Programme gets the first Programme type');
 });
 
 test('duplicateNode copies a Node with a fresh id, pinned, right after the original', () => {
@@ -132,9 +134,11 @@ test('a Role may have a Role type; clearing it removes the field', () => {
   assert.equal(nodeType(cleared.nodes[1]), null);
 });
 
-test('nodeType is the Body type of a Body and the Role type of a Role, nothing else', () => {
+test('nodeType is the Body type of a Body, the Role type of a Role and the Programme type of a Programme, nothing else', () => {
   assert.equal(nodeType({ kind: 'body', bodyType: 'Styre' }), 'Styre');
   assert.equal(nodeType({ kind: 'role', roleType: 'Rektor' }), 'Rektor');
+  assert.equal(nodeType({ kind: 'programme', programmeType: 'MA' }), 'MA');
+  assert.equal(nodeType({ kind: 'role' }), null);
   assert.equal(nodeType({ kind: 'unit', roleType: 'Rektor', bodyType: 'Styre' }), null);
 });
 

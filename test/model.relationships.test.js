@@ -19,6 +19,7 @@ const base = () => ({
     { id: 'n-adviser', kind: 'role', name: 'Rådgiver' },
     { id: 'n-council', kind: 'body', name: 'Utvalget', bodyType: 'Utvalg' },
     { id: 'n-students', kind: 'stakeholder', name: 'Studenter' },
+    { id: 'n-ba', kind: 'programme', name: 'BA Utøvende', programmeType: 'BA' },
   ],
   relationships: [
     { id: 'r-1', type: 'line', from: 'n-rector', to: 'n-board' },
@@ -78,13 +79,23 @@ test('a Stakeholder cannot be given a Line', () => {
   assert.equal(result.scenario, before);
 });
 
-test('Membership, Appoints, Advises and Stakeholder of can be added with a note; Membership with a function', () => {
+test('a Programme cannot be given a Line, nor be put above a Node', () => {
+  const before = base();
+  assert.deepEqual(addRelationship(before, { type: 'line', from: 'n-ba', to: 'n-board' }).errors.map((e) => e.code), ['programme-line']);
+  const under = addRelationship(before, { type: 'line', from: 'n-adviser', to: 'n-ba' });
+  assert.deepEqual(under.errors.map((e) => e.code), ['programme-line']);
+  assert.equal(under.scenario, before);
+});
+
+test('Membership, Appoints, Advises, Stakeholder of and Responsible for can be added with a note; Membership with a function', () => {
   let scenario = base();
   const added = [
     { type: 'membership', from: 'n-adviser', to: 'n-council', function: 'secretary', note: 'Takes minutes' },
     { type: 'appoints', from: 'n-board', to: 'n-council' },
     { type: 'advises', from: 'n-council', to: 'n-rector', note: 'Twice a year' },
     { type: 'stakeholder_of', from: 'n-students', to: 'n-unit', note: 'Via the student union' },
+    { type: 'responsible_for', from: 'n-adviser', to: 'n-ba' },
+    { type: 'responsible_for', from: 'n-council', to: 'n-ba', note: 'Programutvalg' },
   ];
   for (const draft of added) {
     const result = addRelationship(scenario, draft);
@@ -92,7 +103,7 @@ test('Membership, Appoints, Advises and Stakeholder of can be added with a note;
     assert.deepEqual({ ...result.relationship, id: undefined }, { ...draft, id: undefined });
     scenario = result.scenario;
   }
-  assert.equal(scenario.relationships.length, 6);
+  assert.equal(scenario.relationships.length, 8);
   assert.deepEqual(validateScenario(scenario), []);
 
   const blank = addRelationship(base(), { type: 'advises', from: 'n-council', to: 'n-rector', note: '  ' });
