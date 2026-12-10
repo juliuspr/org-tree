@@ -62,8 +62,11 @@ const TAIL = ['studieplaner', 'teachers', 'overhead', 'perStakeholder'];
  *            `values` has a number (or null: no figure) per column key, `shade`
  *            the value as a fraction of the column's maximum (0 for none), and
  *            `figures` is roleFigures
- * `sort` is { key, direction: 'asc' | 'desc' } and defaults to overhead,
- * descending. A row without a figure sorts as lowest; ties keep file order.
+ *   sort     the sort applied: { key, direction }. `sort` as asked for is
+ *            { key, direction: 'asc' | 'desc' }; a key that is not a column
+ *            (it may have gone with the last Node of its category) falls
+ *            back to overhead, descending. A row without a figure sorts as
+ *            lowest; ties keep file order.
  */
 export function studiederLoad(scenario, sort = {}) {
   const leaders = studieledere(scenario).map((role) => ({ role, figures: roleFigures(scenario, role) }));
@@ -83,8 +86,8 @@ export function studiederLoad(scenario, sort = {}) {
   const max = Object.fromEntries(columns.map(({ key }) => [key, Math.max(0, ...rows.map((row) => row.values[key] ?? 0))]));
   for (const row of rows) row.shade = Object.fromEntries(columns.map(({ key }) => [key, max[key] > 0 ? (row.values[key] ?? 0) / max[key] : 0]));
 
-  const sortKey = columns.some((c) => c.key === sort.key) ? sort.key : 'overhead';
-  const sign = sort.direction === 'asc' && sortKey === sort.key ? 1 : -1;
-  rows.sort((a, b) => ((a.values[sortKey] ?? -1) - (b.values[sortKey] ?? -1)) * sign);
-  return { columns, rows };
+  const applied = columns.some((c) => c.key === sort.key) ? { key: sort.key, direction: sort.direction === 'asc' ? 'asc' : 'desc' } : { key: 'overhead', direction: 'desc' };
+  const sign = applied.direction === 'asc' ? 1 : -1;
+  rows.sort((a, b) => ((a.values[applied.key] ?? -1) - (b.values[applied.key] ?? -1)) * sign);
+  return { columns, rows, sort: applied };
 }

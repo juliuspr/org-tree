@@ -121,8 +121,12 @@ test('rows sort by any column, descending first and then toggled, with an empty 
   assert.deepEqual(order({ key: 'category:Fagkontakt', direction: 'desc' }), ['sl1', 'sl2']);
 });
 
-test('a column that does not exist sorts like the default', () => {
-  assert.deepEqual(studiederLoad(scenario(), { key: 'nonsense', direction: 'asc' }).rows.map((row) => row.role.id), ['sl1', 'sl2']);
+test('a column that does not exist sorts like the default, and the table reports the sort it applied', () => {
+  const table = studiederLoad(scenario(), { key: 'nonsense', direction: 'asc' });
+  assert.deepEqual(table.rows.map((row) => row.role.id), ['sl1', 'sl2']);
+  assert.deepEqual(table.sort, { key: 'overhead', direction: 'desc' });
+  assert.deepEqual(studiederLoad(scenario(), { key: 'students', direction: 'asc' }).sort, { key: 'students', direction: 'asc' });
+  assert.deepEqual(studiederLoad(scenario()).sort, { key: 'overhead', direction: 'desc' });
 });
 
 test('shading is each value relative to the column maximum, and 0 where the whole column is 0', () => {

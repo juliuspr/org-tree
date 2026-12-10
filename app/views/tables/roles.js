@@ -6,7 +6,7 @@
 // Undervisere are editable; "remove" on a Programme removes only this Role's
 // Responsible for to it.
 import { h } from '../../dom.js';
-import { nodeLabel, removeResponsibleFor, resourceRoles, roleSheet } from '../../model/index.js';
+import { nodeLabel, removeResponsibleFor, resourceRoles, roleSheet, STUDIELEDER } from '../../model/index.js';
 import { scenarioHash } from '../../route.js';
 import { t } from '../../strings.js';
 import { countCell, fteCell, nameCell } from './cells.js';
@@ -75,7 +75,7 @@ function sheetOf(ctx, sheet) {
       kpi('teachers', countCell(ctx, role, 'teachers', t('tables.undervisereOf', { name: role.name }))),
       kpi('overhead', figures.overhead),
       kpi('perStakeholder', figure(figures.perStakeholder)),
-      role.roleType === 'Studieleder' && kpi('contactFte', percent(figures.contactFte)),
+      role.roleType === STUDIELEDER && kpi('contactFte', percent(figures.contactFte)),
     ),
     programmes(ctx, sheet),
     counterparts(ctx, sheet),

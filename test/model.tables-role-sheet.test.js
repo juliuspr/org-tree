@@ -82,6 +82,19 @@ test('a Programme the Role is Responsible for both directly and through its Prog
   ]);
 });
 
+test('a Programme Responsible for directly is listed under its Programme group\'s row even when its Responsible for comes first', () => {
+  const s = scenario();
+  s.relationships = [
+    { id: 'r8', type: 'responsible_for', from: 'sl1', to: 'p-ma' },
+    { id: 'r2', type: 'responsible_for', from: 'sl1', to: 'g' },
+  ];
+  assert.deepEqual(roleSheet(s, 'sl1').rows.map(describe), [
+    ['group', 'g', 'r2'],
+    ['programme', 'p-ba', null],
+    ['programme', 'p-ma', 'r8'],
+  ]);
+});
+
 test('a Fagkontakt sheet lists the Programmes it is Responsible for and leaves itself out of their contacts', () => {
   const rows = roleSheet(scenario(), 'fk').rows;
   assert.deepEqual(rows.map(describe), [['programme', 'p-ba', 'r4'], ['programme', 'p-jazz', 'r5']]);

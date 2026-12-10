@@ -21,26 +21,26 @@ export function resetLoadSort() {
 const SHADE = '47, 93, 138'; // the accent colour as red, green, blue
 const label = (column) => (column.category ?? t(`tables.load.${column.key}`));
 
-/** The load table of `ctx.scenario`; `ctx` is { scenario, editable, update, refresh } (see cells.js). */
+/** The load table of `ctx.scenario`; `ctx` is { scenario, editable, update, redraw, refresh } (see cells.js and tables-view.js). */
 export function renderLoad(ctx) {
-  const { columns, rows } = studiederLoad(ctx.scenario, sort);
-  const sorted = columns.some((column) => column.key === sort.key) ? sort.key : 'overhead';
+  const { columns, rows, sort: applied } = studiederLoad(ctx.scenario, sort);
   const heading = (column) =>
     h(
       'th',
-      { class: 'n', 'aria-sort': column.key === sorted ? (sort.direction === 'asc' ? 'ascending' : 'descending') : 'none' },
+      { class: 'n', 'aria-sort': column.key === applied.key ? (applied.direction === 'asc' ? 'ascending' : 'descending') : 'none' },
       h(
         'button',
         {
           class: 'sort',
           type: 'button',
+          'data-cell': `sort:${column.key}`, // lets the view put the focus back on the heading after the redraw
           'aria-label': t('tables.load.sortBy', { column: label(column) }),
           onclick: () => {
-            sort = { key: column.key, direction: column.key === sorted && sort.direction === 'desc' ? 'asc' : 'desc' };
-            ctx.refresh();
+            sort = { key: column.key, direction: column.key === applied.key && applied.direction === 'desc' ? 'asc' : 'desc' };
+            ctx.redraw();
           },
         },
-        label(column) + (column.key === sorted ? (sort.direction === 'asc' ? ' ↑' : ' ↓') : ''),
+        label(column) + (column.key === applied.key ? (applied.direction === 'asc' ? ' ↑' : ' ↓') : ''),
       ),
     );
   return h(

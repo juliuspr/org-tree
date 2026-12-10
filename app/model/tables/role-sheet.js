@@ -59,9 +59,11 @@ export function roleSheet(scenario, roleId) {
       relationship: directTo(programme.id),
     });
   };
+  // A Programme whose Programme group the Role is Responsible for is listed under the group's row, wherever its own Responsible for comes.
+  const groups = new Set(own.filter((r) => byId.get(r.to)?.kind === 'programme_group').map((r) => r.to));
   for (const relationship of own) {
     const target = byId.get(relationship.to);
-    if (target?.kind === 'programme' && !placed.has(target.id)) {
+    if (target?.kind === 'programme' && !placed.has(target.id) && !groups.has(target.group)) {
       programmeRow(target, byId.get(target.group)?.kind === 'programme_group' ? byId.get(target.group) : null);
     } else if (target?.kind === 'programme_group' && !rows.some((row) => row.kind === 'group' && row.group.id === target.id)) {
       const members = programmesOf(scenario, target.id);

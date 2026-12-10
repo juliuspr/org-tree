@@ -34,8 +34,8 @@ beforeEach(() => {
 afterEach(() => dom.restore());
 
 const calls = (extra = {}) => {
-  const log = { updates: [], refreshes: 0 };
-  return { log, ctx: { scenario: scenario(), editable: true, update: (...a) => log.updates.push(a), refresh: () => log.refreshes++, ...extra } };
+  const log = { updates: [], refreshes: 0, redraws: 0 };
+  return { log, ctx: { scenario: scenario(), editable: true, update: (...a) => log.updates.push(a), refresh: () => log.refreshes++, redraw: () => log.redraws++, ...extra } };
 };
 const cell = (root, key) => dom.find(root, (el) => el.dataset.cell === key)[0];
 const bodyRows = (table) => dom.find(table, (el) => el.tag === 'tbody')[0].children;
@@ -68,7 +68,8 @@ test('rows start sorted by comm. overhead, high first, and a heading sorts by it
   assert.deepEqual(rowNames(table), ['sl1:name', 'sl2:name']);
 
   heading(table, 'Students').listeners.click();
-  assert.equal(log.refreshes, 1); // the table is redrawn with the new sort
+  assert.equal(log.redraws, 1); // the table is redrawn with the new sort, keeping typed text
+  assert.equal(log.refreshes, 0);
   table = renderLoad(ctx);
   assert.deepEqual(rowNames(table), ['sl1:name', 'sl2:name']); // 10 students before 0
   heading(table, 'Students').listeners.click();
@@ -80,6 +81,25 @@ test('rows start sorted by comm. overhead, high first, and a heading sorts by it
   table = renderLoad(ctx);
   assert.deepEqual(rowNames(table), ['sl1:name', 'sl2:name']);
   assert.match(dom.textOf(table), /FTE share ↓/);
+});
+
+test('a heading has a key of its own, so the focus can be put back on it after the redraw', () => {
+  const { ctx } = calls();
+  const keys = dom.find(renderLoad(ctx), (el) => el.tag === 'button').map((b) => b.dataset.cell);
+  assert.equal(keys[0], 'sort:students');
+  assert.equal(new Set(keys).size, keys.length);
+});
+
+test('when the sorted column is gone the table shows the sort it applied, not the old one', () => {
+  const { ctx } = calls();
+  let table = renderLoad(ctx);
+  heading(table, 'Programutvalg').listeners.click(); // a category column
+  heading(renderLoad(ctx), 'Programutvalg').listeners.click(); // ascending
+  const without = scenario();
+  without.relationships = without.relationships.filter((r) => r.from !== 'pu'); // no Programutvalg any more
+  table = renderLoad({ ...ctx, scenario: without });
+  const sorted = dom.find(table, (el) => el.tag === 'th' && el.attrs['aria-sort'] && el.attrs['aria-sort'] !== 'none');
+  assert.deepEqual(sorted.map((th) => [dom.textOf(th), th.attrs['aria-sort']]), [['Comm. overhead ↓', 'descending']]);
 });
 
 test('the sorted column is marked for assistive technology', () => {
@@ -161,5 +181,17 @@ test('an edit in the load table is committed through the session', async () => {
   cell(container, 'sl2:teachers').listeners.change({ target: { value: '4', validity: {} } });
   assert.equal(session.commits.length, 1);
   assert.equal(session.commits[0].nodes.find((n) => n.id === 'sl2').teachers, 4);
+  view.destroy();
+});
+
+test('sorting keeps the keyboard focus on the heading that was clicked', async () => {
+  const container = h('div');
+  const view = showTables({ session: fakeSession(), container, topbar: h('header'), params: { view: 'load' } });
+  const button = () => cell(container, 'sort:students');
+  button().focus();
+  button().listeners.click();
+  await tick();
+  assert.equal(document.activeElement, button());
+  assert.match(dom.textOf(container), /Students ↓/);
   view.destroy();
 });
