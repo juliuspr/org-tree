@@ -57,7 +57,7 @@ const en = {
     `Programme "${id}" is in a group ${JSON.stringify(group)} that is not a Programme group of this Scenario.`,
   'error.groupNotProgramme': ({ id }) => `Node "${id}" has a group, but only a Programme can be in a Programme group.`,
   'error.invalidResponsibility': ({ id }) =>
-    `Responsible for "${id}" must go from a Role or a Body to a Programme.`,
+    `Responsible for "${id}" must go from a Role or a Body to a Programme or a Programme group.`,
   'error.invalidFile': ({ file }) =>
     `The ${file} file does not have the expected shape (see docs/data-format.md).`,
   'error.unreadableFile': ({ file }) => `The ${file} file is not valid JSON.`,
@@ -301,6 +301,7 @@ const en = {
   'group.in': ({ name }) => `In ${name}`,
   'group.none': 'Not in a Programme group.',
   'group.remove': 'Remove from group',
+  'group.inChargeThrough': ({ name, group }) => `In the charge of ${name}, through the group ${group}`,
 
   // Presentation mode (#5)
   'present.button': 'Present',
@@ -324,6 +325,7 @@ const en = {
   'present.members': 'Members',
   'present.responsibleFor': 'Responsible for',
   'present.inChargeOf': 'In the charge of',
+  'present.throughGroup': ({ name, group }) => `${name}, through the group ${group}`,
   'present.noHops': 'This Pathway has no Hops yet.',
 
   // Pinned positions

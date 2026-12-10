@@ -4,7 +4,7 @@
 import { s } from '../dom.js';
 import { t } from '../strings.js';
 import { focusGroup, groupDecorations } from './groups.js';
-import { FRAME_TITLE, layoutScenario, NODE_HEIGHT, NODE_WIDTH } from './layout.js';
+import { boxSize, FRAME_TITLE, layoutScenario, NODE_HEIGHT, NODE_WIDTH, toEdge } from './layout.js';
 import { RELATIONSHIP_TYPES, findPathway, nodeType } from '../model/index.js';
 import { drawPathways } from './pathway.js';
 
@@ -28,7 +28,7 @@ export function renderScenario(layer, scenario, view = {}) {
   for (const { from, to } of layout.links) {
     lines.append(s('path', { class: 'rel rel-line', d: elbow(layout.positions.get(from), layout.positions.get(to)) }));
   }
-  const { overlays, labels } = drawOverlays(scenario, layout.positions, byId);
+  const { overlays, labels } = drawOverlays(scenario, layout, byId);
 
   const groups = groupDecorations(scenario, { width: W, height: H });
   const nodes = s('g', { class: 'nodes' });
@@ -43,7 +43,7 @@ export function renderScenario(layer, scenario, view = {}) {
   const pathways = view.pathways?.length
     ? drawPathways(
         scenario,
-        layout.positions,
+        layout,
         view.pathways.map(({ id, ...options }) => ({ pathway: findPathway(scenario, id)?.pathway, ...options })),
       )
     : null;
@@ -79,7 +79,8 @@ function elbow(child, parent) {
  * has its own style and can be hidden with a class on the canvas. Returns
  * { overlays, labels }; the labels go above the Nodes so they stay readable.
  */
-function drawOverlays(scenario, positions, byId) {
+function drawOverlays(scenario, layout, byId) {
+  const { positions } = layout;
   const group = s('g', { class: 'overlays' });
   const labels = s('g', { class: 'overlays overlay-labels' }); // drawn above the Nodes
   const seen = new Map(); // pair of Nodes → how many drawn so far, to fan them out
@@ -92,7 +93,7 @@ function drawOverlays(scenario, positions, byId) {
     const n = seen.get(pair) ?? 0;
     seen.set(pair, n + 1);
     const bend = (n % 2 ? -1 : 1) * (28 + 22 * Math.floor(n / 2)) * (r.from < r.to ? 1 : -1);
-    const { d, mid } = curve(a, b, bend);
+    const { d, mid } = curve(a, b, bend, boxSize(layout, r.from), boxSize(layout, r.to));
     const label = r.type === 'membership' && r.function ? t(`function.${r.function}`) : null;
     group.append(
       s(
@@ -122,26 +123,18 @@ function describe(r, byId) {
 
 /**
  * A quadratic curve between two Node centres, bent sideways by `bend` px and
- * trimmed to the Nodes' edges so the arrowhead is visible.
+ * trimmed to the edges of the boxes `sizeA` and `sizeB` (a Node, or a
+ * Programme group's frame) so the arrowhead is visible.
  */
-function curve(a, b, bend) {
+function curve(a, b, bend, sizeA, sizeB) {
   const dx = b.x - a.x;
   const dy = b.y - a.y;
   const length = Math.hypot(dx, dy) || 1;
   const control = { x: (a.x + b.x) / 2 - (dy / length) * bend, y: (a.y + b.y) / 2 + (dx / length) * bend };
-  const start = toEdge(a, control);
-  const end = toEdge(b, control);
+  const start = toEdge(a, sizeA, control);
+  const end = toEdge(b, sizeB, control);
   const mid = { x: (start.x + 2 * control.x + end.x) / 4, y: (start.y + 2 * control.y + end.y) / 4 };
   return { d: `M${start.x},${start.y} Q${control.x},${control.y} ${end.x},${end.y}`, mid };
-}
-
-/** Where the ray from a Node's centre towards `toward` leaves the Node's box. */
-function toEdge(centre, toward) {
-  const dx = toward.x - centre.x;
-  const dy = toward.y - centre.y;
-  if (dx === 0 && dy === 0) return centre;
-  const scale = 1 / Math.max(Math.abs(dx) / (W / 2 + 2), Math.abs(dy) / (H / 2 + 2));
-  return { x: centre.x + dx * scale, y: centre.y + dy * scale };
 }
 
 /** One arrowhead marker per secondary type, coloured by CSS. */

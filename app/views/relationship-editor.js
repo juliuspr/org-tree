@@ -68,10 +68,9 @@ export function relationshipSection({ session, svg, nodeId }) {
 
   /** The kinds of Relationship this Node can start, with which end it is. */
   function addOptions(kind) {
-    if (kind === 'programme') {
+    if (kind === 'programme' || kind === 'programme_group') {
       return [{ type: 'responsible_for', reverse: true }, { type: 'stakeholder_of', reverse: true }];
     }
-    if (kind === 'programme_group') return [{ type: 'stakeholder_of', reverse: true }];
     const options = [];
     if (kind === 'role') options.push({ type: 'membership', reverse: false });
     if (kind === 'body' || kind === 'unit') options.push({ type: 'membership', reverse: true });
