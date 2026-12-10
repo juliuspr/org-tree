@@ -2,7 +2,7 @@
 
 A tool for communicating how an organisation is structured and how information (Signals) travels through it.
 
-Naming rule: all terms are English. Norwegian words are listed under _Avoid_ because they have proven confusing. Body type and Role type values (Komité, Utvalg, Fagråd, Ledergruppe, Styre…; Rektor, Studieleder…) are the organisation's own names and stay Norwegian as data.
+Naming rule: all terms are English. Norwegian words are listed under _Avoid_ because they have proven confusing. Body type and Role type values (Komité, Utvalg, Fagråd, Ledergruppe, Styre…; Rektor, Studieleder, Emneansvarlig, Delemneansvarlig…) are the organisation's own names and stay Norwegian as data.
 
 ## Structure
 
@@ -11,7 +11,7 @@ One complete, self-contained model of the organisation, e.g. "Nåsituasjon" or "
 _Avoid_: Version, snapshot, draft
 
 **Node**:
-Anything placed on the canvas: a Role, a Unit, a Body, a Stakeholder, a Programme or a Programme group.
+Anything placed on the canvas: a Role, a Unit, a Body, a Stakeholder, a Programme, a Programme group, a Variant, a Course or a Course part.
 _Avoid_: Box, item, entity
 
 **Role**:
@@ -48,7 +48,7 @@ _Avoid_: Interessent, external, actor
 
 **Programme**:
 A study programme the organisation offers, e.g. "BA Utøvende klassisk". Not a group that meets and not a position: it is what Roles and Bodies are Responsible for. Outside the tree, like a Stakeholder.
-_Avoid_: Studieprogram, program, course
+_Avoid_: Studieprogram, program
 
 **Programme type**:
 The level of a Programme, e.g. BA, MA, VU (videreutdanning) or Other. Every Programme has one; the list of Programme types is editable per Scenario, like Body types.
@@ -57,6 +57,18 @@ _Avoid_: Programtype, degree
 **Programme group**:
 A named set of Programmes run together, e.g. "Kirkemusikk" (its BA, MA and VU). Being Responsible for a Programme group means being Responsible for each Programme in it. Changing a Programme group's Studieleder or Programutvalg in the Programme ledger also replaces any Responsible for of that kind on its Programmes, so the whole group follows.
 _Avoid_: Bundle, programme cluster, group (alone)
+
+**Variant**:
+One set of Courses within a Programme for some of its students, e.g. Slagverk in BUKL, or a part-time route. Optional: most Programmes have none, and a Variant belongs to exactly one Programme.
+_Avoid_: Study plan, studieplan, studieretning, study direction
+
+**Course**:
+A course with its own code in the catalogue, e.g. "UTHO11 Hovedinstrument I". Courses with the same name in different Variants are different Courses.
+_Avoid_: Emne, module, subject
+
+**Course part**:
+A named part of a Course's teaching with its own content and organisation, e.g. "Orkester" or "Forum og interpretasjon". One Course part can belong to many Courses across Programmes.
+_Avoid_: Delemne, subcourse, component, section
 
 ## Relationships
 
@@ -83,8 +95,16 @@ _Avoid_: Rådgir
 **Stakeholder of**:
 A Relationship connecting a Stakeholder to a Node it relates to.
 
+**Placed in**:
+A Relationship from a Course to the Variant, or the Programme without Variants, whose students take it.
+_Avoid_: Emneplassering, belongs to
+
+**Part of**:
+A Relationship from a Course part to a Course that contains it. A Course part shared by many Courses has one Part of each.
+_Avoid_: Child of, parent, contains
+
 **Responsible for**:
-A Relationship from a Role or a Body to a Programme or Programme group it is in charge of, e.g. a Studieleder or a Programutvalg to its Programmes.
+A Relationship from a Role or a Body to a Programme, Programme group, Variant, Course or Course part it is in charge of, e.g. a Studieleder to its Programmes or a Delemneansvarlig to a Course part.
 _Avoid_: Ansvarlig for, owns, manages
 
 ## Metadata
