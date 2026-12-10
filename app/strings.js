@@ -185,6 +185,69 @@ const en = {
     'Fix the files on disk (see docs/data-format.md); this page updates as soon as they are fixed. Until then nothing can be saved here.',
   'live.saveBlocked': 'Not saved: this Scenario’s data files must be fixed first.',
 
+  // Signals and Pathways (#10): validation
+  'error.invalidSignal': ({ id }) =>
+    `Signal "${id}" is not well formed: description and frequency must be text, pathways a list, and each Pathway's hops a list.`,
+  'error.missingSignalName': ({ id }) => `"${id}" needs a name.`,
+  'error.invalidOutcome': ({ id, outcome }) =>
+    `Pathway "${id}" has an outcome ${JSON.stringify(outcome)}; it must be decided, archived, lost or unknown.`,
+  'error.invalidHop': ({ id, hop }) =>
+    `Hop ${hop} of Pathway "${id}" needs a channel as text, and its note (if any) must be text.`,
+  'error.disconnectedHops': ({ id, hop }) =>
+    `Hop ${hop} of Pathway "${id}" starts somewhere else than where Hop ${hop - 1} ended.`,
+
+  // Signals and Pathways (#10): canvas and side panel
+  'outcome.decided': 'decided',
+  'outcome.archived': 'archived',
+  'outcome.lost': 'lost',
+  'outcome.unknown': 'unknown',
+  'pathway.hop': ({ n }) => `Hop ${n}`,
+  'pathway.entry': 'Entry point',
+  'pathway.end': 'End point',
+  'pathway.noChannel': 'channel not set',
+  'pathway.offStructure': 'Off-structure',
+  'pathway.offStructureExplain': 'No Relationship connects these two Nodes: the information bypasses the structure.',
+  'signals.button': 'Signals',
+  'signals.panel': 'Signals and Pathways',
+  'signals.heading': 'Signals',
+  'signals.signal': 'Signal',
+  'signals.none': 'No Signals yet.',
+  'signals.add': '+ Signal',
+  'signals.newName': 'New Signal',
+  'signals.frequency': 'Frequency',
+  'signals.frequencyHint': 'Free text, e.g. “~200/year”.',
+  'signals.delete': 'Delete Signal',
+  'signals.confirmDelete': ({ name, count }) =>
+    count === 0 ? `Delete the Signal "${name}"?` : `Delete the Signal "${name}" and its ${count} Pathway${count === 1 ? '' : 's'}?`,
+  'pathways.heading': 'Pathways',
+  'pathways.none': 'No Pathways yet.',
+  'pathways.add': '+ Pathway',
+  'pathways.firstName': 'as it is',
+  'pathways.newName': 'as intended',
+  'pathways.outcome': 'Outcome',
+  'pathways.record': 'Record Pathway',
+  'pathways.stopRecording': 'Stop recording',
+  'pathways.recordHint': 'Click Nodes on the canvas in order; each click adds a Hop.',
+  'pathways.recordFirst': 'Click the Node where the Signal enters (the Entry point).',
+  'pathways.recordNext': ({ name }) => `Click the Node the Signal goes to from ${name}.`,
+  'pathways.noHops': 'No Hops yet: press “Record Pathway” and click Nodes in order.',
+  'pathways.channel': 'Channel',
+  'pathways.note': 'Note',
+  'pathways.hopUp': 'Move Hop up (visit its Node earlier)',
+  'pathways.hopDown': 'Move Hop down (visit its Node later)',
+  'pathways.hopRemove': 'Remove Hop',
+  'pathways.delete': 'Delete Pathway',
+  'pathways.confirmDelete': ({ name }) => `Delete the Pathway "${name}"?`,
+  'edit.deleteUsedByPathways': ({ name, pathways }) =>
+    `${name} is used by ${pathways.length === 1 ? 'a Pathway' : `${pathways.length} Pathways`} (${pathways.join('; ')}). It will be taken out of ${pathways.length === 1 ? 'it' : 'them'}: the Hops before and after it are joined.`,
+
+  // Leadership groups (#8)
+  'group.summary': ({ count, leaders }) =>
+    `Leadership group: ${count} ${count === 1 ? 'member' : 'members'}` +
+    (leaders.length > 0 ? `, led by ${leaders.join(', ')}` : ', no leader'),
+  'group.leaderOf': ({ name }) => `Leader of ${name}`,
+  'group.memberOf': ({ name }) => `Member of ${name}`,
+
   // Pinned positions
   'error.invalidPosition': ({ id }) =>
     `Node "${id}" has an invalid position: it must be { "x": number, "y": number }.`,

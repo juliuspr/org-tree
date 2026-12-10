@@ -4,6 +4,7 @@
 // Only wired when the page is not read-only.
 import { h } from '../dom.js';
 import { NODE_KINDS, addBodyType, addNode, removeNode, updateNode } from '../model/index.js';
+import { pathwaysUsingNode } from '../model/index.js';
 import { t } from '../strings.js';
 import { relationshipSection } from './relationship-editor.js';
 
@@ -78,7 +79,10 @@ export function createNodeEditor({ session, svg, toolbarHost, panelHost, onSelec
     const scenario = session.scenario;
     const node = scenario.nodes.find((n) => n.id === id);
     const count = scenario.relationships.filter((r) => r.from === id || r.to === id).length;
-    if (!confirm(t('edit.confirmDelete', { name: node.name, count }))) return;
+    const used = pathwaysUsingNode(scenario, id).map(({ signal, pathway }) => `${signal.name}: ${pathway.name}`);
+    let question = t('edit.confirmDelete', { name: node.name, count });
+    if (used.length > 0) question += `\n\n${t('edit.deleteUsedByPathways', { name: node.name, pathways: used })}`;
+    if (!confirm(question)) return;
     select(null);
     session.commit(removeNode(scenario, id));
   }

@@ -25,4 +25,21 @@ export {
   updateRelationship,
 } from './relationships.js';
 export { checkScenarioFiles } from './check-files.js';
+export { HOP_CHANNELS, PATHWAY_OUTCOMES } from './constants.js';
+export { classifyHops, endPoint, entryPoint } from './pathways.js';
+export {
+  addHop,
+  addPathway,
+  addSignal,
+  findPathway,
+  moveHop,
+  pathwaysUsingNode,
+  removeHop,
+  removePathway,
+  removeSignal,
+  updateHop,
+  updatePathway,
+  updateSignal,
+} from './signals.js';
+export { isLeadershipGroup, LEADERSHIP_GROUP_TYPE, membersOf } from './groups.js';
 export { pinNode, unpinNode } from './positions.js';

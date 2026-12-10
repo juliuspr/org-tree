@@ -7,12 +7,14 @@ import { h, s } from '../dom.js';
 import { listenForChanges } from '../live-updates.js';
 import { validateScenario } from '../model/index.js';
 import { isReadOnly } from '../read-only.js';
+import { followGroupHover } from '../render/groups.js';
 import { renderScenario } from '../render/renderer.js';
 import { createViewport } from '../render/viewport.js';
 import { createScenarioSession } from '../scenario-session.js';
 import { t } from '../strings.js';
 import { createNodeEditor } from './node-editor.js';
 import { relationshipToggles } from './relationship-toggles.js';
+import { createSignalEditor } from './signal-editor.js';
 import { enablePinning } from './pinning.js';
 
 export async function showScenario(container, id) {
@@ -41,8 +43,9 @@ export async function showScenario(container, id) {
   container.append(topbar, workspace);
 
   let editor = null;
+  let signals = null; // the Signals panel (#10)
   const draw = (scenario) => {
-    renderScenario(layer, scenario, { selected: editor?.selected ?? null });
+    renderScenario(layer, scenario, { selected: editor?.selected ?? null, pathways: signals?.pathways ?? [] });
     if (session.fileProblems) showProblems(problems, session.problems, t('live.fileProblems'), t('live.fileProblemsHint'));
     else showProblems(problems, validateScenario(scenario), t('scenario.invalid'), isReadOnly() ? null : t('live.invalidHint'));
   };
@@ -58,6 +61,7 @@ export async function showScenario(container, id) {
       showDetails();
       draw(scenario);
       editor?.refresh(scenario);
+      signals?.refresh(scenario);
     },
     onError(problem) {
       showNotice(notices, problem);
@@ -86,16 +90,26 @@ export async function showScenario(container, id) {
       panelHost: workspace,
       onSelect: () => draw(session.scenario),
     });
+    signals = createSignalEditor({
+      session,
+      svg,
+      toolbarHost: topbar,
+      panelHost: workspace,
+      onShow: () => draw(session.scenario),
+    });
   }
   // Pinned positions (#9): drag a Node to pin it, press its marker to unpin.
   const disablePinning = enablePinning({ svg, layer, viewport, session, preview: draw });
 
   draw(scenario);
   viewport.fit();
+  const stopGroupHover = followGroupHover(svg, layer, () => editor?.selected ?? null);
   return () => {
+    stopGroupHover();
     stopListening();
     disablePinning();
     editor?.destroy();
+    signals?.destroy();
     viewport.destroy();
   };
 }

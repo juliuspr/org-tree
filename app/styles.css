@@ -357,3 +357,100 @@ dialog::backdrop { background: rgb(0 0 0 / 0.3); overflow: hidden; overscroll-be
 
 /* Live updates: data broken on disk (#3) */
 .error .hint { margin: 0.4rem 0 0; font-size: 0.9em; }
+
+/* Signals and Pathways (#10): the Pathway on the canvas and the Signals panel */
+:root {
+  --hop: #1f4f80;
+  --hop-off: #c0392b;
+  --hop-alt: #7a4fa3;
+  --outcome-decided: #2e7d32;
+  --outcome-archived: #5e6873;
+  --outcome-lost: #c0392b;
+  --outcome-unknown: #8a6d1f;
+}
+.viewport:has(.pathways) .lines,
+.viewport:has(.pathways) .overlays { opacity: 0.35; }
+.pathway { --hop-colour: var(--hop); }
+.pathway-variant-1 { --hop-colour: var(--hop-alt); }
+.hop-path { fill: none; stroke: var(--hop-colour); stroke-width: 3; stroke-linecap: round; }
+.hop-off .hop-path { stroke: var(--hop-off); stroke-dasharray: 7 5; }
+.hop-current .hop-path { stroke-width: 5; }
+.hop-arrow.hop-on path { fill: var(--hop); }
+.hop-arrow.hop-off path { fill: var(--hop-off); }
+.hop-badges circle { fill: var(--hop-colour); stroke: #fff; stroke-width: 2; }
+.hop-badges .hop-off circle { fill: var(--hop-off); }
+.hop-badges .hop-current circle { r: 13; }
+.hop-badges text { fill: #fff; font-size: 11px; font-weight: 700; text-anchor: middle; pointer-events: none; }
+.pathway-ends rect { fill: var(--panel); stroke: var(--hop-colour); stroke-width: 1.5; }
+.pathway-ends text { font-size: 11px; font-weight: 600; text-anchor: middle; fill: var(--hop-colour); }
+.pathway-end rect { stroke: var(--outcome-colour); fill: var(--outcome-colour); }
+.pathway-end text { fill: #fff; text-transform: uppercase; letter-spacing: 0.05em; }
+.outcome-decided { --outcome-colour: var(--outcome-decided); }
+.outcome-archived { --outcome-colour: var(--outcome-archived); }
+.outcome-lost { --outcome-colour: var(--outcome-lost); }
+.outcome-unknown { --outcome-colour: var(--outcome-unknown); }
+
+.signals-toggle {
+  padding: 0.35rem 0.7rem; font: inherit; background: var(--panel);
+  border: 1px solid var(--border); border-radius: 6px; cursor: pointer;
+}
+.signals-toggle:hover, .signals-toggle.active { border-color: var(--accent); }
+.signals-toggle.active { background: var(--accent); color: #fff; }
+.signal-panel { order: -1; border-left: none; border-right: 1px solid var(--border); }
+.signal-panel h3 { margin: 1rem 0 0.4rem; font-size: 0.9rem; }
+.signal-panel section { display: grid; gap: 0.5rem; }
+.signal-panel .signal-list { margin-top: 0.8rem; justify-items: start; }
+.signal-panel .choice-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.3rem; width: 100%; }
+.signal-panel .choice {
+  display: flex; justify-content: space-between; gap: 0.5rem; width: 100%; text-align: left;
+}
+.signal-panel .choice.chosen { border-color: var(--accent); box-shadow: inset 3px 0 0 var(--accent); }
+.signal-panel .choice-meta { color: var(--muted); font-size: 0.85rem; }
+.signal-panel .empty { color: var(--muted); margin: 0; }
+.signal-panel .hint { margin: 0; color: var(--muted); font-size: 0.85rem; }
+.signal-panel .pathway-fields {
+  margin: 0.4rem 0 0.8rem; padding: 0.6rem; border: 1px solid var(--border); border-radius: 6px;
+}
+.signal-panel .primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.signal-panel .danger { justify-self: start; }
+.outcome-tag {
+  padding: 0 0.45rem; border-radius: 999px; font-size: 0.75rem; color: #fff; background: var(--outcome-colour);
+  align-self: center;
+}
+.pathway-points { display: grid; grid-template-columns: auto 1fr; gap: 0.15rem 0.6rem; margin: 0; font-size: 0.9rem; }
+.pathway-points dt { color: var(--muted); }
+.pathway-points dd { margin: 0; font-weight: 600; }
+.hop-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.5rem; }
+.hop-item {
+  display: grid; gap: 0.35rem; padding: 0.45rem 0.55rem;
+  border: 1px solid var(--border); border-left: 4px solid var(--hop); border-radius: 6px;
+}
+.hop-item.hop-off { border-left-color: var(--hop-off); border-left-style: dashed; }
+.hop-summary { display: flex; align-items: center; gap: 0.2rem; }
+.hop-summary > span { flex: 1; font-size: 0.9rem; }
+.side-panel .hop-summary .icon { border: none; padding: 0 0.35rem; font-size: 1rem; line-height: 1; }
+.side-panel .hop-summary .icon:disabled { opacity: 0.3; cursor: default; }
+.off-tag {
+  display: inline-block; margin-left: 0.4rem; padding: 0 0.4rem; border-radius: 999px;
+  font-size: 0.7rem; color: #fff; background: var(--hop-off); vertical-align: middle;
+}
+.hop-item .field label { font-weight: 500; font-size: 0.8rem; color: var(--muted); }
+
+/* Leadership groups (#8): member count and member markers are always shown;
+   pointing at (or selecting) a group highlights its members and draws its
+   Memberships even when that overlay is toggled off. See app/render/groups.js. */
+:root { --group: #2a7f86; --group-leader: #c48a00; }
+.group-badge circle { fill: var(--group); stroke: #fff; stroke-width: 1.5; }
+.group-badge text { font-size: 10px; font-weight: 700; fill: #fff; }
+.group-marker.group-leader circle { fill: var(--group-leader); }
+.group-marker.group-leader text { font-size: 11px; }
+
+.canvas.group-focus .node:not(.focus-group):not(.focus-member) { opacity: 0.3; }
+.canvas.group-focus .lines,
+.canvas.group-focus .overlays .rel:not(.focus-rel),
+.canvas.group-focus .overlays .rel-label:not(.focus-rel) { opacity: 0.15; }
+.canvas.group-focus .overlays .focus-rel { display: inline; }
+.canvas.group-focus .overlays .focus-rel .rel-path { stroke-width: 2.5; }
+.canvas.group-focus .node.focus-group .shape { stroke: var(--group); stroke-width: 3.5; }
+.canvas.group-focus .node.focus-member .shape { stroke: var(--group); stroke-width: 3; }
+.canvas.group-focus .node.focus-leader .shape { stroke: var(--group-leader); stroke-width: 3.5; }
