@@ -42,7 +42,7 @@ export function createServer({ dataDir, appDir = APP_DIR }) {
       res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' });
       res.end('Not found');
     } catch (error) {
-      sendJson(res, 500, { error: error.message });
+      sendJson(res, error.status ?? 500, { error: error.message });
     }
   });
 }

@@ -65,8 +65,32 @@ const en = {
   'readOnly.explain': 'No save server is running, so this page can only show the data.',
   'readOnly.refused': 'This page is read-only: there is no save server.',
 
+  // Managing Scenarios (picker actions and their API errors)
+  'api.invalidJson': 'The request body is not valid JSON.',
+  'api.bodyTooLarge': 'The request body is too large.',
+  'api.scenarioNotFound': ({ id }) => `No Scenario with id "${id}".`,
+  'api.scenarioNameRequired': 'A Scenario needs a name.',
+  'api.scenarioDescriptionInvalid': 'A Scenario description must be text.',
+  'scenario.copyName': ({ name }) => `${name} (copy)`,
+  'picker.new': 'New Scenario',
+  'picker.newTitle': 'New Scenario',
+  'picker.create': 'Create',
+  'picker.edit': 'Rename',
+  'picker.editTitle': ({ name }) => `Rename “${name}”`,
+  'picker.save': 'Save',
+  'picker.duplicate': 'Duplicate',
+  'picker.duplicateTitle': ({ name }) => `Duplicate “${name}”`,
+  'picker.delete': 'Delete',
+  'picker.deleteTitle': ({ name }) => `Delete “${name}”?`,
+  'picker.deleteExplain':
+    'Its Nodes, Relationships and Signals are deleted too. This cannot be undone in the app.',
+  'picker.cancel': 'Cancel',
+  'picker.fieldName': 'Name',
+  'picker.fieldDescription': 'Description',
+  'picker.actionsFor': ({ name }) => `Actions for ${name}`,
+  'picker.actionFailed': ({ message }) => `That did not work: ${message}`,
+
   // Writing a Scenario file (server responses)
-  'write.badJson': 'The request body is not valid JSON.',
   'write.notFound': ({ id, file }) => `No Scenario file "${file}" in Scenario "${id}".`,
   'write.conflict': ({ file }) =>
     `The ${file} file changed since it was read. Reload to get the latest data.`,

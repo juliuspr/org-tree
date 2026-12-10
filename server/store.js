@@ -1,9 +1,16 @@
 // The data folder: reading the Scenario index and Scenario files.
 // Layout and file contents are described in docs/data-format.md.
 import { createHash } from 'node:crypto';
-import { mkdir, readFile, rename, stat, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { SCENARIO_FILES } from '../app/model/index.js';
+import {
+  SCENARIO_FILES,
+  duplicateScenario,
+  emptyScenario,
+  filesFromScenario,
+  newScenarioId,
+  scenarioFromFiles,
+} from '../app/model/index.js';
 
 export const INDEX_FILE = 'scenarios.json';
 export const SCENARIOS_DIR = 'scenarios';
@@ -62,6 +69,66 @@ export function createStore(dataDir) {
     },
 
     /**
+     * Create a new, empty Scenario at the end of the index. Its id is derived
+     * from its name. Returns the index entry { id, name, description }.
+     */
+    async createScenario({ name, description = '' }) {
+      const index = await readIndex();
+      const entry = { id: newScenarioId(name, index.map((s) => s.id)), name, description };
+      await writeScenarioFiles(entry.id, emptyScenario());
+      await writeIndex([...index, entry]);
+      return entry;
+    },
+
+    /**
+     * Copy Scenario `id` into a new Scenario that keeps every Node id. The
+     * name defaults to `defaultName(original name)`, the description to the
+     * original's. Returns the new index entry, or null for an unknown id.
+     */
+    async duplicateScenario(id, { name, description }, defaultName) {
+      const original = await this.readScenario(id);
+      if (!original) return null;
+      const scenario = scenarioFromFiles(
+        Object.fromEntries(Object.entries(original.files).map(([file, f]) => [file, f.content])),
+      );
+      const index = await readIndex();
+      const copyName = name ?? defaultName(original.name);
+      const entry = {
+        id: newScenarioId(copyName, index.map((s) => s.id)),
+        name: copyName,
+        description: description ?? original.description,
+      };
+      await writeScenarioFiles(entry.id, duplicateScenario(scenario));
+      await writeIndex([...index, entry]);
+      return entry;
+    },
+
+    /**
+     * Change a Scenario's name and/or description; its id stays. Returns the
+     * updated index entry, or null for an unknown id.
+     */
+    async updateScenario(id, changes) {
+      const index = await readIndex();
+      const position = index.findIndex((s) => s.id === id);
+      if (position === -1) return null;
+      const entry = { description: '', ...index[position], ...changes };
+      await writeIndex(index.with(position, entry));
+      return { id: entry.id, name: entry.name, description: entry.description };
+    },
+
+    /**
+     * Remove a Scenario from the index and delete its folder. Only ids in the
+     * index are deleted. Returns false for an unknown id.
+     */
+    async deleteScenario(id) {
+      const index = await readIndex();
+      if (!index.some((s) => s.id === id)) return false;
+      await writeIndex(index.filter((s) => s.id !== id));
+      await rm(scenarioFolder(id), { recursive: true, force: true });
+      return true;
+    },
+
+    /**
      * Write one Scenario file. The only way the server changes a Scenario
      * file: see writeScenarioFile below for the outcomes.
      */
@@ -85,12 +152,8 @@ export function createStore(dataDir) {
     const current = await readScenarioFile(id, file);
     if (current.version !== baseVersion) return { outcome: 'conflict', current };
 
-    const bytes = Buffer.from(`${JSON.stringify(content, null, 2)}\n`, 'utf8');
     await mkdir(scenarioFolder(id), { recursive: true });
-    const target = filePath(id, file);
-    const temp = `${target}.${process.pid}.tmp`;
-    await writeFile(temp, bytes);
-    await rename(temp, target);
+    const bytes = await writeJson(filePath(id, file), content);
     return { outcome: 'saved', version: versionOf(bytes) };
   }
 
@@ -100,6 +163,29 @@ export function createStore(dataDir) {
     if (bytes === null) return { version: null, content: null };
     return { version: versionOf(bytes), content: JSON.parse(bytes.toString('utf8')) };
   }
+
+  async function writeScenarioFiles(id, scenario) {
+    await mkdir(scenarioFolder(id), { recursive: true });
+    for (const [file, content] of Object.entries(filesFromScenario(scenario))) {
+      await writeJson(filePath(id, file), content);
+    }
+  }
+
+  function writeIndex(entries) {
+    return writeJson(join(dataDir, INDEX_FILE), { scenarios: entries });
+  }
+}
+
+/**
+ * Write JSON readably, replacing the file in one step so readers never see
+ * half of it. Returns the bytes written.
+ */
+async function writeJson(path, value) {
+  const bytes = Buffer.from(`${JSON.stringify(value, null, 2)}\n`, 'utf8');
+  const temp = `${path}.${process.pid}.tmp`;
+  await writeFile(temp, bytes);
+  await rename(temp, path);
+  return bytes;
 }
 
 /**

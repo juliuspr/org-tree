@@ -6,7 +6,7 @@ import {
   newId,
   removeNode,
   scenarioFromFiles,
-  scenarioToFiles,
+  filesFromScenario,
   updateNode,
   validateScenario,
 } from '../app/model/index.js';
@@ -97,8 +97,8 @@ test('addBodyType extends the list once, ignoring blanks and repeats', () => {
   assert.deepEqual(addBodyType(base(), '  ').bodyTypes, ['Styre', 'Komité']);
 });
 
-test('scenarioToFiles splits a Scenario into its file contents and back', () => {
-  const files = scenarioToFiles(base());
+test('filesFromScenario splits a Scenario into its file contents and back', () => {
+  const files = filesFromScenario(base());
   assert.deepEqual(files.nodes, { bodyTypes: base().bodyTypes, nodes: base().nodes });
   assert.deepEqual(files.relationships, { relationships: base().relationships });
   assert.deepEqual(files.signals, { signals: [] });

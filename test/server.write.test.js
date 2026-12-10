@@ -33,12 +33,7 @@ afterEach(() => server.close());
 const read = async (id = 'now') => (await (await server.get(`/api/scenarios/${id}`)).json()).files;
 const onDisk = async (file, id = 'now') =>
   JSON.parse(await readFile(join(server.dataDir, 'scenarios', id, `${file}.json`), 'utf8'));
-const put = (path, body) =>
-  fetch(server.url + path, {
-    method: 'PUT',
-    headers: { 'content-type': 'application/json' },
-    body: typeof body === 'string' ? body : JSON.stringify(body),
-  });
+const put = (path, body) => server.send('PUT', path, body);
 
 test('a write based on the current version is saved and returns the new version', async () => {
   const before = await read();
