@@ -170,13 +170,13 @@ Types:
 | `appoints`       | Appoints: one Node appoints the members of another. | From the appointer to the appointed. |
 | `advises`        | Advises: one Node gives advice to another. | From the adviser to the advised. |
 | `stakeholder_of` | Stakeholder of: connects a Stakeholder to a Node it relates to. | From the Stakeholder to the Node. |
-| `responsible_for` | Responsible for: a Role or Body is in charge of a Programme. | From the Role or Body to the Programme. |
+| `responsible_for` | Responsible for: a Role or Body is in charge of a Programme, or of each Programme in a Programme group. | From the Role or Body to the Programme or Programme group. |
 
 More about each:
 
 - **Line** places a Node in the tree under another Node. A Node has at most one Line, Lines never form a cycle, and a Stakeholder never has one. A Node without a Line is a separate root. Stakeholders are drawn in their own band above the tree, not in it.
 - **Membership** always goes from a **Role** to a **Body** or a **Unit** (a Role leading a Unit is a Membership with `"function": "leader"`). `function` is optional and is one of `leader`, `secretary`, `observer`, `member`; no other Relationship type has a `function`. A Leadership group is a Body of type `Ledergruppe` whose member Roles are linked to it by Membership.
-- **Responsible for** always goes from a **Role** or a **Body** to a **Programme**, e.g. a Studieleder or a Programutvalg to each Programme it covers. A Programme may have several (a Studieleder and a Programutvalg), and one Role or Body may be Responsible for several Programmes.
+- **Responsible for** always goes from a **Role** or a **Body** to a **Programme** or a **Programme group**, e.g. a Studieleder or a Programutvalg to each Programme it covers, or to the group that holds them; Responsible for a group means Responsible for each Programme in it. A Programme may have several (a Studieleder and a Programutvalg), and one Role or Body may be Responsible for several Programmes.
 - **Appoints**, **Advises** and **Stakeholder of** connect any two Nodes in the direction shown above.
 - `note` is optional text on any Relationship, e.g. `"Via the student union"`. Leave it out rather than writing it empty.
 
@@ -292,7 +292,7 @@ The data is invalid, and is rejected or reported, if any of these fail:
 19. In each Pathway, consecutive Hops connect: each Hop starts where the previous one ended.
 20. A Node's `position`, if present, is `{ "x": number, "y": number }` with finite numbers.
 21. A Programme's `programmeType` is in the Scenario's `programmeTypes`.
-22. A Responsible for goes from a Role or a Body to a Programme.
+22. A Responsible for goes from a Role or a Body to a Programme or a Programme group.
 23. Only a Programme has a `group`, and it is the id of a Programme group in the same Scenario.
 24. A Unit's `unitType`, if present, is in the Scenario's `unitTypes`.
 

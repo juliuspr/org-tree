@@ -197,12 +197,12 @@ function membershipEnds({ nodes, relationships }, report) {
   }
 }
 
-/** Responsible for goes from a Role or a Body to a Programme. */
+/** Responsible for goes from a Role or a Body to a Programme or a Programme group. */
 function responsibilityEnds({ nodes, relationships }, report) {
   const kinds = new Map(nodes.map((n) => [n.id, n.kind]));
   for (const { id, type, from, to } of relationships) {
     if (type !== 'responsible_for' || !kinds.has(from) || !kinds.has(to)) continue;
-    if (!['role', 'body'].includes(kinds.get(from)) || kinds.get(to) !== 'programme') {
+    if (!['role', 'body'].includes(kinds.get(from)) || !['programme', 'programme_group'].includes(kinds.get(to))) {
       report('invalid-responsibility', 'error.invalidResponsibility', { id });
     }
   }

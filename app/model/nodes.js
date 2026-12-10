@@ -2,6 +2,7 @@
 // Scenario and returns a new one, leaving the original untouched.
 import { TYPE_LISTS, addTypeTo, typeListOf } from './type-lists.js';
 import { newId } from './ids.js';
+import { programmesOf } from './programme-groups.js';
 import { removeNodeFromPathways } from './signals.js';
 
 /** Every id in use in a Scenario (Nodes, Relationships, Signals, Pathways). */
@@ -78,10 +79,19 @@ export function nodeType(node) {
   return node[TYPE_LISTS[node.kind]?.typeField] || null;
 }
 
-/** A Node's name, followed by its type in brackets when it has one: "Kirkemusikk (Studieleder)". */
+/**
+ * A Node's name, followed by its type in brackets when it has one: "Kirkemusikk (Studieleder)".
+ * A Programme group's brackets list its Programmes' types, distinct and in the
+ * order of the Scenario's Programme type list: "Kirkemusikk (BA, MA, VU)".
+ */
 export function nodeLabel(scenario, node) {
-  const type = nodeType(node);
+  const type = node.kind === 'programme_group' ? groupTypes(scenario, node.id).join(', ') : nodeType(node);
   return type ? `${node.name} (${type})` : node.name;
+}
+
+function groupTypes(scenario, groupId) {
+  const present = new Set(programmesOf(scenario, groupId).map(nodeType));
+  return typeListOf(scenario, 'programme').filter((type) => present.has(type));
 }
 
 /** Add a Body type to the Scenario's list, unless blank or already there. */

@@ -9,6 +9,21 @@ export function programmesOf(scenario, groupId) {
 }
 
 /**
+ * Who is Responsible for the Programme `programmeId`: each Role or Body with a
+ * Responsible for to it (`group` null), then each with one to its Programme
+ * group (`group` the group). Returns [{ node, relationship, group }] in file order.
+ */
+export function responsibleFor(scenario, programmeId) {
+  const byId = new Map((scenario.nodes ?? []).map((n) => [n.id, n]));
+  const group = byId.get(byId.get(programmeId)?.group) ?? null;
+  const to = (id, via) =>
+    (scenario.relationships ?? [])
+      .filter((r) => r.type === 'responsible_for' && r.to === id && byId.has(r.from))
+      .map((relationship) => ({ node: byId.get(relationship.from), relationship, group: via }));
+  return [...to(programmeId, null), ...(group ? to(group.id, group) : [])];
+}
+
+/**
  * Create a Programme group named `name` and put the Programmes `programmeIds`
  * in it. Returns { scenario, group }.
  */

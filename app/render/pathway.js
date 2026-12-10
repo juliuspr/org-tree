@@ -8,14 +8,12 @@
 import { s } from '../dom.js';
 import { classifyHops, endPoint, entryPoint } from '../model/index.js';
 import { t } from '../strings.js';
-import { NODE_HEIGHT, NODE_WIDTH } from './layout.js';
-
-const W = NODE_WIDTH;
-const H = NODE_HEIGHT;
+import { boxSize, toEdge } from './layout.js';
 
 /**
  * Build the SVG group for `pathway` (a Pathway object from the Scenario).
- * `positions` is the layout's Map of Node id → centre { x, y }.
+ * `layout` is the Scenario's layout (render/layout.js): Hops to a Programme
+ * group end at its frame's edge.
  * Options:
  *   shown    how many Hops to draw, from the first (default: all)
  *   current  index of a Hop to highlight (default: none)
@@ -23,7 +21,9 @@ const H = NODE_HEIGHT;
  *            colour and bends the other way, so two can be compared
  * Returns the group, or null if the Pathway has no Hops.
  */
-export function drawPathway(scenario, positions, pathway, { shown = Infinity, current = null, variant = 0 } = {}) {
+export function drawPathway(scenario, layout, pathway, { shown = Infinity, current = null, variant = 0 } = {}) {
+  const { positions } = layout;
+  const size = (id) => boxSize(layout, id);
   const hops = classifyHops(scenario, pathway);
   if (hops.length === 0) return null;
   const byId = new Map((scenario.nodes ?? []).map((n) => [n.id, n]));
@@ -41,7 +41,7 @@ export function drawPathway(scenario, positions, pathway, { shown = Infinity, cu
     seen.set(pair, n + 1);
     const side = variant % 2 ? -1 : 1;
     const bend = side * (44 + 20 * n + 14 * variant) * (hop.from < hop.to ? 1 : -1);
-    const { d, mid } = hop.from === hop.to ? loop(a) : curve(a, b, bend);
+    const { d, mid } = hop.from === hop.to ? loop(a, size(hop.from)) : curve(a, b, bend, size(hop.from), size(hop.to));
     const classes = ['hop', hop.offStructure ? 'hop-off' : 'hop-on', hop.index === current ? 'hop-current' : ''];
     const title = [
       `${t('pathway.hop', { n: hop.index + 1 })}: ${name(hop.from)} → ${name(hop.to)}`,
@@ -72,10 +72,11 @@ export function drawPathway(scenario, positions, pathway, { shown = Infinity, cu
 
   const ends = s('g', { class: 'pathway-ends' });
   const entry = positions.get(entryPoint(pathway));
-  if (entry) ends.append(endTag(entry, -1, t('pathway.entry'), 'pathway-entry'));
+  if (entry) ends.append(endTag(entry, size(entryPoint(pathway)), -1, t('pathway.entry'), 'pathway-entry'));
   const end = positions.get(endPoint(pathway));
   if (end && shown >= hops.length) {
-    ends.append(endTag(end, 1, t(`outcome.${pathway.outcome}`), `pathway-end outcome-${pathway.outcome}`));
+    const label = t(`outcome.${pathway.outcome}`);
+    ends.append(endTag(end, size(endPoint(pathway)), 1, label, `pathway-end outcome-${pathway.outcome}`));
   }
 
   return s('g', { class: `pathway pathway-variant-${variant}`, 'data-pathway': pathway.id }, arrows, badges, ends);
@@ -86,17 +87,17 @@ export function drawPathway(scenario, positions, pathway, { shown = Infinity, cu
  * `{ pathway, shown?, current? }`, the n-th as variant n. Returns one group
  * holding the shared arrowheads and every Pathway, or null if none has Hops.
  */
-export function drawPathways(scenario, positions, specs) {
+export function drawPathways(scenario, layout, specs) {
   const drawn = specs
-    .map(({ pathway, ...options }, variant) => pathway && drawPathway(scenario, positions, pathway, { ...options, variant }))
+    .map(({ pathway, ...options }, variant) => pathway && drawPathway(scenario, layout, pathway, { ...options, variant }))
     .filter(Boolean);
   return drawn.length === 0 ? null : s('g', { class: 'pathways' }, hopMarkers(), ...drawn);
 }
 
-/** A tag above (side -1) or below (side 1) a Node. */
-function endTag(centre, side, label, className) {
+/** A tag above (side -1) or below (side 1) a Node, or a Programme group's frame, of `size`. */
+function endTag(centre, size, side, label, className) {
   const width = label.length * 6.6 + 18;
-  const y = centre.y + side * (H / 2 + 13);
+  const y = centre.y + side * (size.height / 2 + 13);
   return s(
     'g',
     { class: className, transform: `translate(${centre.x},${y})` },
@@ -128,28 +129,20 @@ function hopMarkers() {
   );
 }
 
-/** A quadratic curve between two Node centres, bent by `bend`, trimmed to the Nodes' edges. */
-function curve(a, b, bend) {
+/** A quadratic curve between two centres, bent by `bend`, trimmed to the edges of boxes of `sizeA` and `sizeB`. */
+function curve(a, b, bend, sizeA, sizeB) {
   const dx = b.x - a.x;
   const dy = b.y - a.y;
   const length = Math.hypot(dx, dy) || 1;
   const control = { x: (a.x + b.x) / 2 - (dy / length) * bend, y: (a.y + b.y) / 2 + (dx / length) * bend };
-  const start = toEdge(a, control);
-  const end = toEdge(b, control);
+  const start = toEdge(a, sizeA, control, 3);
+  const end = toEdge(b, sizeB, control, 3);
   const mid = { x: (start.x + 2 * control.x + end.x) / 4, y: (start.y + 2 * control.y + end.y) / 4 };
   return { d: `M${start.x},${start.y} Q${control.x},${control.y} ${end.x},${end.y}`, mid };
 }
 
-/** A Hop that stays at one Node: a small loop off its right side. */
-function loop({ x, y }) {
-  const r = x + W / 2;
+/** A Hop that stays at one Node (or frame) of `size`: a small loop off its right side. */
+function loop({ x, y }, size) {
+  const r = x + size.width / 2;
   return { d: `M${r},${y - 10} C${r + 40},${y - 30} ${r + 40},${y + 30} ${r},${y + 10}`, mid: { x: r + 30, y } };
-}
-
-function toEdge(centre, toward) {
-  const dx = toward.x - centre.x;
-  const dy = toward.y - centre.y;
-  if (dx === 0 && dy === 0) return centre;
-  const scale = 1 / Math.max(Math.abs(dx) / (W / 2 + 3), Math.abs(dy) / (H / 2 + 3));
-  return { x: centre.x + dx * scale, y: centre.y + dy * scale };
 }

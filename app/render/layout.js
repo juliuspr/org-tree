@@ -19,6 +19,24 @@ const OUTSIDE_TREE = ['stakeholder', 'programme', 'programme_group'];
 export const FRAME_PADDING = 12;
 export const FRAME_TITLE = 22;
 
+/** The size of what is drawn for the Node `id` in `layout`: a Programme group's frame, otherwise a Node box. */
+export function boxSize(layout, id) {
+  const frame = layout.frames?.get(id);
+  return frame ? { width: frame.width, height: frame.height } : { width: NODE_WIDTH, height: NODE_HEIGHT };
+}
+
+/**
+ * Where the ray from a box's centre towards `toward` leaves the box of `size`,
+ * `margin` px outside it, so an arrow ends at a Node's or a frame's edge.
+ */
+export function toEdge(centre, size, toward, margin = 2) {
+  const dx = toward.x - centre.x;
+  const dy = toward.y - centre.y;
+  if (dx === 0 && dy === 0) return centre;
+  const scale = 1 / Math.max(Math.abs(dx) / (size.width / 2 + margin), Math.abs(dy) / (size.height / 2 + margin));
+  return { x: centre.x + dx * scale, y: centre.y + dy * scale };
+}
+
 /**
  * Lay out a Scenario. Returns
  *   { positions: Map<nodeId, { x, y }>, links: [{ from, to }], band, programmeBand, frames }
