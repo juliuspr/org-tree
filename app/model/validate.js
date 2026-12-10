@@ -1,5 +1,5 @@
 import { t } from '../strings.js';
-import { NODE_KINDS, RELATIONSHIP_TYPES } from './constants.js';
+import { MEMBERSHIP_FUNCTIONS, NODE_KINDS, RELATIONSHIP_TYPES } from './constants.js';
 import { findLineCycles } from './tree.js';
 
 /**
@@ -107,6 +107,78 @@ function noLineCycles(scenario, report) {
   }
 }
 
+function bodyTypesKnown({ nodes, bodyTypes }, report) {
+  for (const { id, kind, bodyType } of nodes) {
+    if (kind === 'body' && !bodyTypes.includes(bodyType)) {
+      report('unknown-body-type', 'error.unknownBodyType', { id, bodyType });
+    }
+  }
+}
+
+function nodesHaveNames({ nodes }, report) {
+  for (const { id, name } of nodes) {
+    if (typeof name !== 'string' || name.trim() === '') report('missing-name', 'error.missingName', { id });
+  }
+}
+
+function roleNumbers({ nodes }, report) {
+  const checks = {
+    fte: (v) => typeof v === 'number' && Number.isFinite(v) && v >= 0,
+    headcount: (v) => Number.isInteger(v) && v >= 0,
+  };
+  for (const node of nodes) {
+    if (node.kind !== 'role') continue;
+    for (const [field, ok] of Object.entries(checks)) {
+      if (node[field] !== undefined && !ok(node[field])) {
+        report('invalid-number', 'error.invalidNumber', { id: node.id, field, value: node[field] });
+      }
+    }
+  }
+}
+
+/** Job description (Role) and Mandate (Body): { text?, url? } with string values. */
+function documentsWellFormed({ nodes }, report) {
+  const fields = { role: 'jobDescription', body: 'mandate' };
+  for (const node of nodes) {
+    const field = fields[node.kind];
+    const value = field && node[field];
+    if (value === undefined) continue;
+    const ok =
+      value !== null &&
+      typeof value === 'object' &&
+      !Array.isArray(value) &&
+      ['text', 'url'].every((key) => value[key] === undefined || typeof value[key] === 'string');
+    if (!ok) report('invalid-document', 'error.invalidDocument', { id: node.id, field });
+  }
+}
+
+/** A Membership goes from a Role to a Body or a Unit. */
+function membershipEnds({ nodes, relationships }, report) {
+  const kinds = new Map(nodes.map((n) => [n.id, n.kind]));
+  for (const { id, type, from, to } of relationships) {
+    if (type !== 'membership' || !kinds.has(from) || !kinds.has(to)) continue;
+    if (kinds.get(from) !== 'role' || !['body', 'unit'].includes(kinds.get(to))) {
+      report('invalid-membership', 'error.invalidMembership', { id });
+    }
+  }
+}
+
+/** Only a Membership has a function, and it comes from the fixed set. */
+function membershipFunctions({ relationships }, report) {
+  for (const r of relationships) {
+    if (r.function === undefined) continue;
+    if (r.type !== 'membership' || !MEMBERSHIP_FUNCTIONS.includes(r.function)) {
+      report('invalid-function', 'error.invalidFunction', { id: r.id, function: r.function });
+    }
+  }
+}
+
+function relationshipNotes({ relationships }, report) {
+  for (const { id, note } of relationships) {
+    if (note !== undefined && typeof note !== 'string') report('invalid-note', 'error.invalidNote', { id });
+  }
+}
+
 function positionsAreValid({ nodes }, report) {
   const finite = (v) => typeof v === 'number' && Number.isFinite(v);
   for (const { id, position } of nodes) {
@@ -125,5 +197,12 @@ const RULES = [
   oneLinePerNode,
   noLineCycles,
   stakeholdersHaveNoLine,
+  bodyTypesKnown,
+  nodesHaveNames,
+  roleNumbers,
+  documentsWellFormed,
+  membershipEnds,
+  membershipFunctions,
+  relationshipNotes,
   positionsAreValid,
 ];

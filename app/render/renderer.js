@@ -10,7 +10,7 @@ const H = NODE_HEIGHT;
 
 /**
  * Draw `scenario` into the SVG group `layer`, replacing its contents.
- * `view` is reserved for view state (selection, toggles) in later tickets.
+ * `view` is view state: `selected` is the id of the selected Node, if any.
  * Returns the layout used, so callers can find Node positions.
  */
 export function renderScenario(layer, scenario, view = {}) {
@@ -21,13 +21,14 @@ export function renderScenario(layer, scenario, view = {}) {
   for (const { from, to } of layout.links) {
     lines.append(s('path', { class: 'rel rel-line', d: elbow(layout.positions.get(from), layout.positions.get(to)) }));
   }
+  const { overlays, labels } = drawOverlays(scenario, layout.positions, byId);
 
   const nodes = s('g', { class: 'nodes' });
   for (const [id, { x, y }] of layout.positions) {
-    nodes.append(drawNode(byId.get(id), x, y));
+    nodes.append(drawNode(byId.get(id), x, y, { selected: id === view.selected }));
   }
 
-  layer.replaceChildren(lines, nodes);
+  layer.replaceChildren(...[arrowheads(), stakeholderBand(layout.band), lines, overlays, nodes, labels].filter(Boolean));
   return layout;
 }
 
@@ -39,19 +40,125 @@ function elbow(child, parent) {
   return `M${child.x},${top} V${mid} H${parent.x} V${bottom}`;
 }
 
-function drawNode(node, x, y) {
+/**
+ * The secondary Relationships (everything except Line), drawn over the tree
+ * as gently curved arrows, one class per type (`rel rel-<type>`) so each type
+ * has its own style and can be hidden with a class on the canvas. Returns
+ * { overlays, labels }; the labels go above the Nodes so they stay readable.
+ */
+function drawOverlays(scenario, positions, byId) {
+  const group = s('g', { class: 'overlays' });
+  const labels = s('g', { class: 'overlays overlay-labels' }); // drawn above the Nodes
+  const seen = new Map(); // pair of Nodes → how many drawn so far, to fan them out
+  for (const r of scenario.relationships ?? []) {
+    if (r.type === 'line' || r.from === r.to) continue;
+    const a = positions.get(r.from);
+    const b = positions.get(r.to);
+    if (!a || !b) continue;
+    const pair = [r.from, r.to].sort().join(' ');
+    const n = seen.get(pair) ?? 0;
+    seen.set(pair, n + 1);
+    const bend = (n % 2 ? -1 : 1) * (28 + 22 * Math.floor(n / 2)) * (r.from < r.to ? 1 : -1);
+    const { d, mid } = curve(a, b, bend);
+    const label = r.type === 'membership' && r.function ? t(`function.${r.function}`) : null;
+    group.append(
+      s(
+        'g',
+        { class: `rel rel-${r.type}`, 'data-relationship': r.id },
+        s('title', {}, describe(r, byId)),
+        s('path', { class: 'rel-hit', d }),
+        s('path', { class: 'rel-path', d, 'marker-end': `url(#arrow-${r.type})` }),
+      ),
+    );
+    if (label) {
+      labels.append(
+        s('text', { class: `rel-label rel-${r.type}`, x: mid.x, y: mid.y, 'dominant-baseline': 'middle' }, label),
+      );
+    }
+  }
+  return { overlays: group, labels };
+}
+
+function describe(r, byId) {
+  const name = (id) => byId.get(id)?.name ?? id;
+  const parts = [t(`relationship.${r.type}`), `${name(r.from)} → ${name(r.to)}`];
+  if (r.function) parts.push(t(`function.${r.function}`));
+  if (r.note) parts.push(r.note);
+  return parts.join(' · ');
+}
+
+/**
+ * A quadratic curve between two Node centres, bent sideways by `bend` px and
+ * trimmed to the Nodes' edges so the arrowhead is visible.
+ */
+function curve(a, b, bend) {
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  const length = Math.hypot(dx, dy) || 1;
+  const control = { x: (a.x + b.x) / 2 - (dy / length) * bend, y: (a.y + b.y) / 2 + (dx / length) * bend };
+  const start = toEdge(a, control);
+  const end = toEdge(b, control);
+  const mid = { x: (start.x + 2 * control.x + end.x) / 4, y: (start.y + 2 * control.y + end.y) / 4 };
+  return { d: `M${start.x},${start.y} Q${control.x},${control.y} ${end.x},${end.y}`, mid };
+}
+
+/** Where the ray from a Node's centre towards `toward` leaves the Node's box. */
+function toEdge(centre, toward) {
+  const dx = toward.x - centre.x;
+  const dy = toward.y - centre.y;
+  if (dx === 0 && dy === 0) return centre;
+  const scale = 1 / Math.max(Math.abs(dx) / (W / 2 + 2), Math.abs(dy) / (H / 2 + 2));
+  return { x: centre.x + dx * scale, y: centre.y + dy * scale };
+}
+
+/** One arrowhead marker per secondary type, coloured by CSS. */
+function arrowheads() {
+  return s(
+    'defs',
+    {},
+    ...['membership', 'appoints', 'advises', 'stakeholder_of'].map((type) =>
+      s(
+        'marker',
+        {
+          id: `arrow-${type}`,
+          class: `arrow rel-${type}`,
+          viewBox: '0 0 10 10',
+          refX: 9,
+          refY: 5,
+          markerWidth: 7,
+          markerHeight: 7,
+          orient: 'auto-start-reverse',
+        },
+        s('path', { d: 'M0,0 L10,5 L0,10 z' }),
+      ),
+    ),
+  );
+}
+
+/** The band Stakeholders sit in, outside the tree. */
+function stakeholderBand(band) {
+  if (!band) return null;
+  return s(
+    'g',
+    { class: 'stakeholder-band' },
+    s('rect', { x: band.x, y: band.y, width: band.width, height: band.height, rx: 12 }),
+    s('text', { x: band.x + 12, y: band.y - 8 }, t('canvas.stakeholders')),
+  );
+}
+
+function drawNode(node, x, y, { selected = false } = {}) {
   const kindLabel = t(`kind.${node.kind}`);
   const tag = node.kind === 'body' && node.bodyType;
   return s(
     'g',
     {
-      class: `node node-${node.kind}${node.position ? ' pinned' : ''}`,
+      class: `node node-${node.kind}${selected ? ' selected' : ''}${node.position ? ' pinned' : ''}`,
       transform: `translate(${x},${y})`,
       'data-id': node.id,
     },
     s('title', {}, tag ? `${kindLabel} (${node.bodyType}): ${node.name}` : `${kindLabel}: ${node.name}`),
     SHAPES[node.kind]?.() ?? SHAPES.role(),
-    s('text', { class: 'node-name', y: tag ? 6 : 0, 'dominant-baseline': 'middle' }, truncate(node.name, 22)),
+    s('text', { class: 'node-name', y: tag ? 6 : 0, 'dominant-baseline': 'middle' }, truncate(String(node.name ?? ''), 22)),
     s('text', { class: 'node-kind', y: H / 2 - 9, 'dominant-baseline': 'middle' }, kindLabel),
     tag && bodyTypeTag(node.bodyType),
     node.position && pinMarker(),
@@ -91,7 +198,7 @@ const SHAPES = {
 };
 
 function bodyTypeTag(bodyType) {
-  const label = truncate(bodyType, 16);
+  const label = truncate(String(bodyType), 16);
   const width = label.length * 6.4 + 14;
   return s(
     'g',

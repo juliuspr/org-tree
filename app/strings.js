@@ -37,18 +37,158 @@ const en = {
   'error.multipleLines': ({ node }) => `Node "${node}" has more than one Line.`,
   'error.lineCycle': ({ nodes }) => `Lines form a cycle: ${nodes.join(' → ')}.`,
   'error.stakeholderLine': ({ node }) => `Stakeholder "${node}" cannot have a Line.`,
+  'error.unknownBodyType': ({ id, bodyType }) =>
+    bodyType === undefined || bodyType === ''
+      ? `Body "${id}" has no Body type.`
+      : `Body "${id}" has a Body type "${bodyType}" that is not in this Scenario's list.`,
+  'error.invalidFile': ({ file }) =>
+    `The ${file} file does not have the expected shape (see docs/data-format.md).`,
+  'error.unreadableFile': ({ file }) => `The ${file} file is not valid JSON.`,
+  'error.missingName': ({ id }) => `Node "${id}" needs a name.`,
+  'error.invalidNumber': ({ id, field, value }) =>
+    `Role "${id}" has ${t(`field.${field}`)} ${JSON.stringify(value)}; it must be ${
+      field === 'headcount' ? 'a whole number' : 'a number'
+    } of 0 or more.`,
+  'error.invalidDocument': ({ id, field }) =>
+    `Node "${id}" has a ${t(`field.${field}`)} that is not text and/or a link.`,
+  'error.invalidMembership': ({ id }) =>
+    `Membership "${id}" must go from a Role to a Body or a Unit.`,
+  'error.invalidFunction': ({ id, function: fn }) =>
+    `Relationship "${id}" has a function "${fn}"; only a Membership has one, and it must be leader, secretary, observer or member.`,
+  'error.invalidNote': ({ id }) => `Relationship "${id}" has a note that is not text.`,
+
+  // Node fields
+  'field.name': 'Name',
+  'field.description': 'Description',
+  'field.fte': 'FTE share',
+  'field.headcount': 'Headcount',
+  'field.jobDescription': 'Job description',
+  'field.mandate': 'Mandate',
+  'field.bodyType': 'Body type',
+  'field.text': 'Text',
+  'field.url': 'Link',
 
   // Read-only mode (no server)
   'readOnly.notice': 'Read-only',
   'readOnly.explain': 'No save server is running, so this page can only show the data.',
   'readOnly.refused': 'This page is read-only: there is no save server.',
 
+  // Managing Scenarios (picker actions and their API errors)
+  'api.invalidJson': 'The request body is not valid JSON.',
+  'api.bodyTooLarge': 'The request body is too large.',
+  'api.scenarioNotFound': ({ id }) => `No Scenario with id "${id}".`,
+  'api.scenarioNameRequired': 'A Scenario needs a name.',
+  'api.scenarioDescriptionInvalid': 'A Scenario description must be text.',
+  'scenario.copyName': ({ name }) => `${name} (copy)`,
+  'picker.new': 'New Scenario',
+  'picker.newTitle': 'New Scenario',
+  'picker.create': 'Create',
+  'picker.edit': 'Rename',
+  'picker.editTitle': ({ name }) => `Rename “${name}”`,
+  'picker.save': 'Save',
+  'picker.duplicate': 'Duplicate',
+  'picker.duplicateTitle': ({ name }) => `Duplicate “${name}”`,
+  'picker.delete': 'Delete',
+  'picker.deleteTitle': ({ name }) => `Delete “${name}”?`,
+  'picker.deleteExplain':
+    'Its Nodes, Relationships and Signals are deleted too. This cannot be undone in the app.',
+  'picker.cancel': 'Cancel',
+  'picker.fieldName': 'Name',
+  'picker.fieldDescription': 'Description',
+  'picker.actionsFor': ({ name }) => `Actions for ${name}`,
+  'picker.actionFailed': ({ message }) => `That did not work: ${message}`,
+
+  // Writing a Scenario file (server responses)
+  'write.notFound': ({ id, file }) => `No Scenario file "${file}" in Scenario "${id}".`,
+  'write.conflict': ({ file }) =>
+    `The ${file} file changed since it was read. Reload to get the latest data.`,
+  'write.invalid': 'The change was not saved because it would make the Scenario invalid:',
+
+  // Editing Nodes (toolbar and side panel)
+  'edit.toolbar': 'Add a Node',
+  'edit.add': ({ kind }) => `+ ${kind}`,
+  'edit.newName': ({ kind }) => `New ${kind}`,
+  'edit.firstBodyType': 'This Scenario has no Body types yet. Name the first one (e.g. Komité):',
+  'edit.panel': 'Node details',
+  'edit.close': 'Close',
+  'edit.delete': 'Delete Node',
+  'edit.confirmDelete': ({ name, count }) =>
+    count === 0
+      ? `Delete "${name}"?`
+      : `Delete "${name}" and its ${count} Relationship${count === 1 ? '' : 's'}?`,
+  'edit.newBodyType': 'New Body type',
+  'edit.addBodyType': 'Add',
+  'edit.openLink': 'Open link',
+  'edit.dismiss': 'Dismiss',
+  'edit.conflict':
+    'The data changed on disk since this page read it, so your last change was not saved. The latest data is now shown.',
+
+  // Relationships (#4): types, canvas overlays and the side panel
+  'relationship.line': 'Line',
+  'relationship.membership': 'Membership',
+  'relationship.appoints': 'Appoints',
+  'relationship.advises': 'Advises',
+  'relationship.stakeholder_of': 'Stakeholder of',
+  'function.leader': 'leader',
+  'function.secretary': 'secretary',
+  'function.observer': 'observer',
+  'function.member': 'member',
+  'canvas.stakeholders': 'Stakeholders',
+  'canvas.relationshipTypes': 'Relationships shown',
+  'rel.heading': 'Relationships',
+  'rel.lineHeading': 'Line',
+  'rel.lineTo': ({ name }) => `Under ${name}`,
+  'rel.noLine': 'No Line: shown as a separate root.',
+  'rel.stakeholderNoLine': 'Stakeholders are outside the tree and have no Line.',
+  'rel.setLine': 'Set Line…',
+  'rel.changeLine': 'Change Line…',
+  'rel.removeLine': 'Remove Line',
+  'rel.none': 'No other Relationships.',
+  'rel.out.line': ({ name }) => `Under ${name}`,
+  'rel.in.line': ({ name }) => `Above ${name}`,
+  'rel.out.membership': ({ name }) => `Member of ${name}`,
+  'rel.in.membership': ({ name }) => `Has member ${name}`,
+  'rel.out.appoints': ({ name }) => `Appoints ${name}`,
+  'rel.in.appoints': ({ name }) => `Appointed by ${name}`,
+  'rel.out.advises': ({ name }) => `Advises ${name}`,
+  'rel.in.advises': ({ name }) => `Advised by ${name}`,
+  'rel.out.stakeholder_of': ({ name }) => `Stakeholder of ${name}`,
+  'rel.in.stakeholder_of': ({ name }) => `Has Stakeholder ${name}`,
+  'rel.add': 'Add a Relationship',
+  'rel.addType': 'Type',
+  'rel.pick': 'Pick on canvas…',
+  'rel.option.membership': 'Member of… (a Body or Unit)',
+  'rel.option.membership.reverse': 'Add member… (a Role)',
+  'rel.option.appoints': 'Appoints…',
+  'rel.option.advises': 'Advises…',
+  'rel.option.stakeholder_of': 'Stakeholder of…',
+  'rel.option.stakeholder_of.reverse': 'Add Stakeholder…',
+  'rel.function': 'Function',
+  'rel.noFunction': '(none)',
+  'rel.note': 'Note',
+  'rel.remove': 'Remove Relationship',
+  'rel.pickLine': ({ name }) => `Click the Node that ${name} is under.`,
+  'rel.pickTarget': ({ name, type }) => `Click the Node for “${type}” from ${name}.`,
+  'rel.pickSource': ({ name, type }) => `Click the Node for “${type}” to ${name}.`,
+  'rel.refused.line-cycle': ({ name, target }) =>
+    `${name} cannot be put under ${target}: ${target} is already below ${name}, so the Lines would form a cycle.`,
+  'rel.refused.stakeholder-line': ({ name }) =>
+    `${name} is a Stakeholder: Stakeholders are outside the tree and cannot have a Line.`,
+  'rel.refused.invalid-membership': () => 'A Membership goes from a Role to a Body or a Unit.',
+  'pick.cancel': 'Cancel',
+  'pick.done': 'Done',
+
+  // Live updates and data broken on disk
+  'live.invalidHint': 'Changes are only saved once the Scenario has no errors. Fix them here or in the data files.',
+  'live.fileProblems': 'This Scenario’s data files cannot be read:',
+  'live.fileProblemsHint':
+    'Fix the files on disk (see docs/data-format.md); this page updates as soon as they are fixed. Until then nothing can be saved here.',
+  'live.saveBlocked': 'Not saved: this Scenario’s data files must be fixed first.',
+
   // Pinned positions
   'error.invalidPosition': ({ id }) =>
     `Node "${id}" has an invalid position: it must be { "x": number, "y": number }.`,
   'pin.marker': 'Pinned position. Click this marker to unpin and return to the automatic layout.',
-  'pin.saveFailed': ({ message }) => `Could not save the position: ${message}`,
-  'pin.conflict': 'The Nodes file changed on disk since it was loaded. Reloaded the latest data; please try again.',
 };
 
 const dictionaries = { en };

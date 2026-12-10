@@ -1,16 +1,26 @@
 // One Scenario on the canvas. Loads the Scenario, validates it, draws it,
-// and wires the canvas controls. Editing UI lives elsewhere (later tickets).
-import { readScenario } from '../api.js';
+// and wires the canvas controls. Editing Nodes lives in node-editor.js and
+// saving in scenario-session.js; neither is wired in read-only mode, and
+// neither are live updates (live-updates.js). A live reload redraws in
+// place: the view position and the selection stay.
 import { h, s } from '../dom.js';
-import { scenarioFromFiles, validateScenario } from '../model/index.js';
+import { listenForChanges } from '../live-updates.js';
+import { validateScenario } from '../model/index.js';
+import { isReadOnly } from '../read-only.js';
 import { renderScenario } from '../render/renderer.js';
 import { createViewport } from '../render/viewport.js';
+import { createScenarioSession } from '../scenario-session.js';
 import { t } from '../strings.js';
-import { enablePinning, withPreviewPosition } from './pinning.js';
+import { createNodeEditor } from './node-editor.js';
+import { relationshipToggles } from './relationship-toggles.js';
+import { enablePinning } from './pinning.js';
 
 export async function showScenario(container, id) {
   const title = h('h1', {}, '');
-  const messages = h('div', { class: 'messages' });
+  const messages = h('div', { class: 'messages', 'aria-live': 'polite' });
+  const problems = h('div', {}); // errors in the data itself
+  const notices = h('div', {}); // the outcome of the last save, if it failed
+  messages.append(problems, notices);
   const layer = s('g', { class: 'viewport' });
   const svg = s('svg', { class: 'canvas', role: 'img' }, layer);
   const viewport = createViewport(svg, layer);
@@ -22,70 +32,101 @@ export async function showScenario(container, id) {
     h('button', { type: 'button', onclick: () => viewport.zoomOut(), title: t('canvas.zoomOut'), 'aria-label': t('canvas.zoomOut') }, '−'),
     h('button', { type: 'button', onclick: () => viewport.fit() }, t('canvas.fit')),
   );
-
-  container.append(
-    h('header', { class: 'topbar' }, h('a', { class: 'back', href: '#/' }, t('scenario.back')), title),
-    h('section', { class: 'canvas-wrap' }, svg, toolbar, messages),
+  const topbar = h('header', { class: 'topbar' }, h('a', { class: 'back', href: '#/' }, t('scenario.back')), title);
+  const workspace = h(
+    'div',
+    { class: 'workspace' },
+    h('section', { class: 'canvas-wrap' }, svg, toolbar, messages, relationshipToggles(svg)),
   );
+  container.append(topbar, workspace);
 
-  let loaded;
+  let editor = null;
+  const draw = (scenario) => {
+    renderScenario(layer, scenario, { selected: editor?.selected ?? null });
+    if (session.fileProblems) showProblems(problems, session.problems, t('live.fileProblems'), t('live.fileProblemsHint'));
+    else showProblems(problems, validateScenario(scenario), t('scenario.invalid'), isReadOnly() ? null : t('live.invalidHint'));
+  };
+  const showDetails = () => {
+    const { name } = session.details;
+    title.textContent = name;
+    document.title = `${name} · ${t('appTitle')}`;
+    svg.setAttribute('aria-label', name);
+  };
+
+  const session = createScenarioSession(id, {
+    onChange(scenario) {
+      showDetails();
+      draw(scenario);
+      editor?.refresh(scenario);
+    },
+    onError(problem) {
+      showNotice(notices, problem);
+    },
+  });
+
+  let scenario;
   try {
-    loaded = await readScenario(id);
+    scenario = await session.load();
   } catch (error) {
     messages.append(h('p', { class: 'error', role: 'alert' }, t('scenario.loadFailed', error)));
     return () => viewport.destroy();
   }
 
-  title.textContent = loaded.name;
-  document.title = `${loaded.name} · ${t('appTitle')}`;
-  svg.setAttribute('aria-label', loaded.name);
+  showDetails();
 
-  let files = loaded.files;
-  const toScenario = () =>
-    scenarioFromFiles(Object.fromEntries(Object.entries(files).map(([name, file]) => [name, file.content])));
-  const scenario = toScenario();
-  const errors = validateScenario(scenario);
-  if (errors.length > 0) {
-    messages.append(
-      h(
-        'div',
-        { class: 'error', role: 'alert' },
-        h('p', {}, t('scenario.invalid')),
-        h('ul', {}, ...errors.map((e) => h('li', {}, e.message))),
-      ),
-    );
+  let stopListening = () => {};
+  if (!isReadOnly()) {
+    stopListening = listenForChanges((change) => session.diskChanged(change), {
+      onReconnect: () => session.reload(),
+    });
+    editor = createNodeEditor({
+      session,
+      svg,
+      toolbarHost: topbar,
+      panelHost: workspace,
+      onSelect: () => draw(session.scenario),
+    });
   }
-
-  renderScenario(layer, scenario);
-  viewport.fit();
-
   // Pinned positions (#9): drag a Node to pin it, press its marker to unpin.
-  const pinMessage = h('div');
-  messages.append(pinMessage);
-  const disablePinning = enablePinning({
-    svg,
-    layer,
-    viewport,
-    scenarioId: id,
-    nodesFile: () => files.nodes,
-    setNodesFile(file) {
-      files = { ...files, nodes: file };
-      renderScenario(layer, toScenario());
-    },
-    preview: (nodeId, position) => renderScenario(layer, withPreviewPosition(toScenario(), nodeId, position)),
-    async reload() {
-      try {
-        files = (await readScenario(id)).files;
-        renderScenario(layer, toScenario());
-      } catch (error) {
-        messages.append(h('p', { class: 'error', role: 'alert' }, t('scenario.loadFailed', error)));
-      }
-    },
-    report: (text) => pinMessage.replaceChildren(h('p', { class: 'error', role: 'alert' }, text)),
-  });
+  const disablePinning = enablePinning({ svg, layer, viewport, session, preview: draw });
 
+  draw(scenario);
+  viewport.fit();
   return () => {
+    stopListening();
     disablePinning();
+    editor?.destroy();
     viewport.destroy();
   };
+}
+
+/** List the data's errors under `heading`, or nothing if there are none. */
+function showProblems(container, errors, heading, hint) {
+  container.replaceChildren(
+    ...(errors.length === 0
+      ? []
+      : [
+          h(
+            'div',
+            { class: 'error', role: 'alert' },
+            h('p', {}, heading),
+            h('ul', {}, ...errors.map((e) => h('li', {}, e.message))),
+            hint && h('p', { class: 'hint' }, hint),
+          ),
+        ]),
+  );
+}
+
+/** Show why a save failed, with a button to dismiss it. */
+function showNotice(container, { kind, message, errors = [] }) {
+  const dismiss = h('button', { type: 'button', class: 'dismiss', 'aria-label': t('edit.dismiss'), title: t('edit.dismiss') }, '×');
+  const notice = h(
+    'div',
+    { class: 'error', role: 'alert' },
+    dismiss,
+    h('p', {}, kind === 'conflict' ? t('edit.conflict') : message),
+    errors.length > 0 && h('ul', {}, ...errors.map((e) => h('li', {}, e.message))),
+  );
+  dismiss.addEventListener('click', () => notice.remove());
+  container.replaceChildren(notice);
 }

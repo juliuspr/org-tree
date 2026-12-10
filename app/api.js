@@ -12,7 +12,11 @@ async function request(path, options) {
   if (isReadOnly() && (options?.method ?? 'GET') !== 'GET') throw new Error(t('readOnly.refused'));
   const res = await fetch(path, options);
   const body = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(body.error ?? `${res.status} ${res.statusText}`);
+  if (!res.ok) {
+    // `status` and `body` let callers tell a conflict (409) or invalid data
+    // (422, with body.errors) from other failures.
+    throw Object.assign(new Error(body.error ?? `${res.status} ${res.statusText}`), { status: res.status, body });
+  }
   return body;
 }
 
@@ -28,24 +32,44 @@ export function readScenario(id) {
   return request(`/api/scenarios/${encodeURIComponent(id)}`);
 }
 
+// Managing Scenarios. Each resolves to the Scenario's { id, name, description }.
+
+const json = (method, body) => ({
+  method,
+  headers: { 'content-type': 'application/json' },
+  body: JSON.stringify(body),
+});
+
+/** Create a new, empty Scenario. */
+export function createScenario({ name, description }) {
+  return request('/api/scenarios', json('POST', { name, description }));
+}
+
+/** Copy a Scenario, keeping its Node ids. */
+export function duplicateScenario(id, { name, description }) {
+  return request(`/api/scenarios/${encodeURIComponent(id)}/duplicate`, json('POST', { name, description }));
+}
+
+/** Rename a Scenario and/or change its description. */
+export function updateScenario(id, { name, description }) {
+  return request(`/api/scenarios/${encodeURIComponent(id)}`, json('PATCH', { name, description }));
+}
+
+/** Delete a Scenario and its data. */
+export function deleteScenario(id) {
+  return request(`/api/scenarios/${encodeURIComponent(id)}`, { method: 'DELETE' });
+}
+
 /**
- * Pinned positions (#9): write one Scenario file based on `version`.
- * PROVISIONAL: written against the spec's API contract before the server's
- * write route (#6) existed; align with #6's client function and drop this.
- * Resolves to { version } (the new token). Throws an Error with `status`:
- * 409 for a stale version (conflict), and `errors` for a validation error.
+ * Write one Scenario file (nodes, relationships or signals), based on the
+ * file's version token from when it was read (null for a missing file).
+ * Resolves to { version }, the new token. Fails with status 409 (the file
+ * changed meanwhile; body.current is the file now) or 422 (the Scenario
+ * would be invalid; body.errors lists readable messages).
  */
-export async function writePinnedNodesFile(id, content, version) {
-  if (isReadOnly()) throw new Error(t('readOnly.refused'));
-  const res = await fetch(`/api/scenarios/${encodeURIComponent(id)}/files/nodes`, {
-    method: 'PUT',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ version, content }),
-  });
-  const body = await res.json().catch(() => ({}));
-  if (res.ok) return body;
-  const error = new Error(body.error ?? `${res.status} ${res.statusText}`);
-  error.status = res.status;
-  error.errors = body.errors ?? [];
-  throw error;
+export function writeScenarioFile(id, file, content, version) {
+  return request(
+    `/api/scenarios/${encodeURIComponent(id)}/files/${encodeURIComponent(file)}`,
+    json('PUT', { version, content }),
+  );
 }

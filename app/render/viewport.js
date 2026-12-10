@@ -33,7 +33,7 @@ export function createViewport(svg, layer) {
 
   let drag = null;
   function onPointerDown(event) {
-    if (event.button !== 0) return;
+    if (event.button !== 0 || event.defaultPrevented) return; // e.g. a Node drag took it
     drag = { id: event.pointerId, startX: event.clientX, startY: event.clientY, from: { ...state } };
     svg.setPointerCapture(event.pointerId);
     svg.classList.add('panning');

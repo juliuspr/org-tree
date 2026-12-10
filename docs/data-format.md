@@ -71,7 +71,7 @@ Every Node has:
 | ------------- | -------- | ------- |
 | `id`          | yes      | Unique id. |
 | `kind`        | yes      | One of `role`, `unit`, `body`, `stakeholder`. |
-| `name`        | yes      | Shown on the canvas. |
+| `name`        | yes      | Shown on the canvas. Not blank. |
 | `description` | no       | Free text. |
 | `position`    | no       | Pinned position `{ "x": number, "y": number }` on the canvas. Leave it out to place the Node automatically. |
 
@@ -89,18 +89,20 @@ A **Role** (`"kind": "role"`) may also have:
 
 | Field            | Meaning |
 | ---------------- | ------- |
-| `fte`            | FTE share: a number, the total across all holders (e.g. `4` for four full-time Rådgivere). |
-| `headcount`      | Headcount: how many people hold the Role. |
-| `jobDescription` | Job description: `{ "text": "...", "url": "..." }`, either or both. |
+| `fte`            | FTE share: a number of 0 or more, the total across all holders (e.g. `4` for four full-time Rådgivere, `0.5` for one half-time Prorektor). |
+| `headcount`      | Headcount: a whole number of 0 or more, how many people hold the Role. |
+| `jobDescription` | Job description: `{ "text": "...", "url": "..." }`, either or both, each a string. `text` is the responsibilities written out; `url` links to the official document. |
 
 A **Body** (`"kind": "body"`) has:
 
 | Field      | Required | Meaning |
 | ---------- | -------- | ------- |
 | `bodyType` | yes      | One of the Scenario's `bodyTypes`. Shown as a tag on the Node. |
-| `mandate`  | no       | Mandate: `{ "text": "...", "url": "..." }`, either or both. |
+| `mandate`  | no       | Mandate: `{ "text": "...", "url": "..." }`, either or both, each a string; same shape as a Job description. |
 
 A **Unit** and a **Stakeholder** have only the common fields.
+
+Leave optional fields out rather than writing them empty: the page removes a field when it is cleared, and drops a Job description or Mandate whose text and link are both empty.
 
 Never put named people in the data: a Role is a position, not a person.
 
@@ -139,6 +141,17 @@ Types:
 | `advises`        | Advises: one Node gives advice to another. | From the adviser to the advised. |
 | `stakeholder_of` | Stakeholder of: connects a Stakeholder to a Node it relates to. | From the Stakeholder to the Node. |
 
+More about each:
+
+- **Line** places a Node in the tree under another Node. A Node has at most one Line, Lines never form a cycle, and a Stakeholder never has one. A Node without a Line is a separate root. Stakeholders are drawn in their own band above the tree, not in it.
+- **Membership** always goes from a **Role** to a **Body** or a **Unit** (a Role leading a Unit is a Membership with `"function": "leader"`). `function` is optional and is one of `leader`, `secretary`, `observer`, `member`; no other Relationship type has a `function`. A Leadership group is a Body of type `Ledergruppe` whose member Roles are linked to it by Membership.
+- **Appoints**, **Advises** and **Stakeholder of** connect any two Nodes in the direction shown above.
+- `note` is optional text on any Relationship, e.g. `"Via the student union"`. Leave it out rather than writing it empty.
+
+Relationships other than Line are drawn as overlays on the tree, each type in its own colour and dash pattern, and each can be hidden with the "Relationships shown" toggles. The order of Relationships in the file does not matter.
+
+In the page, a Node's side panel shows its Line and its other Relationships. "Set Line…"/"Change Line…" and "Pick on canvas…" ask you to click the other Node on the canvas; a Line that would make a cycle, or a Line for a Stakeholder, is refused with a message and not saved. A new Line replaces the Node's old one (it gets a new id).
+
 ## Signals: `signals.json`
 
 Signals and their Pathways. Until Signals are built, an empty list is fine:
@@ -160,10 +173,46 @@ The data is invalid, and is rejected or reported, if any of these fail:
 5. A Node has at most one Line.
 6. Lines never form a cycle (A's Line to B, B's Line to A).
 7. A Stakeholder has no Line: Stakeholders are outside the tree.
-8. A Node's `position`, if present, is `{ "x": number, "y": number }` with finite numbers.
+8. A Body's `bodyType` is in the Scenario's `bodyTypes`.
+9. Every Node has a `name` that is not blank.
+10. A Role's `fte` is a number of 0 or more and its `headcount` a whole number of 0 or more.
+11. A Role's `jobDescription` and a Body's `mandate` are objects whose `text` and `url`, if present, are strings.
+12. Each file has the shape shown above: an object whose lists (`bodyTypes`, `nodes`, `relationships`, `signals`) are lists. A missing list counts as empty.
+13. A Membership goes from a Role to a Body or a Unit.
+14. Only a Membership has a `function`, and it is one of `leader`, `secretary`, `observer`, `member`.
+15. A Relationship's `note`, if present, is text.
+16. A Node's `position`, if present, is `{ "x": number, "y": number }` with finite numbers.
 
 A Node without a Line is drawn as a separate root of the tree; that is allowed.
 
 ## Viewing without the server (read-only)
 
 The page also works on a generic static file server, with no Org Tree server running: it finds no API, reads `scenarios.json` and the Scenario files directly, and becomes read-only (a "Read-only" badge shows and editing is hidden). Serve the whole repo and open `/app/`, e.g. `python3 -m http.server` in the repo root, then `http://localhost:8000/app/`. The page looks for the data folder at `../data/` relative to the page; a page served elsewhere can point to it with `<meta name="org-tree-data" content="<url of the data folder>/">`. "Last changed" comes from the host's `Last-Modified` headers, if any.
+
+## Creating, duplicating and deleting Scenarios
+
+The picker manages Scenarios through the server; doing the same by hand means editing `scenarios.json` and the Scenario folders to match.
+
+- **New Scenario.** Its id is a readable slug of its name (`Forslag A` → `forslag-a`, with `æ ø å` written `ae o a`), with `-2`, `-3`… added if the id is taken. Its folder gets all three files, empty except for the default Body types `Styre`, `Ledergruppe`, `Utvalg`, `Komité`, `Fagråd`. It is added at the end of the index.
+- **Duplicate.** The new Scenario's files are a copy of the original's with every id kept, so the two can be compared Node by Node. It gets its own id from its name and is added at the end of the index; the two are independent from then on.
+- **Rename.** Only `name` and `description` in the index change. The id, and so the folder name, stays.
+- **Delete.** The entry is removed from the index and the Scenario's folder is deleted.
+
+## Saving: how the server writes a Scenario file
+
+The page saves every edit at once by sending the whole changed file to the server (`PUT /api/scenarios/<id>/files/<nodes|relationships|signals>` with `{ "version": "<token>", "content": { ... } }`). The server:
+
+1. **Checks the version token.** Reading a Scenario gives each file a `version`: a hash of the file's bytes, so any edit on disk, including Claude's, changes it. A write must name the version it was based on (`null` for a file that does not exist yet). If the file changed since, the write is refused as a conflict (HTTP 409) with the file as it is now, and the page reloads and says so. Nothing is overwritten.
+2. **Validates the whole Scenario** as it would be after the write, with the rules above. If any rule fails, the write is refused (HTTP 422) with the readable messages, which the page shows, and nothing is written.
+3. **Writes the file** in one step (written to a temporary file, then renamed) as JSON indented by two spaces, and answers with the new version.
+
+Deleting a Node changes two files: the page first writes `relationships.json` without the Node's Relationships, then `nodes.json` without the Node, so the data on disk is valid after each write. When editing by hand, make the same change in both files.
+
+## Live updates and editing by hand
+
+The server watches the data folder. When a file changes, whoever changed it (Claude, an editor, `git checkout`), it announces the change on an event stream (`GET /api/events`, server-sent events): `event: change` with `{ "scenario": "<id>", "file": "<nodes|relationships|signals>", "version": "<token>" }` (`version` is `null` if the file was deleted), or `{ "index": true }` when `scenarios.json` changed. A new connection first gets `event: ready`. An open page reloads the Scenario when a file's version differs from the one it holds, keeping its view position and selected Node, so edits made by hand appear within a moment.
+
+If a hand edit leaves the data broken, the page still shows the Scenario as far as it can and lists the problems in readable form:
+
+- **A rule is broken** (e.g. a Relationship points at a Node that does not exist): the Scenario is drawn and the broken rules are listed. A change made in the page is only saved if the Scenario has no errors afterwards, so fix the errors by hand or with one edit in the page that removes them all.
+- **A file is not valid JSON or does not have the expected shape**: reading the Scenario gives that file `content: null`, its `version`, and an `error` with a readable `message`; the page draws the Scenario without it, says which file is broken, and saves nothing until the file is fixed (saving would replace the broken file). Once the file is fixed on disk the page updates by itself.

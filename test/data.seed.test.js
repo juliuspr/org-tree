@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { NODE_KINDS, SCENARIO_FILES, scenarioFromFiles, validateScenario } from '../app/model/index.js';
+import { NODE_KINDS, RELATIONSHIP_TYPES, SCENARIO_FILES, scenarioFromFiles, validateScenario } from '../app/model/index.js';
 
 const dataDir = new URL('../data/', import.meta.url);
 const readJson = async (path) => JSON.parse(await readFile(new URL(path, dataDir), 'utf8'));
@@ -24,4 +24,11 @@ for (const { id } of scenarios) {
 test('the seed Scenario covers every Node kind', async () => {
   const { nodes } = await readJson(`scenarios/${scenarios[0].id}/nodes.json`);
   assert.deepEqual([...new Set(nodes.map((n) => n.kind))].sort(), [...NODE_KINDS].sort());
+});
+
+test('the seed Scenario has an example of every Relationship type, a note and a Membership function', async () => {
+  const { relationships } = await readJson(`scenarios/${scenarios[0].id}/relationships.json`);
+  assert.deepEqual([...new Set(relationships.map((r) => r.type))].sort(), [...RELATIONSHIP_TYPES].sort());
+  assert.ok(relationships.some((r) => r.note));
+  assert.ok(relationships.some((r) => r.type === 'membership' && r.function));
 });

@@ -1,6 +1,6 @@
 // Pinned positions: a Node dragged on the canvas keeps its position.
-// These work on the parsed Nodes file ({ bodyTypes, nodes }), the file a
-// pin or unpin rewrites, and never mutate their input.
+// These take a Scenario (or the parsed Nodes file: anything with `nodes`),
+// return the changed copy, and never mutate their input.
 
 /** Pin Node `id` at { x, y } (rounded to whole units for tidy diffs). */
 export function pinNode(nodesFile, id, { x, y }) {
