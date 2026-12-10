@@ -343,8 +343,8 @@
       "kind": "role",
       "name": "Messing",
       "position": {
-        "x": -2110,
-        "y": 1441
+        "x": -1849,
+        "y": 831
       },
       "roleType": "Fagkontakt"
     },
@@ -363,8 +363,8 @@
       "kind": "role",
       "name": "Treblås",
       "position": {
-        "x": -1889,
-        "y": 1443
+        "x": -1658,
+        "y": 831
       },
       "roleType": "Fagkontakt"
     },
@@ -744,8 +744,8 @@
       "name": "BA Utøvende klassisk",
       "programmeType": "BA",
       "position": {
-        "x": -1860,
-        "y": 723
+        "x": -2186,
+        "y": 922
       },
       "group": "n-z4mvsz"
     },
@@ -755,8 +755,8 @@
       "name": "MA Utøvende klassisk",
       "programmeType": "MA",
       "position": {
-        "x": -2046,
-        "y": 723
+        "x": -2190,
+        "y": 841
       },
       "group": "n-z4mvsz"
     },
@@ -766,8 +766,8 @@
       "name": "BA Utøvende IJ/folkemusikk",
       "programmeType": "BA",
       "position": {
-        "x": -2234,
-        "y": 720
+        "x": -2408,
+        "y": 952
       },
       "group": "n-b7dm4p"
     },
@@ -788,8 +788,8 @@
       "name": "Kirkemusikk",
       "programmeType": "VU",
       "position": {
-        "x": -1474,
-        "y": 1499
+        "x": -1386,
+        "y": 1569
       },
       "group": "n-fdbydb"
     },
@@ -799,8 +799,8 @@
       "name": "Kirkemusikk",
       "programmeType": "MA",
       "position": {
-        "x": -1475,
-        "y": 1336
+        "x": -1387,
+        "y": 1406
       },
       "group": "n-fdbydb"
     },
@@ -810,20 +810,52 @@
       "name": "Kirkemusikk",
       "programmeType": "BA",
       "position": {
-        "x": -1475,
-        "y": 1418
+        "x": -1387,
+        "y": 1488
       },
       "group": "n-fdbydb"
     },
     {
-      "id": "n-g44osp",
+      "id": "n-312kgy",
+      "kind": "programme_group",
+      "name": "Komposisjon",
+      "position": {
+        "x": -1069,
+        "y": 1437
+      }
+    },
+    {
+      "id": "n-h0svph",
       "kind": "programme",
       "name": "Komposisjon",
-      "programmeType": "Other",
+      "programmeType": "MA",
       "position": {
-        "x": -1279,
-        "y": 722
-      }
+        "x": -1068,
+        "y": 1447
+      },
+      "group": "n-312kgy"
+    },
+    {
+      "id": "n-dwwty8",
+      "kind": "programme",
+      "name": "Komposisjon",
+      "programmeType": "BA",
+      "position": {
+        "x": -1070,
+        "y": 1373
+      },
+      "group": "n-312kgy"
+    },
+    {
+      "id": "n-ebtsqf",
+      "kind": "programme",
+      "name": "Komposisjon",
+      "programmeType": "VU",
+      "position": {
+        "x": -1068,
+        "y": 1523
+      },
+      "group": "n-312kgy"
     },
     {
       "id": "n-epljri",
@@ -836,14 +868,46 @@
       }
     },
     {
-      "id": "n-u8vn74",
+      "id": "n-bcd9k8",
+      "kind": "programme_group",
+      "name": "Dirigering",
+      "position": {
+        "x": -1637,
+        "y": 1468
+      }
+    },
+    {
+      "id": "n-ymcos3",
       "kind": "programme",
       "name": "Dirigering",
-      "programmeType": "Other",
+      "programmeType": "MA",
       "position": {
-        "x": -1667,
-        "y": 722
-      }
+        "x": -1638,
+        "y": 1478
+      },
+      "group": "n-bcd9k8"
+    },
+    {
+      "id": "n-iyy88d",
+      "kind": "programme",
+      "name": "Dirigering",
+      "programmeType": "BA",
+      "position": {
+        "x": -1637,
+        "y": 1402
+      },
+      "group": "n-bcd9k8"
+    },
+    {
+      "id": "n-1l7vpo",
+      "kind": "programme",
+      "name": "Dirigering",
+      "programmeType": "VU",
+      "position": {
+        "x": -1637,
+        "y": 1556
+      },
+      "group": "n-bcd9k8"
     },
     {
       "id": "n-snlxdy",
@@ -909,8 +973,8 @@
       "kind": "programme_group",
       "name": "Kirkemusikk",
       "position": {
-        "x": -1475,
-        "y": 1418
+        "x": -1386,
+        "y": 1477
       }
     },
     {
@@ -918,8 +982,8 @@
       "kind": "programme_group",
       "name": "Utøvende klassisk",
       "position": {
-        "x": -1953,
-        "y": 723
+        "x": -2188,
+        "y": 871
       }
     },
     {
