@@ -5,6 +5,7 @@
 import { h } from '../dom.js';
 import { NODE_KINDS, addBodyType, addNode, removeNode, updateNode } from '../model/index.js';
 import { t } from '../strings.js';
+import { relationshipSection } from './relationship-editor.js';
 
 const CLICK_SLOP = 4; // px the pointer may move and still count as a click
 
@@ -21,6 +22,7 @@ const CLICK_SLOP = 4; // px the pointer may move and still count as a click
 export function createNodeEditor({ session, svg, toolbarHost, panelHost, onSelect }) {
   let selectedId = null;
   let panel = null;
+  let relationships = null; // the panel's Relationships section (#4)
 
   toolbarHost.append(
     h(
@@ -48,6 +50,8 @@ export function createNodeEditor({ session, svg, toolbarHost, panelHost, onSelec
   function select(id) {
     if (id === selectedId) return;
     selectedId = id;
+    relationships?.destroy();
+    relationships = null;
     panel?.element.remove();
     panel = null;
     const node = session.scenario.nodes.find((n) => n.id === id);
@@ -61,6 +65,8 @@ export function createNodeEditor({ session, svg, toolbarHost, panelHost, onSelec
         remove: () => remove(selectedId),
         close: () => select(null),
       });
+      relationships = relationshipSection({ session, svg, nodeId: id });
+      panel.element.querySelector('.fields').after(relationships.element);
       panelHost.append(panel.element);
     } else {
       selectedId = null;
@@ -102,12 +108,16 @@ export function createNodeEditor({ session, svg, toolbarHost, panelHost, onSelec
     refresh(scenario) {
       const node = scenario.nodes.find((n) => n.id === selectedId);
       if (!node) select(null);
-      else panel?.update(node, scenario);
+      else {
+        panel?.update(node, scenario);
+        relationships?.update(scenario);
+      }
     },
     get selected() {
       return selectedId;
     },
     destroy() {
+      relationships?.destroy();
       svg.removeEventListener('pointerdown', onPointerDown);
       svg.removeEventListener('click', onClick);
       removeEventListener('keydown', onKey);
