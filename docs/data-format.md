@@ -131,6 +131,17 @@ Types:
 | `advises`        | Advises: one Node gives advice to another. | From the adviser to the advised. |
 | `stakeholder_of` | Stakeholder of: connects a Stakeholder to a Node it relates to. | From the Stakeholder to the Node. |
 
+More about each:
+
+- **Line** places a Node in the tree under another Node. A Node has at most one Line, Lines never form a cycle, and a Stakeholder never has one. A Node without a Line is a separate root. Stakeholders are drawn in their own band above the tree, not in it.
+- **Membership** always goes from a **Role** to a **Body** or a **Unit** (a Role leading a Unit is a Membership with `"function": "leader"`). `function` is optional and is one of `leader`, `secretary`, `observer`, `member`; no other Relationship type has a `function`. A Leadership group is a Body of type `Ledergruppe` whose member Roles are linked to it by Membership.
+- **Appoints**, **Advises** and **Stakeholder of** connect any two Nodes in the direction shown above.
+- `note` is optional text on any Relationship, e.g. `"Via the student union"`. Leave it out rather than writing it empty.
+
+Relationships other than Line are drawn as overlays on the tree, each type in its own colour and dash pattern, and each can be hidden with the "Relationships shown" toggles. The order of Relationships in the file does not matter.
+
+In the page, a Node's side panel shows its Line and its other Relationships. "Set Line…"/"Change Line…" and "Pick on canvas…" ask you to click the other Node on the canvas; a Line that would make a cycle, or a Line for a Stakeholder, is refused with a message and not saved. A new Line replaces the Node's old one (it gets a new id).
+
 ## Signals: `signals.json`
 
 Signals and their Pathways. Until Signals are built, an empty list is fine:
@@ -157,6 +168,9 @@ The data is invalid, and is rejected or reported, if any of these fail:
 10. A Role's `fte` is a number of 0 or more and its `headcount` a whole number of 0 or more.
 11. A Role's `jobDescription` and a Body's `mandate` are objects whose `text` and `url`, if present, are strings.
 12. Each file has the shape shown above: an object whose lists (`bodyTypes`, `nodes`, `relationships`, `signals`) are lists. A missing list counts as empty.
+13. A Membership goes from a Role to a Body or a Unit.
+14. Only a Membership has a `function`, and it is one of `leader`, `secretary`, `observer`, `member`.
+15. A Relationship's `note`, if present, is text.
 
 A Node without a Line is drawn as a separate root of the tree; that is allowed.
 
