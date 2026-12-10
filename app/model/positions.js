@@ -1,6 +1,7 @@
 // Pinned positions: a Node dragged on the canvas keeps its position.
 // These take a Scenario (or the parsed Nodes file: anything with `nodes`),
 // return the changed copy, and never mutate their input.
+import { programmesOf } from './programme-groups.js';
 
 /** Pin Node `id` at { x, y } (rounded to whole units for tidy diffs). */
 export function pinNode(nodesFile, id, { x, y }) {
@@ -16,6 +17,19 @@ export function pinNodes(nodesFile, positions) {
       Object.hasOwn(positions, node.id) ? pinNode({ nodes: [node] }, node.id, positions[node.id]).nodes[0] : node,
     ),
   };
+}
+
+/**
+ * Move the Nodes `ids` by `offset` { x, y } and pin them there, e.g. a
+ * dragged selection. `from` is { [id]: { x, y } }, where each Node is drawn
+ * now (the layout's positions). A Programme group brings its Programmes along.
+ */
+export function moveNodes(nodesFile, ids, offset, from) {
+  const moved = new Set(ids.flatMap((id) => [id, ...programmesOf(nodesFile, id).map((n) => n.id)]));
+  const positions = Object.fromEntries(
+    [...moved].filter((id) => from[id]).map((id) => [id, { x: from[id].x + offset.x, y: from[id].y + offset.y }]),
+  );
+  return pinNodes(nodesFile, positions);
 }
 
 /** Unpin Node `id`: drop its position so the automatic layout places it. */

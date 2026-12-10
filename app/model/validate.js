@@ -111,6 +111,24 @@ function programmesHaveNoLine({ nodes, relationships }, report) {
   }
 }
 
+/** Programme groups are outside the tree, like Programmes: no Line from or to one. */
+function programmeGroupsHaveNoLine({ nodes, relationships }, report) {
+  const groups = new Set(nodes.filter((n) => n.kind === 'programme_group').map((n) => n.id));
+  for (const { id, from, to } of lines(relationships)) {
+    if (groups.has(from) || groups.has(to)) report('programme-group-line', 'error.programmeGroupLine', { id });
+  }
+}
+
+/** Only a Programme has a `group`, and it names a Programme group of the Scenario. */
+function programmeGroupsExist({ nodes }, report) {
+  const groups = new Set(nodes.filter((n) => n.kind === 'programme_group').map((n) => n.id));
+  for (const { id, kind, group } of nodes) {
+    if (group === undefined) continue;
+    if (kind !== 'programme') report('group-not-programme', 'error.groupNotProgramme', { id });
+    else if (!groups.has(group)) report('unknown-programme-group', 'error.unknownProgrammeGroup', { id, group });
+  }
+}
+
 function noLineCycles(scenario, report) {
   for (const nodes of findLineCycles(scenario)) {
     report('line-cycle', 'error.lineCycle', { nodes });
@@ -225,6 +243,8 @@ const RULES = [
   noLineCycles,
   stakeholdersHaveNoLine,
   programmesHaveNoLine,
+  programmeGroupsHaveNoLine,
+  programmeGroupsExist,
   nodeTypesKnown,
   nodesHaveNames,
   roleNumbers,

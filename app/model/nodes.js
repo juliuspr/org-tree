@@ -62,12 +62,13 @@ export function updateNode(scenario, id, changes) {
 
 /**
  * Remove the Node `id` and every Relationship from or to it, and take it out
- * of every Pathway (which stays connected; see removeNodeFromPathways).
+ * of every Pathway (which stays connected; see removeNodeFromPathways). The
+ * Programmes of a removed Programme group are left ungrouped.
  */
 export function removeNode(scenario, id) {
   return {
     ...removeNodeFromPathways(scenario, id),
-    nodes: scenario.nodes.filter((n) => n.id !== id),
+    nodes: scenario.nodes.filter((n) => n.id !== id).map((n) => (n.group === id ? ungrouped(n) : n)),
     relationships: (scenario.relationships ?? []).filter((r) => r.from !== id && r.to !== id),
   };
 }
@@ -101,6 +102,10 @@ export function addProgrammeType(scenario, programmeType) {
 /** Add `type` to the list of types for Nodes of `kind` (body, role, programme), unless blank or already there. */
 export function addNodeType(scenario, kind, type) {
   return addTypeTo(scenario, kind, type);
+}
+
+function ungrouped({ group, ...node }) {
+  return node;
 }
 
 function isBlank(value) {

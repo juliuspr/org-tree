@@ -48,6 +48,11 @@ const en = {
     `Programme "${id}" has a Programme type ${JSON.stringify(programmeType)} that is not in this Scenario's list.`,
   'error.programmeLine': ({ id }) =>
     `Line "${id}" starts or ends at a Programme: Programmes are outside the tree and have no Line.`,
+  'error.programmeGroupLine': ({ id }) =>
+    `Line "${id}" starts or ends at a Programme group: Programme groups are outside the tree and have no Line.`,
+  'error.unknownProgrammeGroup': ({ id, group }) =>
+    `Programme "${id}" is in a group ${JSON.stringify(group)} that is not a Programme group of this Scenario.`,
+  'error.groupNotProgramme': ({ id }) => `Node "${id}" has a group, but only a Programme can be in a Programme group.`,
   'error.invalidResponsibility': ({ id }) =>
     `Responsible for "${id}" must go from a Role or a Body to a Programme.`,
   'error.invalidFile': ({ file }) =>
