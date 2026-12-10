@@ -117,6 +117,13 @@ const en = {
   'edit.dismiss': 'Dismiss',
   'edit.conflict':
     'The data changed on disk since this page read it, so your last change was not saved. The latest data is now shown.',
+
+  // Live updates and data broken on disk
+  'live.invalidHint': 'Changes are only saved once the Scenario has no errors. Fix them here or in the data files.',
+  'live.fileProblems': 'This Scenario’s data files cannot be read:',
+  'live.fileProblemsHint':
+    'Fix the files on disk (see docs/data-format.md); this page updates as soon as they are fixed. Until then nothing can be saved here.',
+  'live.saveBlocked': 'Not saved: this Scenario’s data files must be fixed first.',
 };
 
 const dictionaries = { en };
