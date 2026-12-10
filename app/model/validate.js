@@ -1,6 +1,7 @@
 import { t } from '../strings.js';
 import { MEMBERSHIP_FUNCTIONS, NODE_KINDS, RELATIONSHIP_TYPES } from './constants.js';
 import { findLineCycles } from './tree.js';
+import { SIGNAL_RULES, listOf } from './validate-signals.js';
 
 /**
  * Validate a Scenario. Returns a list of errors; an empty list means valid.
@@ -29,7 +30,7 @@ function allIds({ nodes, relationships, signals }) {
   return [
     ...nodes.map((n) => n.id),
     ...relationships.map((r) => r.id),
-    ...signals.flatMap((s) => [s.id, ...(s.pathways ?? []).map((p) => p.id)]),
+    ...signals.flatMap((s) => [s.id, ...listOf(s.pathways).map((p) => p?.id)]),
   ];
 }
 
@@ -69,10 +70,10 @@ function referencesExist({ nodes, relationships, signals }, report) {
     check(r.id, r.to);
   }
   for (const signal of signals) {
-    for (const pathway of signal.pathways ?? []) {
-      for (const hop of pathway.hops ?? []) {
-        check(pathway.id, hop.from);
-        check(pathway.id, hop.to);
+    for (const pathway of listOf(signal.pathways)) {
+      for (const hop of listOf(pathway?.hops)) {
+        check(pathway.id, hop?.from);
+        check(pathway.id, hop?.to);
       }
     }
   }
@@ -194,4 +195,5 @@ const RULES = [
   membershipEnds,
   membershipFunctions,
   relationshipNotes,
+  ...SIGNAL_RULES,
 ];

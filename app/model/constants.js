@@ -16,3 +16,9 @@ export const MEMBERSHIP_FUNCTIONS = Object.freeze(['leader', 'secretary', 'obser
 
 /** The files that make up one Scenario folder, by name. */
 export const SCENARIO_FILES = Object.freeze(['nodes', 'relationships', 'signals']);
+
+/** Where a Pathway ends up. */
+export const PATHWAY_OUTCOMES = Object.freeze(['decided', 'archived', 'lost', 'unknown']);
+
+/** Suggested Hop channels. A channel is free text; these are only offered. */
+export const HOP_CHANNELS = Object.freeze(['email', 'meeting', 'archive case', 'verbal', 'phone']);

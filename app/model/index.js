@@ -25,3 +25,5 @@ export {
   updateRelationship,
 } from './relationships.js';
 export { checkScenarioFiles } from './check-files.js';
+export { HOP_CHANNELS, PATHWAY_OUTCOMES } from './constants.js';
+export { classifyHops, endPoint, entryPoint } from './pathways.js';

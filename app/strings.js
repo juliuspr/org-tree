@@ -184,6 +184,17 @@ const en = {
   'live.fileProblemsHint':
     'Fix the files on disk (see docs/data-format.md); this page updates as soon as they are fixed. Until then nothing can be saved here.',
   'live.saveBlocked': 'Not saved: this Scenario’s data files must be fixed first.',
+
+  // Signals and Pathways (#10): validation
+  'error.invalidSignal': ({ id }) =>
+    `Signal "${id}" is not well formed: description and frequency must be text, pathways a list, and each Pathway's hops a list.`,
+  'error.missingSignalName': ({ id }) => `"${id}" needs a name.`,
+  'error.invalidOutcome': ({ id, outcome }) =>
+    `Pathway "${id}" has an outcome ${JSON.stringify(outcome)}; it must be decided, archived, lost or unknown.`,
+  'error.invalidHop': ({ id, hop }) =>
+    `Hop ${hop} of Pathway "${id}" needs a channel as text, and its note (if any) must be text.`,
+  'error.disconnectedHops': ({ id, hop }) =>
+    `Hop ${hop} of Pathway "${id}" starts somewhere else than where Hop ${hop - 1} ended.`,
 };
 
 const dictionaries = { en };
