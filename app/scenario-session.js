@@ -72,6 +72,7 @@ export function createScenarioSession(id, { onChange, onError }) {
     if (!change.index && change.scenario !== id) return reloads;
     reloads = reloads.then(() => reloadIfChanged(change)).catch((error) => {
       onError({ kind: 'failed', message: t('scenario.loadFailed', error) });
+      onChange(current); // views that wait for the Scenario after an error get it
     });
     return reloads;
   }
@@ -80,6 +81,7 @@ export function createScenarioSession(id, { onChange, onError }) {
   function reload() {
     reloads = reloads.then(() => reloadIfChanged(null)).catch((error) => {
       onError({ kind: 'failed', message: t('scenario.loadFailed', error) });
+      onChange(current); // views that wait for the Scenario after an error get it
     });
     return reloads;
   }

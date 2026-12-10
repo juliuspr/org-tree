@@ -45,7 +45,7 @@ export class El {
       if (child instanceof El) child.remove();
       if (child instanceof El) {
         child.parent = this;
-        child.removed = false;
+        child.attach();
       }
       this.children.push(child);
     }
@@ -68,6 +68,12 @@ export class El {
     this.parent = null;
     this.removed = true;
     for (const child of this.children) if (child instanceof El) child.detach();
+  }
+
+  /** Undo `detach` for this element and everything under it (it was added to a parent again). */
+  attach() {
+    this.removed = false;
+    for (const child of this.children) if (child instanceof El) child.attach();
   }
 
   /** False once the element, or an ancestor, was removed from its parent. (Elements never added anywhere count as connected.) */

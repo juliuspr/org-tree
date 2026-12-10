@@ -225,6 +225,38 @@ test('a field that a redraw removed does not save on its late blur', async () =>
   view.destroy();
 });
 
+test('a focused field nothing was typed in shows a change from disk, and leaving it saves nothing', async () => {
+  const session = fakeSession();
+  const container = h('div');
+  const view = showTables({ session, container, topbar: h('header'), params: {} });
+  const field = () => cell(container, 'p-solo:students');
+  field().focus();
+  const before = session.scenario;
+  session.scenario = { ...before, nodes: before.nodes.map((n) => (n.id === 'p-solo' ? { ...n, students: 8 } : n)) }; // edited on disk
+  view.onChange(session.scenario);
+  await tick();
+  assert.equal(field().value, '8');
+  field().blur();
+  assert.deepEqual(session.commits, []);
+
+  // Typing after that is kept over the next redraw again.
+  field().focus();
+  field().value = '9';
+  view.onChange(session.scenario);
+  await tick();
+  assert.equal(field().value, '9');
+  view.destroy();
+});
+
+test('after a failed reload the next change from the session puts typed values back', async () => {
+  const { session, view, field } = await typedThenRedrawn();
+  view.onError({ kind: 'failed', message: 'Could not load Scenario' });
+  view.onChange(session.scenario); // the session follows a failed reload with the Scenario it holds
+  await tick();
+  assert.equal(field().value, '5');
+  view.destroy();
+});
+
 test('text the browser cannot read as a number is not kept as a blank', async () => {
   const session = fakeSession();
   const container = h('div');

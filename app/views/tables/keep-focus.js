@@ -1,8 +1,13 @@
 // The tables are redrawn whenever the Scenario changes, which replaces their
 // inputs. This keeps the field being worked in: before a redraw, note which
-// cell (`data-cell`, see cells.js) has the focus and what is typed in it;
-// after it, focus the same cell again, with the text and the caret where
-// they were.
+// cell (`data-cell`, see cells.js) has the focus and, if something was typed
+// in it, what; after the redraw, focus the same cell again, with the text and
+// the caret where they were.
+//
+// Only typing is kept. Each input remembers the value it was drawn with
+// (`drawn`), and a focused field whose value still equals it is just redrawn
+// with the new value: otherwise a live update of that very field would be
+// undone, and saved over the disk edit when the field is left.
 //
 // Text put into the new input by a script counts as its saved value for the
 // browser, so leaving the field would fire no `change` and the typing would
@@ -15,17 +20,19 @@
 // ("1e") reads as blank and is not kept.
 
 /**
- * Note the focused cell in `root`; returns a function that restores it in the
- * redrawn `root`. `keepText(key)` says whether to keep the text typed in the cell `key`.
+ * Note the focused cell in `root`; returns a function to call once `root` is
+ * redrawn: it marks every cell with the value it was drawn with and restores
+ * the focused one. `keepText(key)` says whether to keep the text typed in the cell `key`.
  */
 export function captureFocus(root, { keepText = () => true } = {}) {
   const focused = document.activeElement;
   const key = focused && root.contains(focused) ? focused.dataset?.cell : null;
-  if (!key) return () => {};
-  const { value, selectionStart, selectionEnd } = focused;
-  const keep = keepText(key) && value !== undefined && !focused.validity?.badInput;
+  const { value, drawn, selectionStart, selectionEnd } = focused ?? {};
+  const keep = Boolean(key) && keepText(key) && value !== drawn && value !== undefined && !focused.validity?.badInput;
   return () => {
-    const same = [...root.querySelectorAll('[data-cell]')].find((el) => el.dataset.cell === key);
+    const cells = [...root.querySelectorAll('[data-cell]')];
+    for (const cell of cells) cell.drawn = cell.value;
+    const same = key && cells.find((el) => el.dataset.cell === key);
     if (!same) return;
     same.focus();
     if (keep && value !== same.value) {
