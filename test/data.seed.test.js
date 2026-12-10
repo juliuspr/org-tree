@@ -24,7 +24,7 @@ for (const { id } of scenarios) {
 
 test('the seed Scenario covers every Node kind', async () => {
   const { nodes } = await readJson(`scenarios/${scenarios[0].id}/nodes.json`);
-  // Programme groups are not in the seed yet; the NMH v1 Scenario gets them (#27).
+  // Programme groups are in NMH v1 (#27), not in this seed; its own test is below.
   const kinds = NODE_KINDS.filter((kind) => kind !== 'programme_group');
   assert.deepEqual([...new Set(nodes.map((n) => n.kind))].sort(), [...kinds].sort());
 });
@@ -60,4 +60,32 @@ test('the seed Scenario has a Leadership group with a leader and other members',
   const members = membersOf(scenario, groups[0].id);
   assert.equal(members.filter((m) => m.leader).length, 1);
   assert.ok(members.filter((m) => !m.leader).length >= 2);
+});
+
+test('NMH v1 has the three Programme groups, their Programmes and Responsible for to the groups', async () => {
+  const files = {};
+  for (const file of SCENARIO_FILES) files[file] = await readJson(`scenarios/nmh-v1/${file}.json`);
+  const { nodes, relationships } = scenarioFromFiles(files);
+  const byName = (name) => nodes.find((n) => n.kind === 'programme_group' && n.name === name);
+  const programmesOf = (g) => nodes.filter((n) => n.kind === 'programme' && n.group === g.id).map((n) => n.programmeType).sort();
+  const expected = { 'Kirkemusikk': ['BA', 'MA', 'VU'], 'Utøvende klassisk': ['BA', 'MA'], 'Utøvende IJ/folkemusikk': ['BA', 'MA'] };
+  for (const [name, types] of Object.entries(expected)) {
+    assert.ok(byName(name), name);
+    assert.deepEqual(programmesOf(byName(name)), types, name);
+  }
+  const responsibleFor = (id) => relationships.filter((r) => r.type === 'responsible_for' && r.to === id).map((r) => nodes.find((n) => n.id === r.from).name).sort();
+  const kirke = byName('Kirkemusikk');
+  assert.deepEqual(responsibleFor(kirke.id), ['Kirkemusikk', 'PU kirkemusikk']);
+  for (const p of nodes.filter((n) => n.group === kirke.id)) assert.deepEqual(responsibleFor(p.id), []);
+  assert.ok(responsibleFor(byName('Utøvende klassisk').id).includes('PU utøvende klassisk'));
+  assert.ok(responsibleFor(byName('Utøvende IJ/folkemusikk').id).includes('PU IJ/folkemusikk/FRI-'));
+});
+
+test('NMH v1 carries programmeTypes and unitTypes, and Fagseksjon 1510 is a Fagseksjon', async () => {
+  const files = {};
+  for (const file of SCENARIO_FILES) files[file] = await readJson(`scenarios/nmh-v1/${file}.json`);
+  const nodesFile = files.nodes;
+  assert.deepEqual(nodesFile.programmeTypes, ['BA', 'MA', 'VU', 'Other']);
+  assert.deepEqual(nodesFile.unitTypes, ['Seksjon', 'Fagseksjon']);
+  assert.equal(nodesFile.nodes.find((n) => n.name === 'Fagseksjon 1510').unitType, 'Fagseksjon');
 });

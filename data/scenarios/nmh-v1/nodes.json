@@ -19,6 +19,16 @@
     "Leder",
     "Emneansvarlig"
   ],
+  "programmeTypes": [
+    "BA",
+    "MA",
+    "VU",
+    "Other"
+  ],
+  "unitTypes": [
+    "Seksjon",
+    "Fagseksjon"
+  ],
   "nodes": [
     {
       "id": "n-fdotgc",
@@ -736,7 +746,8 @@
       "position": {
         "x": -1860,
         "y": 723
-      }
+      },
+      "group": "n-z4mvsz"
     },
     {
       "id": "n-258pct",
@@ -746,7 +757,8 @@
       "position": {
         "x": -2046,
         "y": 723
-      }
+      },
+      "group": "n-z4mvsz"
     },
     {
       "id": "n-4zzeo8",
@@ -756,7 +768,8 @@
       "position": {
         "x": -2234,
         "y": 720
-      }
+      },
+      "group": "n-b7dm4p"
     },
     {
       "id": "n-a2p32w",
@@ -766,7 +779,8 @@
       "position": {
         "x": -2413,
         "y": 1065
-      }
+      },
+      "group": "n-b7dm4p"
     },
     {
       "id": "n-692yge",
@@ -776,7 +790,8 @@
       "position": {
         "x": -1474,
         "y": 1499
-      }
+      },
+      "group": "n-fdbydb"
     },
     {
       "id": "n-v1hngf",
@@ -786,7 +801,8 @@
       "position": {
         "x": -1475,
         "y": 1336
-      }
+      },
+      "group": "n-fdbydb"
     },
     {
       "id": "n-0gsdto",
@@ -796,7 +812,8 @@
       "position": {
         "x": -1475,
         "y": 1418
-      }
+      },
+      "group": "n-fdbydb"
     },
     {
       "id": "n-g44osp",
@@ -875,7 +892,8 @@
       "position": {
         "x": -1431,
         "y": -341
-      }
+      },
+      "unitType": "Fagseksjon"
     },
     {
       "id": "n-5oh9a0",
@@ -884,6 +902,33 @@
       "position": {
         "x": -2538,
         "y": -287
+      }
+    },
+    {
+      "id": "n-fdbydb",
+      "kind": "programme_group",
+      "name": "Kirkemusikk",
+      "position": {
+        "x": -1475,
+        "y": 1418
+      }
+    },
+    {
+      "id": "n-z4mvsz",
+      "kind": "programme_group",
+      "name": "Utøvende klassisk",
+      "position": {
+        "x": -1953,
+        "y": 723
+      }
+    },
+    {
+      "id": "n-b7dm4p",
+      "kind": "programme_group",
+      "name": "Utøvende IJ/folkemusikk",
+      "position": {
+        "x": -2323,
+        "y": 893
       }
     }
   ]
