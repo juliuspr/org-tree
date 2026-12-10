@@ -554,8 +554,8 @@
       "name": "CERM",
       "bodyType": "FoU-senter",
       "position": {
-        "x": 47,
-        "y": 664
+        "x": 272,
+        "y": 657
       }
     },
     {
@@ -564,8 +564,8 @@
       "name": "CREMAH",
       "bodyType": "FoU-senter",
       "position": {
-        "x": 230,
-        "y": 663
+        "x": 455,
+        "y": 656
       }
     },
     {
@@ -574,8 +574,8 @@
       "name": "NordART",
       "bodyType": "FoU-senter",
       "position": {
-        "x": 412,
-        "y": 662
+        "x": 637,
+        "y": 655
       }
     },
     {
@@ -584,8 +584,8 @@
       "name": "PU-senter?",
       "bodyType": "FoU-senter",
       "position": {
-        "x": 594,
-        "y": 662
+        "x": 819,
+        "y": 655
       }
     },
     {
