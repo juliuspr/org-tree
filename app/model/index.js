@@ -8,3 +8,4 @@ export { NODE_KINDS, RELATIONSHIP_TYPES, SCENARIO_FILES } from './constants.js';
 export { validateScenario } from './validate.js';
 export { buildLineTree, findLineCycles } from './tree.js';
 export { scenarioFromFiles } from './files.js';
+export { duplicateScenario, newScenarioId } from './scenarios.js';
