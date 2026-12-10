@@ -120,6 +120,18 @@ export function createStore(dataDir) {
       await writeIndex(index.with(position, entry));
       return { id: entry.id, name: entry.name, description: entry.description };
     },
+
+    /**
+     * Remove a Scenario from the index and delete its folder. Only ids in the
+     * index are deleted. Returns false for an unknown id.
+     */
+    async deleteScenario(id) {
+      const index = await readIndex();
+      if (!index.some((s) => s.id === id)) return false;
+      await writeIndex(index.filter((s) => s.id !== id));
+      await rm(scenarioFolder(id), { recursive: true, force: true });
+      return true;
+    },
   };
 
   async function writeScenarioFiles(id, scenario) {

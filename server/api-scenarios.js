@@ -40,6 +40,18 @@ export function scenarioManagementRoutes(store) {
         return { status: 200, body: updated };
       },
     },
+    {
+      // Delete a Scenario and its files. The page confirms first.
+      // Answers 200 with { id }.
+      method: 'DELETE',
+      path: '/api/scenarios/:id',
+      async handler({ params }) {
+        if (!(await store.deleteScenario(params.id))) {
+          throw httpError(404, t('api.scenarioNotFound', params));
+        }
+        return { status: 200, body: { id: params.id } };
+      },
+    },
   ];
 }
 

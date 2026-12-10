@@ -1,6 +1,6 @@
 import { test, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { writeFile } from 'node:fs/promises';
+import { stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { startTestServer } from './helpers/server.js';
 import { scenarioFromFiles, validateScenario } from '../app/model/index.js';
@@ -154,6 +154,26 @@ test('renaming to an empty name is rejected; renaming an unknown Scenario is a 4
 
   const unknown = await server.send('PATCH', '/api/scenarios/nope', { name: 'X' });
   assert.equal(unknown.status, 404);
+});
+
+test("deleting a Scenario removes it from the list and removes its data", async () => {
+  await server.send('POST', '/api/scenarios', { name: 'Forslag A' });
+  const res = await server.send('DELETE', '/api/scenarios/nasituasjon');
+  assert.equal(res.status, 200);
+  assert.deepEqual(await res.json(), { id: 'nasituasjon' });
+
+  assert.deepEqual((await list()).map((s) => s.id), ['forslag-a']);
+  assert.equal((await server.get('/api/scenarios/nasituasjon')).status, 404);
+  await assert.rejects(stat(join(server.dataDir, 'scenarios', 'nasituasjon')), { code: 'ENOENT' });
+  assert.equal((await server.get('/api/scenarios/forslag-a')).status, 200);
+});
+
+test('deleting an unknown Scenario is a 404 and deletes nothing', async () => {
+  const res = await server.send('DELETE', '/api/scenarios/..');
+  assert.equal(res.status, 404);
+  assert.equal((await server.send('DELETE', '/api/scenarios/nope')).status, 404);
+  assert.equal((await list()).length, 1);
+  assert.equal((await server.get('/api/scenarios/nasituasjon')).status, 200);
 });
 
 test('duplicating an unknown Scenario is a 404', async () => {
