@@ -35,6 +35,7 @@
   .slrow { display: flex; align-items: center; gap: 0.4rem; }
   .slrow button { flex: none; white-space: nowrap; opacity: 0; }
   td:hover > .slrow button, .slrow:focus-within button, .slrow button:focus-visible { opacity: 1; }
+  @media (hover: none) { .slrow button { opacity: 1; } }
   .tagrow { display: flex; align-items: center; white-space: nowrap; }
   .tagrow .tag { flex: none; }
   .tag { display: inline-block; font-size: 0.7rem; padding: 0 0.3rem; border-radius: 3px; background: var(--programme); border: 1px solid var(--programme-stroke); margin-right: 0.3rem; }
