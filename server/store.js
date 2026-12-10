@@ -1,7 +1,7 @@
 // The data folder: reading the Scenario index and Scenario files.
 // Layout and file contents are described in docs/data-format.md.
 import { createHash } from 'node:crypto';
-import { readFile, stat } from 'node:fs/promises';
+import { mkdir, readFile, rename, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { SCENARIO_FILES } from '../app/model/index.js';
 
@@ -16,6 +16,7 @@ export function versionOf(bytes) {
 export function createStore(dataDir) {
   const scenarioFolder = (id) => join(dataDir, SCENARIOS_DIR, id);
   const filePath = (id, file) => join(scenarioFolder(id), `${file}.json`);
+  const serialise = createQueue();
 
   async function readIndex() {
     const raw = await readFile(join(dataDir, INDEX_FILE), 'utf8').catch(missingAs(null));
@@ -65,6 +66,46 @@ export function createStore(dataDir) {
       }
       return { id, name: entry.name, description: entry.description ?? '', files };
     },
+
+    /**
+     * Write one Scenario file. The only way the server changes a Scenario
+     * file: see writeScenarioFile below for the outcomes.
+     */
+    writeScenarioFile: (id, file, content, baseVersion) =>
+      serialise(() => writeScenarioFile(id, file, content, baseVersion)),
+  };
+
+  /**
+   * Replace `file` of Scenario `id` with `content`, given the version token
+   * the change was based on (null for a file that does not exist yet).
+   * Returns one of:
+   *   { outcome: 'saved', version }
+   *   { outcome: 'not-found' }                       unknown Scenario or file
+   */
+  async function writeScenarioFile(id, file, content, baseVersion) {
+    if (!SCENARIO_FILES.includes(file)) return { outcome: 'not-found' };
+    if (!(await readIndex()).some((s) => s.id === id)) return { outcome: 'not-found' };
+
+    const bytes = Buffer.from(`${JSON.stringify(content, null, 2)}\n`, 'utf8');
+    await mkdir(scenarioFolder(id), { recursive: true });
+    const target = filePath(id, file);
+    const temp = `${target}.${process.pid}.tmp`;
+    await writeFile(temp, bytes);
+    await rename(temp, target);
+    return { outcome: 'saved', version: versionOf(bytes) };
+  }
+}
+
+/**
+ * Run tasks one at a time, in call order. Writes go through one queue so a
+ * version check and its write cannot interleave with another write.
+ */
+function createQueue() {
+  let tail = Promise.resolve();
+  return (task) => {
+    const result = tail.then(task);
+    tail = result.catch(() => {});
+    return result;
   };
 }
 
