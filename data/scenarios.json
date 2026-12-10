@@ -1,0 +1,9 @@
+{
+  "scenarios": [
+    {
+      "id": "nasituasjon",
+      "name": "Nåsituasjon",
+      "description": "An invented example college as it is organised today."
+    }
+  ]
+}

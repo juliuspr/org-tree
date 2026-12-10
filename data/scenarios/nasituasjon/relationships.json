@@ -1,0 +1,34 @@
+{
+  "relationships": [
+    { "id": "r-line-rektor", "type": "line", "from": "n-rektor", "to": "n-styret" },
+    { "id": "r-line-klagenemnda", "type": "line", "from": "n-klagenemnda", "to": "n-styret" },
+    { "id": "r-line-ledergruppe", "type": "line", "from": "n-ledergruppe", "to": "n-rektor" },
+    { "id": "r-line-direktor", "type": "line", "from": "n-direktor", "to": "n-rektor" },
+    { "id": "r-line-prorektor", "type": "line", "from": "n-prorektor", "to": "n-rektor" },
+    { "id": "r-line-fakultet", "type": "line", "from": "n-fakultet", "to": "n-rektor" },
+    { "id": "r-line-studieavdelingen", "type": "line", "from": "n-studieavdelingen", "to": "n-direktor" },
+    { "id": "r-line-studieleder", "type": "line", "from": "n-studieleder", "to": "n-studieavdelingen" },
+    { "id": "r-line-radgiver", "type": "line", "from": "n-radgiver", "to": "n-studieleder" },
+    { "id": "r-line-dekan", "type": "line", "from": "n-dekan", "to": "n-fakultet" },
+    { "id": "r-line-fagradet", "type": "line", "from": "n-fagradet", "to": "n-dekan" },
+    { "id": "r-line-utdanningsutvalget", "type": "line", "from": "n-utdanningsutvalget", "to": "n-prorektor" },
+
+    { "id": "r-mem-rektor-lg", "type": "membership", "from": "n-rektor", "to": "n-ledergruppe", "function": "leader" },
+    { "id": "r-mem-direktor-lg", "type": "membership", "from": "n-direktor", "to": "n-ledergruppe", "function": "member" },
+    { "id": "r-mem-prorektor-lg", "type": "membership", "from": "n-prorektor", "to": "n-ledergruppe", "function": "member" },
+    { "id": "r-mem-dekan-lg", "type": "membership", "from": "n-dekan", "to": "n-ledergruppe", "function": "member" },
+    { "id": "r-mem-prorektor-uu", "type": "membership", "from": "n-prorektor", "to": "n-utdanningsutvalget", "function": "leader" },
+    { "id": "r-mem-studieleder-uu", "type": "membership", "from": "n-studieleder", "to": "n-utdanningsutvalget", "function": "secretary" },
+    { "id": "r-mem-dekan-fakultet", "type": "membership", "from": "n-dekan", "to": "n-fakultet", "function": "leader" },
+
+    { "id": "r-appoints-klagenemnda", "type": "appoints", "from": "n-styret", "to": "n-klagenemnda" },
+    { "id": "r-appoints-uu", "type": "appoints", "from": "n-rektor", "to": "n-utdanningsutvalget" },
+
+    { "id": "r-advises-fagradet", "type": "advises", "from": "n-fagradet", "to": "n-utdanningsutvalget",
+      "note": "Programme quality, once per semester" },
+
+    { "id": "r-sh-studenter", "type": "stakeholder_of", "from": "n-studenter", "to": "n-studieavdelingen",
+      "note": "Via the student union" },
+    { "id": "r-sh-departementet", "type": "stakeholder_of", "from": "n-departementet", "to": "n-styret" }
+  ]
+}
