@@ -133,6 +133,10 @@ const en = {
   'edit.noType': '(none)',
   'edit.openLink': 'Open link',
   'edit.dismiss': 'Dismiss',
+  'edit.history': 'Undo and redo',
+  'edit.undo': 'Undo (⌘Z)',
+  'edit.redo': 'Redo (⇧⌘Z)',
+  'edit.historyCleared': 'Undo history cleared: the Scenario was changed outside this page.',
   'edit.conflict':
     'The data changed on disk since this page read it, so your last change was not saved. The latest data is now shown.',
 

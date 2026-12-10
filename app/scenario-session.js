@@ -18,18 +18,26 @@
 // file's version differs from the one it holds (so its own saves are
 // ignored) and reports the fresh Scenario through `onChange`.
 //
+// Undo and redo (see undo-history.js) cover the edits committed in this
+// page: `undo` and `redo` commit an earlier Scenario again, so they save like
+// any edit. A refused edit is dropped from the history. A reload from disk
+// (a live update or a conflict) clears it, since undoing could then overwrite
+// someone else's edit; if there was anything to undo or redo, that is
+// reported with the reload (`historyCleared`).
+//
 // Data broken on disk (e.g. by a hand edit) is shown as far as possible,
 // with readable `problems`. If a whole file could not be used, edits are not
 // saved, since saving would replace that file.
 import { readScenario, writeScenarioFile } from './api.js';
 import { SCENARIO_FILES, checkScenarioFiles, filesFromScenario, scenarioFromFiles } from './model/index.js';
 import { t } from './strings.js';
+import { canRedo, canUndo, dropLast, emptyHistory, record, redo, undo } from './undo-history.js';
 
 /**
  * @param {string} id  the Scenario id
  * @param {{
  *   onChange: (scenario) => void,             the Scenario to show changed
- *   onError: (problem) => void,               { kind: 'conflict'|'invalid'|'failed', message, errors? }
+ *   onError: (problem) => void,               { kind: 'conflict'|'invalid'|'failed'|'reloaded', message?, errors?, historyCleared? }
  * }} handlers
  */
 export function createScenarioSession(id, { onChange, onError }) {
@@ -41,6 +49,7 @@ export function createScenarioSession(id, { onChange, onError }) {
   let fileProblems = false; // a file on disk could not be used: don't save
   let problems = []; // readable problems with the data as last read
   let reloads = Promise.resolve(); // live reloads, one at a time
+  let history = emptyHistory(); // edits committed in this page, for undo and redo
 
   /** Read the Scenario from the server, replacing any local state. */
   async function load() {
@@ -83,20 +92,50 @@ export function createScenarioSession(id, { onChange, onError }) {
       // An edit started while reading: let it save (or conflict) first.
       if (writing) continue;
       apply(loaded);
+      const historyCleared = clearHistory();
       onChange(current);
+      if (historyCleared) onError({ kind: 'reloaded', historyCleared });
       return;
     }
   }
 
   const settled = () => writing ?? Promise.resolve();
 
-  /** Show `next` at once and save the files that differ from what is saved. */
-  function commit(next) {
+  /**
+   * Show `next` at once and save the files that differ from what is saved.
+   * Each commit is one undo step; with `merge`, it joins the previous step
+   * (e.g. adding a Node and then pinning it).
+   */
+  function commit(next, { merge = false } = {}) {
+    return show(next, merge ? history : record(history, current));
+  }
+
+  /** Step back to the Scenario before the last edit, if any. */
+  function undoEdit() {
+    const step = undo(history, current);
+    return step ? show(step.scenario, step.history) : Promise.resolve();
+  }
+
+  /** Step forward again to the Scenario undone last, if any. */
+  function redoEdit() {
+    const step = redo(history, current);
+    return step ? show(step.scenario, step.history) : Promise.resolve();
+  }
+
+  /** Forget the history; true if there was anything to undo or redo. */
+  function clearHistory() {
+    const had = canUndo(history) || canRedo(history);
+    history = emptyHistory();
+    return had;
+  }
+
+  function show(next, nextHistory) {
     if (fileProblems) {
       onError({ kind: 'invalid', message: t('live.saveBlocked') });
       onChange(current);
       return Promise.resolve();
     }
+    history = nextHistory;
     current = next;
     onChange(current);
     pending = true;
@@ -126,7 +165,7 @@ export function createScenarioSession(id, { onChange, onError }) {
 
   async function recover(error) {
     if (error.status === 409) {
-      onError({ kind: 'conflict', message: error.message });
+      onError({ kind: 'conflict', message: error.message, historyCleared: clearHistory() });
       try {
         await load();
       } catch (loadError) {
@@ -139,6 +178,7 @@ export function createScenarioSession(id, { onChange, onError }) {
         errors: error.body?.errors ?? [],
       });
       current = scenarioFromFiles(contentsOf(saved));
+      history = dropLast(history);
     }
     onChange(current);
   }
@@ -146,6 +186,16 @@ export function createScenarioSession(id, { onChange, onError }) {
   return {
     load,
     commit,
+    undo: undoEdit,
+    redo: redoEdit,
+    /** True when there is an edit to undo. */
+    get canUndo() {
+      return canUndo(history);
+    },
+    /** True when there is an undone edit to redo. */
+    get canRedo() {
+      return canRedo(history);
+    },
     diskChanged,
     reload,
     /** Readable problems with the data as last read from disk. */

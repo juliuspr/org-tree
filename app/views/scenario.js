@@ -1,6 +1,6 @@
 // One Scenario on the canvas. Loads the Scenario, validates it, draws it,
 // and wires the canvas controls. Editing Nodes lives in node-editor.js and
-// saving in scenario-session.js; neither is wired in read-only mode, and
+// saving (with undo and redo) in scenario-session.js; neither is wired in read-only mode, and
 // neither are live updates (live-updates.js). A live reload redraws in
 // place: the view position and the selection stay.
 import { h, s } from '../dom.js';
@@ -18,6 +18,7 @@ import { createPresentation } from './presentation.js';
 import { relationshipToggles } from './relationship-toggles.js';
 import { createSignalEditor } from './signal-editor.js';
 import { enablePinning } from './pinning.js';
+import { enableUndo } from './undo-controls.js';
 
 export async function showScenario(container, id) {
   const title = h('h1', {}, '');
@@ -62,6 +63,7 @@ export async function showScenario(container, id) {
 
   const session = createScenarioSession(id, {
     onChange(scenario) {
+      undoControls?.refresh();
       showDetails();
       presentation?.refresh(scenario); // before drawing: drop what no longer exists
       draw(scenario);
@@ -84,7 +86,10 @@ export async function showScenario(container, id) {
   showDetails();
 
   let stopListening = () => {};
+  let undoControls = null;
   if (!isReadOnly()) {
+    // Before the editor, so the buttons sit left of the add-Node toolbar.
+    undoControls = enableUndo({ session, svg, toolbarHost: topbar, active: () => !presentation?.active });
     stopListening = listenForChanges((change) => session.diskChanged(change), {
       onReconnect: () => session.reload(),
     });
@@ -130,6 +135,7 @@ export async function showScenario(container, id) {
   return () => {
     stopGroupHover();
     stopListening();
+    undoControls?.destroy();
     disablePinning();
     editor?.destroy();
     signals?.destroy();
@@ -155,15 +161,19 @@ function showProblems(container, errors, heading, hint) {
   );
 }
 
-/** Show why a save failed, with a button to dismiss it. */
-function showNotice(container, { kind, message, errors = [] }) {
+/**
+ * Show why a save failed, and/or that the undo history was cleared by a
+ * reload from disk, with a button to dismiss it.
+ */
+function showNotice(container, { kind, message, errors = [], historyCleared = false }) {
   const dismiss = h('button', { type: 'button', class: 'dismiss', 'aria-label': t('edit.dismiss'), title: t('edit.dismiss') }, '×');
   const notice = h(
     'div',
     { class: 'error', role: 'alert' },
     dismiss,
-    h('p', {}, kind === 'conflict' ? t('edit.conflict') : message),
+    kind !== 'reloaded' && h('p', {}, kind === 'conflict' ? t('edit.conflict') : message),
     errors.length > 0 && h('ul', {}, ...errors.map((e) => h('li', {}, e.message))),
+    historyCleared && h('p', {}, t('edit.historyCleared')),
   );
   dismiss.addEventListener('click', () => notice.remove());
   container.replaceChildren(notice);

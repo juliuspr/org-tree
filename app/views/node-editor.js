@@ -48,7 +48,7 @@ export function createNodeEditor({ session, svg, toolbarHost, panelHost, onSelec
     select(added.node.id);
     // Pin it once the panel is open, which narrows the canvas: it lands in
     // the middle of what is still visible, clear of the other Nodes.
-    session.commit(pinNode(session.scenario, added.node.id, placeNew(scenario)));
+    session.commit(pinNode(session.scenario, added.node.id, placeNew(scenario)), { merge: true });
     panel?.focusName();
   }
 

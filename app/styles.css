@@ -210,6 +210,11 @@ dialog::backdrop { background: rgb(0 0 0 / 0.3); overflow: hidden; overscroll-be
 /* Editing Nodes (#6): toolbar, selection and side panel */
 .workspace { display: flex; flex: 1; min-height: 0; }
 .node-toolbar { display: flex; gap: 0.4rem; margin-left: auto; }
+.history-toolbar { display: flex; gap: 0.25rem; margin-left: auto; }
+.history-toolbar ~ .node-toolbar { margin-left: 0; }
+.history-toolbar button { padding: 0.35rem 0.5rem; line-height: 1; }
+.history-toolbar button:disabled { opacity: 0.4; cursor: default; border-color: var(--border); }
+.history-toolbar button,
 .node-toolbar button,
 .side-panel button {
   padding: 0.35rem 0.7rem;
@@ -219,6 +224,7 @@ dialog::backdrop { background: rgb(0 0 0 / 0.3); overflow: hidden; overscroll-be
   border-radius: 6px;
   cursor: pointer;
 }
+.history-toolbar button:hover,
 .node-toolbar button:hover,
 .side-panel button:hover { border-color: var(--accent); }
 
