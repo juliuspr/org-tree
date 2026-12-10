@@ -41,7 +41,7 @@ const en = {
   // Pinned positions
   'error.invalidPosition': ({ id }) =>
     `Node "${id}" has an invalid position: it must be { "x": number, "y": number }.`,
-  'pin.unpin': 'Pinned: click to unpin and return to the automatic layout',
+  'pin.marker': 'Pinned position. Click this marker to unpin and return to the automatic layout.',
   'pin.saveFailed': ({ message }) => `Could not save the position: ${message}`,
   'pin.conflict': 'The Nodes file changed on disk since it was loaded. Reloaded the latest data; please try again.',
 };

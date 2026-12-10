@@ -45,7 +45,7 @@ function drawNode(node, x, y) {
   return s(
     'g',
     {
-      class: `node node-${node.kind}`,
+      class: `node node-${node.kind}${node.position ? ' pinned' : ''}`,
       transform: `translate(${x},${y})`,
       'data-id': node.id,
     },
@@ -54,6 +54,18 @@ function drawNode(node, x, y) {
     s('text', { class: 'node-name', y: tag ? 6 : 0, 'dominant-baseline': 'middle' }, truncate(node.name, 22)),
     s('text', { class: 'node-kind', y: H / 2 - 9, 'dominant-baseline': 'middle' }, kindLabel),
     tag && bodyTypeTag(node.bodyType),
+    node.position && pinMarker(),
+  );
+}
+
+/** Marks a pinned Node (one with a stored position) at its top-right corner. */
+function pinMarker() {
+  return s(
+    'g',
+    { class: 'pin-marker', transform: `translate(${W / 2 - 4},${-H / 2 + 4})` },
+    s('title', {}, t('pin.marker')),
+    s('circle', { r: 8 }),
+    s('circle', { class: 'pin-head', r: 3 }),
   );
 }
 

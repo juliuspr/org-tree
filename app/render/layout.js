@@ -32,5 +32,13 @@ export function layoutScenario(scenario) {
     positions.set(node.id, { x: placed.x, y: (placed.depth - 1) * (NODE_HEIGHT + GAP_Y) });
     if (placed.depth > 1) links.push({ from: node.id, to: placed.parent.data.node.id });
   }
+  applyPins(scenario, positions);
   return { positions, links };
+}
+
+/** Pinned Nodes are drawn at their stored position instead of the automatic one. */
+function applyPins(scenario, positions) {
+  for (const { id, position } of scenario.nodes) {
+    if (position && positions.has(id)) positions.set(id, { x: position.x, y: position.y });
+  }
 }

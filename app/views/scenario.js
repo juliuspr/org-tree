@@ -6,6 +6,7 @@ import { scenarioFromFiles, validateScenario } from '../model/index.js';
 import { renderScenario } from '../render/renderer.js';
 import { createViewport } from '../render/viewport.js';
 import { t } from '../strings.js';
+import { enablePinning, withPreviewPosition } from './pinning.js';
 
 export async function showScenario(container, id) {
   const title = h('h1', {}, '');
@@ -39,9 +40,10 @@ export async function showScenario(container, id) {
   document.title = `${loaded.name} · ${t('appTitle')}`;
   svg.setAttribute('aria-label', loaded.name);
 
-  const scenario = scenarioFromFiles(
-    Object.fromEntries(Object.entries(loaded.files).map(([name, file]) => [name, file.content])),
-  );
+  let files = loaded.files;
+  const toScenario = () =>
+    scenarioFromFiles(Object.fromEntries(Object.entries(files).map(([name, file]) => [name, file.content])));
+  const scenario = toScenario();
   const errors = validateScenario(scenario);
   if (errors.length > 0) {
     messages.append(
@@ -56,5 +58,34 @@ export async function showScenario(container, id) {
 
   renderScenario(layer, scenario);
   viewport.fit();
-  return () => viewport.destroy();
+
+  // Pinned positions (#9): drag a Node to pin it, press its marker to unpin.
+  const pinMessage = h('div');
+  messages.append(pinMessage);
+  const disablePinning = enablePinning({
+    svg,
+    layer,
+    viewport,
+    scenarioId: id,
+    nodesFile: () => files.nodes,
+    setNodesFile(file) {
+      files = { ...files, nodes: file };
+      renderScenario(layer, toScenario());
+    },
+    preview: (nodeId, position) => renderScenario(layer, withPreviewPosition(toScenario(), nodeId, position)),
+    async reload() {
+      try {
+        files = (await readScenario(id)).files;
+        renderScenario(layer, toScenario());
+      } catch (error) {
+        messages.append(h('p', { class: 'error', role: 'alert' }, t('scenario.loadFailed', error)));
+      }
+    },
+    report: (text) => pinMessage.replaceChildren(h('p', { class: 'error', role: 'alert' }, text)),
+  });
+
+  return () => {
+    disablePinning();
+    viewport.destroy();
+  };
 }
