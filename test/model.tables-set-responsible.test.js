@@ -97,3 +97,46 @@ test('setResponsible leaves the Scenario it was given untouched', () => {
   setResponsible(before, 'p-solo', 'studieleder', 'sl-b');
   assert.deepEqual(before, scenario());
 });
+
+// nmh-v1 shape: the group carries only a Programutvalg; its Programmes have direct Studieleder links.
+const nmhShaped = () => ({
+  ...scenario(),
+  relationships: [
+    { id: 'r1', type: 'responsible_for', from: 'pu-a', to: 'g' },
+    { id: 'r2', type: 'responsible_for', from: 'sl-a', to: 'p-ba' },
+    { id: 'r3', type: 'responsible_for', from: 'sl-a', to: 'p-ma' },
+    { id: 'r4', type: 'responsible_for', from: 'fk', to: 'p-ba' },
+    { id: 'r5', type: 'responsible_for', from: 'pu-b', to: 'p-solo' },
+  ],
+});
+
+test('a group edit also removes that kind of direct Responsible for from its Programmes, so the group row wins', () => {
+  const next = setResponsible(nmhShaped(), 'g', 'studieleder', 'sl-b');
+  assert.deepEqual(responsibleFor(next, 'g').sort(), ['pu-a', 'sl-b']);
+  for (const id of ['p-ba', 'p-ma']) {
+    assert.equal(partiesOf(next, id).studieleder.id, 'sl-b');
+    assert.equal(partiesOf(next, id).studielederVia.id, 'g');
+  }
+  assert.deepEqual(responsibleFor(next, 'p-ba'), ['fk']); // contacts stay
+  assert.deepEqual(responsibleFor(next, 'p-solo'), ['pu-b']); // other Programmes untouched
+});
+
+test('a group edit leaves the other kind of direct link on its Programmes alone', () => {
+  const start = nmhShaped();
+  start.relationships.push({ id: 'r6', type: 'responsible_for', from: 'pu-b', to: 'p-ma' });
+  const next = setResponsible(start, 'g', 'studieleder', 'sl-b');
+  assert.deepEqual(responsibleFor(next, 'p-ma'), ['pu-b']);
+});
+
+test('choosing the group\'s own Studieleder again still clears the Programmes\' direct links', () => {
+  const start = nmhShaped();
+  start.relationships.push({ id: 'r7', type: 'responsible_for', from: 'sl-a', to: 'g' });
+  const next = setResponsible(start, 'g', 'studieleder', 'sl-a');
+  assert.deepEqual(responsibleFor(next, 'p-ma'), []);
+  assert.equal(partiesOf(next, 'p-ma').studieleder.id, 'sl-a');
+});
+
+test('a group edit that changes nothing returns the Scenario', () => {
+  const before = scenario();
+  assert.equal(setResponsible(before, 'g', 'studieleder', 'sl-a'), before);
+});

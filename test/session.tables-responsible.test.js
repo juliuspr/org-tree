@@ -67,3 +67,14 @@ test('choosing nobody removes the Responsible for from disk', async () => {
   await session.commit(setResponsible(session.scenario, 'n-p', 'studieleder', null));
   assert.deepEqual(pairs(await onDisk()), [['n-a', 'n-g']]);
 });
+
+test('a group edit over direct links on its Programmes is one undo step', async () => {
+  await session.commit({
+    ...session.scenario,
+    relationships: [...session.scenario.relationships, { id: 'r-3', type: 'responsible_for', from: 'n-a', to: 'n-q' }],
+  });
+  await session.commit(setResponsible(session.scenario, 'n-g', 'studieleder', 'n-b'));
+  assert.deepEqual(pairs(await onDisk()), [['n-a', 'n-p'], ['n-b', 'n-g']]);
+  await session.undo();
+  assert.deepEqual(pairs(await onDisk()), [['n-a', 'n-g'], ['n-a', 'n-p'], ['n-a', 'n-q']]);
+});

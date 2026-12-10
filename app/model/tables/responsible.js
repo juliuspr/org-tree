@@ -15,6 +15,9 @@ const KINDS = {
  * 'programutvalg') that is Responsible for `targetId`, a Programme or a
  * Programme group, replacing the Responsible for of that kind it had.
  * `nodeId` null removes it. Responsible for from other Roles (contacts) stay.
+ * For a Programme group, the direct Responsible for of that kind on its
+ * Programmes is removed too, so the group's wins and every Programme follows
+ * (one edit, one undo step).
  *
  * The edit is refused, returning `scenario` itself, when `targetId` is a
  * Programme in a Programme group (its Studieleder and Programutvalg come
@@ -32,13 +35,19 @@ export function setResponsible(scenario, targetId, kind, nodeId) {
   if (nodeId !== null && !(byId.has(nodeId) && is(byId.get(nodeId)))) return scenario;
 
   const relationships = scenario.relationships ?? [];
-  const replaced = (r) => r.type === 'responsible_for' && r.to === targetId && byId.has(r.from) && is(byId.get(r.from));
+  const isKind = (r) => r.type === 'responsible_for' && byId.has(r.from) && is(byId.get(r.from));
+  const replaced = (r) => isKind(r) && r.to === targetId;
+  // A group edit wins over the direct links of that kind on the group's Programmes
+  // (they would otherwise be preferred, and the group row would show nothing).
+  const members = new Set(target.kind === 'programme_group' ? nodes.filter((n) => n.group === targetId).map((n) => n.id) : []);
+  const overridden = (r) => isKind(r) && members.has(r.to);
   const current = relationships.filter(replaced);
-  if (nodeId === null ? current.length === 0 : current.length === 1 && current[0].from === nodeId) return scenario;
+  const unchanged = nodeId === null ? current.length === 0 : current.length === 1 && current[0].from === nodeId;
+  if (unchanged && !relationships.some(overridden)) return scenario;
 
-  const kept = relationships.filter((r) => !replaced(r));
-  const added = nodeId === null ? [] : [{ id: newId('r', idsInScenario(scenario)), type: 'responsible_for', from: nodeId, to: targetId }];
-  return { ...scenario, relationships: [...kept, ...added] };
+  const kept = relationships.filter((r) => !replaced(r) && !overridden(r));
+  const added = unchanged || nodeId === null ? [] : [{ id: newId('r', idsInScenario(scenario)), type: 'responsible_for', from: nodeId, to: targetId }];
+  return { ...scenario, relationships: unchanged ? kept.concat(current) : [...kept, ...added] };
 }
 
 /** The Bodies of the Body type Programutvalg, in file order: what a Programme can be moved to. */
