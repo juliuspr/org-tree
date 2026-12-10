@@ -9,6 +9,7 @@ import { createViewport } from '../render/viewport.js';
 import { createScenarioSession } from '../scenario-session.js';
 import { t } from '../strings.js';
 import { createNodeEditor } from './node-editor.js';
+import { relationshipToggles } from './relationship-toggles.js';
 
 export async function showScenario(container, id) {
   const title = h('h1', {}, '');
@@ -28,7 +29,11 @@ export async function showScenario(container, id) {
     h('button', { type: 'button', onclick: () => viewport.fit() }, t('canvas.fit')),
   );
   const topbar = h('header', { class: 'topbar' }, h('a', { class: 'back', href: '#/' }, t('scenario.back')), title);
-  const workspace = h('div', { class: 'workspace' }, h('section', { class: 'canvas-wrap' }, svg, toolbar, messages));
+  const workspace = h(
+    'div',
+    { class: 'workspace' },
+    h('section', { class: 'canvas-wrap' }, svg, toolbar, messages, relationshipToggles(svg)),
+  );
   container.append(topbar, workspace);
 
   let editor = null;
