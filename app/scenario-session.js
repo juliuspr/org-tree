@@ -103,7 +103,11 @@ export function createScenarioSession(id, { onChange, onError }) {
       if (writing) continue;
       apply(loaded);
       const historyCleared = clearHistory();
-      onChange(current);
+      try {
+        onChange(current);
+      } catch (viewError) {
+        console.error(viewError); // the view's failure is not a failed load
+      }
       if (historyCleared) onError({ kind: 'reloaded', historyCleared });
       return;
     }

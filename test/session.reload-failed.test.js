@@ -70,3 +70,24 @@ test('a view whose onChange throws does not stop later live updates', async () =
     },
   );
 });
+
+test('a view that throws after a good read is not reported as a failed load, and the history notice still comes', async () => {
+  const kinds = [];
+  let throwing = false;
+  await withSession(
+    {
+      onChange: () => {
+        if (throwing) throw new Error('view broke');
+      },
+      onError: (problem) => kinds.push(problem.kind),
+    },
+    async (session, { server }) => {
+      await session.commit({ ...session.scenario, nodes: [{ id: 'n-1', kind: 'role', name: 'A' }] });
+      await session.settled();
+      throwing = true;
+      kinds.length = 0;
+      await session.reload();
+      assert.deepEqual(kinds, ['reloaded']);
+    },
+  );
+});

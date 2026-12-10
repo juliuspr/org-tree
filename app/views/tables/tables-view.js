@@ -28,7 +28,7 @@ const SAVE_REFUSED = new Set(['conflict', 'invalid', 'failed']);
  * onError(problem), setParams(params), destroy() }: see scenario-page.js.
  *
  * Each table is drawn from a `ctx` { scenario, editable, params, commit(scenario),
- * update(id, changes), setResponsible(targetId, kind, nodeId | null),
+ * update(id, changes), setResponsible(targetId, kind, nodeId | null, key),
  * refresh(key) }: `commit` saves any new Scenario through
  * the session, `update` changes fields of one Node, `refresh(key)` redraws
  * with the saved value in the cell `key` (its `data-cell`), or in every cell
@@ -51,9 +51,9 @@ export function showTables({ session, container, topbar, params }) {
     params,
     commit,
     update: (id, changes) => commit(updateNode(session.scenario, id, changes)),
-    setResponsible(targetId, kind, nodeId) {
+    setResponsible(targetId, kind, nodeId, key = `${targetId}:${kind}`) {
       const next = setResponsible(session.scenario, targetId, kind, nodeId);
-      if (next === session.scenario) ctx.refresh(`${targetId}:${kind}`); // refused or unchanged: show what is saved
+      if (next === session.scenario) ctx.refresh(key); // refused or unchanged: show what is saved
       else commit(next);
     },
     refresh(key) {

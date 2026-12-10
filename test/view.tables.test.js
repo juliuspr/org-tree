@@ -42,7 +42,7 @@ const calls = () => {
       scenario: scenario(),
       editable: true,
       update: (...a) => log.updates.push(a),
-      setResponsible: (...a) => log.moves.push(a),
+      setResponsible: (...a) => log.moves.push(a.slice(0, 3)),
       refresh: () => log.refreshes++,
     },
   };
@@ -102,8 +102,19 @@ test('a grouped Programme shows who is Responsible "via" its Programme group and
   assert.equal(cell(table, 'p-ba:studieleder'), undefined);
   assert.equal(cell(table, 'p-ba:programutvalg'), undefined);
   assert.match(dom.textOf(table), /Studieleder A\s+via Komposisjon/);
-  cell(table, 'g:studieleder').listeners.change({ target: { value: 'sl' } });
+  dom.find(table, (el) => el.dataset.cell?.endsWith('/g:studieleder'))[0].listeners.change({ target: { value: 'sl' } });
   assert.deepEqual(log.moves, [['g', 'studieleder', 'sl']]);
+});
+
+test('a Programme group row in two sections has a select key of its own in each', () => {
+  const { ctx } = calls();
+  ctx.scenario = {
+    ...scenario(),
+    nodes: [...scenario().nodes, { id: 'p-ma', kind: 'programme', name: 'Komposisjon', programmeType: 'MA', group: 'g' }, { id: 'sl2', kind: 'role', name: 'Studieleder B', roleType: 'Studieleder' }],
+    relationships: [...scenario().relationships, { id: 'r9', type: 'responsible_for', from: 'sl2', to: 'p-ma' }],
+  };
+  const keys = dom.find(renderLedger(ctx), (el) => el.tag === 'select').map((el) => el.dataset.cell);
+  assert.equal(new Set(keys).size, keys.length);
 });
 
 test('read-only: the ledger has no inputs', () => {

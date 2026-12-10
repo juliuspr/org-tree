@@ -34,7 +34,7 @@ export function setResponsible(scenario, targetId, kind, nodeId) {
   const relationships = scenario.relationships ?? [];
   const replaced = (r) => r.type === 'responsible_for' && r.to === targetId && byId.has(r.from) && is(byId.get(r.from));
   const current = relationships.filter(replaced);
-  if (nodeId !== null && current.length === 1 && current[0].from === nodeId) return scenario;
+  if (nodeId === null ? current.length === 0 : current.length === 1 && current[0].from === nodeId) return scenario;
 
   const kept = relationships.filter((r) => !replaced(r));
   const added = nodeId === null ? [] : [{ id: newId('r', idsInScenario(scenario)), type: 'responsible_for', from: nodeId, to: targetId }];

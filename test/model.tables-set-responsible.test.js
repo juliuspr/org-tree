@@ -48,6 +48,13 @@ test('choosing nobody removes the Responsible for', () => {
   assert.deepEqual(responsibleFor(next, 'p-solo').sort(), ['fk', 'pu-a']);
 });
 
+test('choosing nobody when there is none changes nothing', () => {
+  const before = scenario();
+  assert.equal(setResponsible(before, 'g', 'programutvalg', null).relationships.length, 4);
+  const bare = setResponsible(before, 'p-solo', 'studieleder', null);
+  assert.equal(setResponsible(bare, 'p-solo', 'studieleder', null), bare);
+});
+
 test('choosing the Studieleder it already has changes nothing', () => {
   const before = scenario();
   assert.deepEqual(setResponsible(before, 'p-solo', 'studieleder', 'sl-a').relationships.map((r) => r.id).sort(), ['r1', 'r2', 'r3', 'r4', 'r5']);

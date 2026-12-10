@@ -42,6 +42,7 @@ function sectionRows(ctx, section) {
     total: merged('n', studieleder && h('b', {}, percent(section.total))),
     perStudent: merged('n', studieleder && figure(section.perStudent)),
   };
+  const scope = (row) => (row.kind === 'group' ? `${studieleder?.id ?? ''}/` : ''); // a Programme group row shows in each section its Programmes are in
   return rows.map((row, i) => {
     const cell = (key, ...content) => h('td', { class: NUMERIC.has(key) ? 'n' : '' }, ...content);
     return h(
@@ -56,8 +57,8 @@ function sectionRows(ctx, section) {
       cell('contacts', row.kind === 'programme' && row.contacts.map((c) => h('div', { class: 'contact' }, h('span', { class: 'muted' }, c.name), ' ', fteCell(ctx, c, `${row.programme.id}/`)))),
       i === 0 && own.total,
       i === 0 && own.perStudent,
-      cell('moveStudieleder', row.kind !== 'empty' && partyCell(ctx, row, 'studieleder', studieledere(ctx.scenario))),
-      cell('programutvalg', row.kind !== 'empty' && partyCell(ctx, row, 'programutvalg', programutvalgBodies(ctx.scenario))),
+      cell('moveStudieleder', row.kind !== 'empty' && partyCell(ctx, row, 'studieleder', studieledere(ctx.scenario), scope(row))),
+      cell('programutvalg', row.kind !== 'empty' && partyCell(ctx, row, 'programutvalg', programutvalgBodies(ctx.scenario), scope(row))),
     );
   });
 }
@@ -81,7 +82,7 @@ function studentsCell(ctx, row) {
  * the group's Responsible for gives it, "via" the group, and is changed on
  * the group's row, so a row edit never breaks up a group.
  */
-function partyCell(ctx, row, kind, options) {
+function partyCell(ctx, row, kind, options, scope) {
   const current = row[kind];
   if (row.kind === 'programme' && row.group) {
     if (!current) return h('span', { class: 'muted' }, '–');
@@ -90,5 +91,5 @@ function partyCell(ctx, row, kind, options) {
   }
   const target = row.kind === 'group' ? row.group : row.programme;
   const label = t(`tables.responsibleOf.${kind}`, { name: nodeLabel(ctx.scenario, target) });
-  return responsibleCell(ctx, target, kind, options, current, label);
+  return responsibleCell(ctx, target, kind, options, current, label, scope);
 }
