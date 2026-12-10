@@ -160,6 +160,7 @@ html, body { margin: 0; height: 100%; }
 .picker-messages:not(:empty) { margin-bottom: 0.75rem; }
 .picker-item { display: grid; gap: 0.35rem; }
 .picker-actions { display: flex; gap: 0.4rem; justify-content: flex-end; }
+.picker-tables { justify-self: start; font-size: 0.9rem; color: var(--accent); }
 .picker-empty { color: var(--muted); }
 
 .picker button,

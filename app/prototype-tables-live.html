@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<!--
+  PROTOTYPE, throwaway. Five views of the Scenario's tables, switched with the view tabs (?view=ledger|load|matrix|roles|pivot);
+  ?baseline=<scenario id> adds Δ against another Scenario, matched by Node id.
+  Data is the real Scenario (?scenario=<id>, default nmh-v1) read from the
+  server's API; table edits stay in memory and are never saved.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>PROTOTYPE · Tables (live)</title>
+<link rel="stylesheet" href="./styles.css" />
+<style>
+  body { overflow: auto; }
+  #app { height: auto; min-height: 100%; }
+  .proto-wrap { padding: 1rem 1.5rem 6rem; }
+  .proto-note { color: var(--muted); font-size: 0.85rem; margin: 0 0 1rem; max-width: 70rem; }
+  h2.v { font-size: 1.15rem; margin: 0 0 0.3rem; }
+  table.t { border-collapse: collapse; background: var(--panel); font-size: 0.85rem; }
+  .t th, .t td { border: 1px solid var(--border); padding: 0.25rem 0.45rem; vertical-align: top; }
+  .t th { background: #eef0f2; text-align: left; font-weight: 600; position: sticky; top: 0; z-index: 1; }
+  .t td.n, .t th.n { text-align: right; font-variant-numeric: tabular-nums; }
+  .t tfoot td { font-weight: 700; background: #eef0f2; }
+  .t tr.sub td { background: #f7f8f9; font-weight: 600; }
+  .t input[type=number] { width: 4.2rem; text-align: right; font: inherit; border: 1px solid transparent; background: transparent; padding: 1px 2px; }
+  .t input[type=text] { font: inherit; border: 1px solid transparent; background: transparent; width: 100%; padding: 1px 2px; }
+  .t input:hover, .t input:focus, .t select:hover { border-color: var(--accent); background: #fff; }
+  .t select { font: inherit; border: 1px solid transparent; background: transparent; max-width: 14rem; }
+  .muted { color: var(--muted); }
+  .t td.name { min-width: 15rem; }
+  .kpi input { width: 4.5rem; font: inherit; font-size: 1.3rem; text-align: right; border: 1px solid var(--border); }
+  .sheet h3 input { font: inherit; border: 1px solid transparent; width: 100%; }
+  .tag { display: inline-block; font-size: 0.7rem; padding: 0 0.3rem; border-radius: 3px; background: var(--programme); border: 1px solid var(--programme-stroke); margin-right: 0.3rem; }
+  .chip { display: inline-block; font-size: 0.75rem; padding: 0 0.35rem; margin: 1px; border-radius: 10px; background: var(--programme); white-space: nowrap; }
+  .addrow button, button.link { font: inherit; font-size: 0.8rem; color: var(--accent); background: none; border: none; cursor: pointer; padding: 0; }
+  .heat { position: relative; }
+  /* Matrix */
+  .mx th.rot { height: 9rem; white-space: nowrap; vertical-align: bottom; padding: 0.2rem 0; width: 1.9rem; }
+  .mx th.rot > div { transform: rotate(-60deg); transform-origin: 0.9rem 100%; width: 1.6rem; }
+  .mx td.c { text-align: center; cursor: pointer; padding: 0.15rem; min-width: 1.9rem; font-size: 0.75rem; }
+  .mx td.c:hover { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .mx td.on { background: var(--role); font-weight: 700; }
+  .mx td.on.body { background: var(--body); }
+  .mx th.band { text-align: center; font-size: 0.75rem; }
+  /* Master-detail */
+  .md { display: grid; grid-template-columns: 19rem 1fr; gap: 1rem; align-items: start; }
+  .md-list { background: var(--panel); border: 1px solid var(--border); max-height: 80vh; overflow: auto; }
+  .md-list h4 { margin: 0; padding: 0.4rem 0.6rem; background: #eef0f2; font-size: 0.8rem; position: sticky; top: 0; }
+  .md-item { display: grid; grid-template-columns: 1fr 3rem; gap: 0.4rem; padding: 0.3rem 0.6rem; cursor: pointer; border-bottom: 1px solid #eee; font-size: 0.85rem; }
+  .md-item:hover { background: #f3f6fa; }
+  .md-item.sel { background: var(--role); }
+  .bar { height: 0.35rem; background: var(--role-stroke); border-radius: 2px; grid-column: 1 / -1; }
+  .sheet { background: var(--panel); border: 1px solid var(--border); padding: 1rem 1.2rem; }
+  .sheet h3 { margin: 0 0 0.6rem; }
+  .kpis { display: flex; gap: 1.5rem; flex-wrap: wrap; margin: 0.6rem 0 1rem; }
+  .kpi b { display: block; font-size: 1.4rem; font-variant-numeric: tabular-nums; }
+  .kpi span { font-size: 0.75rem; color: var(--muted); }
+  .who { columns: 2; font-size: 0.85rem; }
+  .who section { break-inside: avoid; margin-bottom: 0.7rem; }
+  .who h5 { margin: 0 0 0.2rem; font-size: 0.8rem; color: var(--muted); text-transform: uppercase; }
+  .who ul { margin: 0; padding-left: 1rem; }
+  /* Pivot */
+  .pv-controls { display: flex; gap: 1rem; align-items: center; margin-bottom: 0.7rem; font-size: 0.9rem; }
+  .stack { display: flex; height: 0.9rem; width: 14rem; border: 1px solid var(--border); background: #fff; }
+  .stack > span { display: block; height: 100%; }
+  .legend span { display: inline-block; width: 0.8rem; height: 0.8rem; vertical-align: middle; margin: 0 0.25rem 0 0.8rem; }
+  tr.grp td { cursor: pointer; }
+  tr.grp td:first-child::before { content: '▸ '; color: var(--muted); }
+  tr.grp.open td:first-child::before { content: '▾ '; }
+  /* View tabs */
+  .view-tabs { display: flex; gap: 0; margin: 0 0 1rem; border-bottom: 1px solid var(--border); }
+  .view-tabs button { font: inherit; font-size: 0.9rem; padding: 0.5rem 1rem; border: 1px solid transparent; border-bottom: none; background: none;
+    color: var(--muted); cursor: pointer; border-radius: 6px 6px 0 0; margin-bottom: -1px; }
+  .view-tabs button:hover { color: var(--ink); }
+  .view-tabs button[aria-selected=true] { background: var(--panel); border-color: var(--border); color: var(--ink); font-weight: 600; }
+  .topbar select { font: inherit; font-size: 0.85rem; }
+  .topbar label { font-size: 0.85rem; color: var(--muted); }
+  .views { margin-left: auto; font-size: 0.9rem; }
+  .d { color: var(--muted); font-size: 0.75rem; margin-left: 0.25rem; white-space: nowrap; }
+  .d.up { color: #8a1f1f; } .d.down { color: #3d7a3a; }
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script type="module">
+// ---------- Real Scenario, read from the server's API (read-only; edits stay in memory) ----------
+const scenarioId = new URLSearchParams(location.search).get('scenario') ?? 'nmh-v1';
+let nodes = [];
+let relationships = [];
+let scenarioName = scenarioId;
+let scenarioList = [];
+const baselineId = new URLSearchParams(location.search).get('baseline');
+let baseline = null;
+let seq = 0;
+const node = (n) => (nodes.push(n), n.id);
+const rel = (type, from, to, extra = {}) => relationships.push({ id: `r-proto-${++seq}`, type, from, to, ...extra });
+async function load() {
+  const d = await (await fetch(`/api/scenarios/${encodeURIComponent(scenarioId)}`, { cache: 'no-store' })).json();
+  scenarioName = d.name;
+  nodes = d.files.nodes.content?.nodes ?? [];
+  relationships = d.files.relationships.content?.relationships ?? [];
+  scenarioList = (await (await fetch('/api/scenarios', { cache: 'no-store' })).json()).scenarios;
+  if (baselineId) {
+    const b = await (await fetch(`/api/scenarios/${encodeURIComponent(baselineId)}`, { cache: 'no-store' })).json();
+    baseline = { nodes: b.files?.nodes.content?.nodes ?? [], relationships: b.files?.relationships.content?.relationships ?? [] };
+  }
+}
+await load();
+// Reload when the files change on disk (canvas edits, hand edits). In-memory table edits are dropped.
+new EventSource('/api/events').addEventListener('change', async (e) => {
+  if ([scenarioId, baselineId].includes(JSON.parse(e.data).scenario)) { await load(); render(); }
+});
+
+// ---------- Derived model (what would live in app/model/) ----------
+const byId = (id) => nodes.find((n) => n.id === id);
+const isResourceRole = (n) => n.kind === 'role' && ['Studieleder', 'Fagkontakt', 'Programkontakt'].includes(n.roleType);
+const studieledere = () => nodes.filter((n) => n.kind === 'role' && n.roleType === 'Studieleder');
+const programmes = () => nodes.filter((n) => n.kind === 'programme');
+const resp = () => relationships.filter((r) => r.type === 'responsible_for');
+const programmesOf = (id) => [...new Set(resp().filter((r) => r.from === id).map((r) => byId(r.to)).flatMap((n) =>
+  n?.kind === 'programme' ? [n] : n?.kind === 'programme_group' ? nodes.filter((p) => p.group === n.id) : []))];
+const responsibleFor = (pid, pred) => [...new Set(resp().filter((r) => r.to === pid || r.to === byId(pid)?.group).map((r) => byId(r.from)))].filter((n) => n && pred(n));
+const slOf = (pid) => responsibleFor(pid, (n) => n.roleType === 'Studieleder')[0];
+const puOf = (pid) => responsibleFor(pid, (n) => n.bodyType === 'Programutvalg')[0];
+const contactsOf = (pid) => responsibleFor(pid, (n) => n.roleType === 'Fagkontakt' || n.roleType === 'Programkontakt');
+const studentsOf = (ps) => ps.reduce((s, p) => s + (p.students ?? 0), 0);
+const category = (n) =>
+  n.kind === 'role' ? n.roleType ?? 'Role' : n.kind === 'body' ? n.bodyType : n.kind === 'unit' ? n.unitType ?? 'Unit' : n.kind === 'stakeholder' ? 'Stakeholder' : 'Programme';
+
+/** Every Node a Role deals with: connected to it or to its Programmes, by any Relationship, either way. */
+function counterparts(id) {
+  const own = new Set([id, ...programmesOf(id).flatMap((p) => [p.id, p.group].filter(Boolean))]);
+  const out = new Map();
+  for (const r of relationships) {
+    for (const [a, b] of [[r.from, r.to], [r.to, r.from]]) {
+      if (own.has(a) && !own.has(b)) {
+        const via = a === id ? r.type : `${r.type} → ${byId(a).name}`;
+        (out.get(b) ?? out.set(b, []).get(b)).push(via);
+      }
+    }
+  }
+  return out; // nodeId → [how]
+}
+function metrics(n) {
+  const ps = programmesOf(n.id);
+  const students = studentsOf(ps);
+  const fte = n.fte ?? 0;
+  const cp = counterparts(n.id);
+  const counts = {};
+  for (const id of cp.keys()) { const c = category(byId(id)); counts[c] = (counts[c] ?? 0) + 1; }
+  counts.Studieplaner = ps.length;
+  const contactFte = n.roleType === 'Studieleder' ? ps.flatMap((p) => contactsOf(p.id)).reduce((s, r) => s + (r.fte ?? 0), 0) : 0;
+  const overhead = cp.size + (n.teachers ?? 0);
+  return { ps, students, fte, contactFte, total: fte + contactFte, perStudent: students ? (fte * 100) / students : null,
+    counts, overhead, perStakeholder: overhead ? (fte * 100) / overhead : null, cp };
+}
+const pct = (x) => `${Math.round(x * 1000) / 10} %`;
+const f2 = (x) => (x == null ? '–' : x.toFixed(2));
+
+/** Runs `fn` against the baseline Scenario; null without one. */
+function inBaseline(fn) {
+  if (!baseline) return null;
+  const saved = [nodes, relationships];
+  [nodes, relationships] = [baseline.nodes, baseline.relationships];
+  try { return fn(); } finally { [nodes, relationships] = saved; }
+}
+/** The baseline's metrics for the same Node id, or null. */
+const baseMetrics = (id) => inBaseline(() => (byId(id) ? metrics(byId(id)) : undefined));
+/** Δ against the baseline: `prev` undefined = not in the baseline, null = no baseline. */
+function delta(cur, prev, fmt = (x) => String(Math.round(x * 100) / 100)) {
+  if (prev === null) return null;
+  if (prev === undefined) return h('span', { class: 'd', title: 'Not in the baseline Scenario' }, 'new');
+  const d = (cur ?? 0) - (prev ?? 0);
+  if (Math.abs(d) < 1e-9) return h('span', { class: 'd' }, '±0');
+  return h('span', { class: `d ${d > 0 ? 'up' : 'down'}`, title: `Baseline: ${fmt(prev ?? 0)}` }, `${d > 0 ? '+' : '−'}${fmt(Math.abs(d))}`);
+}
+const bm = (id, key) => { const b = baseMetrics(id); return b === null ? null : b === undefined ? undefined : b[key]; };
+
+// ---------- Editing (in memory) ----------
+function setResponsible(pid, pred, newFrom) {
+  for (const r of resp().filter((r) => r.to === pid && pred(byId(r.from)))) relationships.splice(relationships.indexOf(r), 1);
+  if (newFrom) rel('responsible_for', newFrom, pid);
+  render();
+}
+function addProgramme(slId) {
+  const p = node({ id: `n-p-${++seq}`, kind: 'programme', name: 'Ny programme', programmeType: 'VU', students: 0 });
+  rel('responsible_for', slId, p);
+  const pu = relationships.find((r) => r.type === 'membership' && r.from === slId && byId(r.to).bodyType === 'Programutvalg');
+  if (pu) rel('responsible_for', pu.to, p);
+  render();
+}
+function h(tag, attrs = {}, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else if (v != null && v !== false) el.setAttribute(k, v === true ? '' : v);
+  }
+  el.append(...kids.flat(Infinity).filter((k) => k != null && k !== false));
+  return el;
+}
+const numIn = (obj, field, { scale = 1, step = 1 } = {}) =>
+  h('input', { type: 'number', min: 0, step, value: obj[field] == null ? '' : Math.round(obj[field] * scale * 100) / 100,
+    onchange: (e) => { obj[field] = e.target.value === '' ? undefined : Number(e.target.value) / scale; render(); } });
+const fteIn = (role) => [numIn(role, 'fte', { scale: 100, step: 0.5 }), ' %'];
+const textIn = (obj, field) => h('input', { type: 'text', value: obj[field], onchange: (e) => { obj[field] = e.target.value; render(); } });
+const selectOf = (pid, options, current, pred) =>
+  h('select', { onchange: (e) => setResponsible(pid, pred, e.target.value || null) },
+    h('option', { value: '' }, '—'),
+    options.map((o) => h('option', { value: o.id, selected: o.id === current?.id }, o.name)));
+const isSL = (n) => n.roleType === 'Studieleder';
+const isPU = (n) => n.bodyType === 'Programutvalg';
+const allPUs = () => nodes.filter(isPU);
+
+// ---------- Variant A: Programme ledger, grouped by Studieleder (PDF p.3) ----------
+function VariantA() {
+  const rows = [];
+  let totS = 0, totSL = 0, totC = 0;
+  const orphans = programmes().filter((p) => !slOf(p.id));
+  for (const sl of [...studieledere(), ...(orphans.length ? [{ id: '__none', name: '(no Studieleder)', roleType: 'Studieleder' }] : [])]) {
+    const m = sl.id === '__none' ? { ps: orphans, students: studentsOf(orphans), fte: 0, contactFte: 0, total: 0, perStudent: null } : metrics(sl);
+    const n = Math.max(m.ps.length, 1);
+    totS += m.students; totSL += m.fte; totC += m.contactFte;
+    m.ps.forEach((p, i) => {
+      const contacts = contactsOf(p.id);
+      rows.push(h('tr', {},
+        h('td', {}, h('span', { class: 'tag' }, p.programmeType), textIn(p, 'name')),
+        h('td', { class: 'n' }, numIn(p, 'students')),
+        i === 0 && h('td', { class: 'n', rowspan: n }, h('b', {}, m.students)),
+        i === 0 && h('td', { rowspan: n, class: 'name' }, textIn(sl, 'name'), h('div', { class: 'addrow' }, h('button', { onclick: () => addProgramme(sl.id) }, '+ Programme'))),
+        i === 0 && h('td', { class: 'n', rowspan: n }, fteIn(sl), sl.id !== '__none' && delta(m.fte, bm(sl.id, 'fte'), pct)),
+        h('td', { class: 'n' }, contacts.map((c) => h('div', { title: c.name }, fteIn(c)))),
+        i === 0 && h('td', { class: 'n', rowspan: n }, h('b', {}, pct(m.total)), sl.id !== '__none' && delta(m.total, bm(sl.id, 'total'), pct)),
+        i === 0 && h('td', { class: 'n', rowspan: n }, f2(m.perStudent)),
+        h('td', {}, selectOf(p.id, studieledere(), sl, isSL)),
+        h('td', {}, selectOf(p.id, allPUs(), puOf(p.id), isPU)),
+      ));
+    });
+  }
+  return h('div', {},
+    h('h2', { class: 'v' }, 'Programme ledger, grouped by Studieleder'),
+    h('p', { class: 'proto-note' }, 'PDF p.3 layout. One row per Programme; the Studieleder\'s resource, sum and %/student are merged across its rows. The two right-hand columns move a Programme to another Studieleder or Programutvalg (rewrites Responsible for).'),
+    h('table', { class: 't' },
+      h('thead', {}, h('tr', {}, ['Programme', 'Students', 'Σ', 'Studieleder', 'SL %', 'Fag-/programkontakt %', 'Sum', 'SL %/student', '→ Studieleder', '→ Programutvalg']
+        .map((c, i) => h('th', { class: [1, 2, 4, 5, 6, 7].includes(i) ? 'n' : '' }, c)))),
+      h('tbody', {}, rows),
+      h('tfoot', {}, h('tr', {}, h('td', {}, 'Summer'), h('td', { class: 'n' }, totS), h('td'), h('td'), h('td', { class: 'n' }, pct(totSL)),
+        h('td', { class: 'n' }, pct(totC)), h('td', { class: 'n' }, pct(totSL + totC)), h('td'), h('td'), h('td')))));
+}
+
+// ---------- Variant B: one row per Studieleder, stakeholder load (docx p.1) ----------
+let sortB = { key: 'overhead', dir: -1 };
+function VariantB() {
+  const sls = studieledere().map((sl) => ({ sl, m: metrics(sl) }));
+  const cats = [...new Set(sls.flatMap(({ m }) => Object.keys(m.counts)))].filter((c) => c !== 'Studieplaner').sort();
+  const cols = [
+    ['students', 'Students', ({ m }) => m.students],
+    ['fte', 'Resource', ({ m }) => m.fte, ({ sl }) => fteIn(sl)],
+    ['perStudent', '%/student', ({ m }) => m.perStudent, ({ m }) => f2(m.perStudent)],
+    ...cats.map((c) => [c, c, ({ m }) => m.counts[c] ?? 0]),
+    ['Studieplaner', 'Studieplaner', ({ m }) => m.counts.Studieplaner],
+    ['teachers', 'Undervisere', ({ sl }) => sl.teachers ?? 0, ({ sl }) => numIn(sl, 'teachers')],
+    ['overhead', 'Comm. overhead', ({ m }) => m.overhead],
+    ['perStakeholder', '%/stakeholder', ({ m }) => m.perStakeholder, ({ m }) => f2(m.perStakeholder)],
+  ];
+  const max = Object.fromEntries(cols.map(([k, , v]) => [k, Math.max(...sls.map((r) => v(r) ?? 0)) || 1]));
+  const sortCol = cols.find((c) => c[0] === sortB.key);
+  sls.sort((a, b) => ((sortCol[2](a) ?? -1) - (sortCol[2](b) ?? -1)) * sortB.dir);
+  return h('div', {},
+    h('h2', { class: 'v' }, 'Studieleder load: one row per Studieleder'),
+    h('p', { class: 'proto-note' }, 'docx p.1 layout. Counts are calculated: distinct Nodes connected to the Studieleder or its Programmes, by category (Role type, Body type, Unit type). Comm. overhead = those Nodes + Undervisere. Click a header to sort; shading is relative to the column maximum.'),
+    h('table', { class: 't' },
+      h('thead', {}, h('tr', {}, h('th', {}, 'Studieleder'), h('th', {}, 'Programmes'),
+        cols.map(([k, label]) => h('th', { class: 'n', style: 'cursor:pointer', onclick: () => { sortB = { key: k, dir: sortB.key === k ? -sortB.dir : -1 }; render(); } },
+          label + (sortB.key === k ? (sortB.dir < 0 ? ' ↓' : ' ↑') : ''))))),
+      h('tbody', {}, sls.map((r) => h('tr', {},
+        h('td', { class: 'name' }, textIn(r.sl, 'name')),
+        h('td', { style: 'max-width:22rem' }, r.m.ps.map((p) => h('span', { class: 'chip', title: `${p.students ?? 0} students` }, `${p.programmeType} ${p.name}`))),
+        cols.map(([k, , v, show]) => {
+          const val = v(r) ?? 0;
+          const a = (val / max[k]) * 0.55;
+          const dk = { students: 'students', fte: 'fte', overhead: 'overhead' }[k];
+          return h('td', { class: 'n', style: `background: rgba(47,93,138,${a.toFixed(2)})` }, show ? show(r) : val, dk && delta(r.m[dk], bm(r.sl.id, dk), k === 'fte' ? pct : undefined));
+        }))))));
+}
+
+// ---------- Variant C: dependency matrix, Programmes × Roles/Bodies ----------
+function VariantC() {
+  const ps = [...studieledere().flatMap((sl) => programmesOf(sl.id).map((p) => ({ p, sl }))), ...programmes().filter((p) => !slOf(p.id)).map((p) => ({ p, sl: null }))];
+  const order = ['Studieleder', 'Programutvalg', 'Fagkontakt', 'Programkontakt'];
+  const colNodes = nodes.filter((n) => order.includes(category(n)))
+    .sort((a, b) => order.indexOf(category(a)) - order.indexOf(category(b)));
+  const bands = order.map((c) => [c, colNodes.filter((n) => category(n) === c).length]).filter(([, k]) => k);
+  const has = (from, to) => resp().some((r) => r.from === from && (r.to === to || r.to === byId(to).group));
+  let lastSl;
+  return h('div', {},
+    h('h2', { class: 'v' }, 'Dependency matrix: Programmes × who is Responsible'),
+    h('p', { class: 'proto-note' }, 'Rows are Programmes (grouped by Studieleder), columns are every Studieleder, Programutvalg, Fagkontakt and Programkontakt. A filled cell is a Responsible for; a Role cell shows its FTE %. Click any cell to add or remove the Relationship. Row end: how many parties a Programme depends on; column foot: Programmes per party.'),
+    h('table', { class: 't mx' },
+      h('thead', {},
+        h('tr', {}, h('th', { rowspan: 2 }, 'Programme'), h('th', { rowspan: 2, class: 'n' }, 'Stud.'),
+          bands.map(([c, k]) => h('th', { colspan: k, class: 'band' }, c)), h('th', { rowspan: 2, class: 'n' }, 'Parties')),
+        h('tr', {}, colNodes.map((n) => h('th', { class: 'rot', title: n.name }, h('div', {}, n.name.replace(/^(Studieleder|Programkontakt|Fagkontakt) /, '')))))),
+      h('tbody', {}, ps.map(({ p, sl }) => {
+        const first = sl !== lastSl; lastSl = sl;
+        return h('tr', { style: first ? 'border-top: 2px solid var(--ink)' : '' },
+          h('td', { style: 'white-space:nowrap' }, h('span', { class: 'tag' }, p.programmeType), p.name),
+          h('td', { class: 'n' }, p.students ?? 0),
+          colNodes.map((n) => {
+            const on = has(n.id, p.id);
+            return h('td', { class: `c${on ? ' on' : ''}${n.kind === 'body' ? ' body' : ''}`, title: `${n.name} → ${p.name}`,
+              onclick: () => { on ? setResponsible(p.id, (x) => x.id === n.id, null) : (rel('responsible_for', n.id, p.id), render()); } },
+              on ? (n.kind === 'role' ? Math.round((n.fte ?? 0) * 100) : '●') : '');
+          }),
+          h('td', { class: 'n' }, colNodes.filter((n) => has(n.id, p.id)).length));
+      })),
+      h('tfoot', {}, h('tr', {}, h('td', {}, 'Programmes'), h('td'), colNodes.map((n) => h('td', { class: 'n', style: 'text-align:center' }, programmesOf(n.id).length)), h('td')))));
+}
+
+// ---------- Variant D: Role sheet, master-detail ----------
+let selD = null;
+function VariantD() {
+  const groups = ['Studieleder', 'Fagkontakt', 'Programkontakt'].map((t) => [t, nodes.filter((n) => n.kind === 'role' && n.roleType === t)]);
+  const maxFte = Math.max(...nodes.filter(isResourceRole).map((n) => n.fte ?? 0));
+  selD = byId(selD) ? selD : groups.flatMap(([, rs]) => rs)[0]?.id;
+  if (!selD) return h('p', {}, 'No Studieleder, Fagkontakt or Programkontakt Roles in this Scenario.');
+  const r = byId(selD);
+  const m = metrics(r);
+  const byCat = {};
+  for (const [id, how] of m.cp) (byCat[category(byId(id))] ??= []).push([byId(id), how]);
+  return h('div', {},
+    h('h2', { class: 'v' }, 'Role sheet: pick a Role, see everything it carries'),
+    h('p', { class: 'proto-note' }, 'Master-detail. Left: every resource Role with its FTE as a bar. Right: one Role\'s figures, its Programmes (editable), and everyone it deals with, grouped by category, with the Relationship that connects them.'),
+    h('div', { class: 'md' },
+      h('div', { class: 'md-list' }, groups.map(([t, rs]) => [
+        h('h4', {}, `${t} · ${pct(rs.reduce((s, x) => s + (x.fte ?? 0), 0))}`),
+        rs.map((x) => h('div', { class: `md-item${x.id === selD ? ' sel' : ''}`, onclick: () => { selD = x.id; render(); } },
+          h('span', {}, x.name.replace(/^(Studieleder|Programkontakt|Fagkontakt) /, '')), h('span', { class: 'n', style: 'text-align:right' }, pct(x.fte ?? 0)),
+          h('div', { class: 'bar', style: `width:${((x.fte ?? 0) / maxFte) * 100}%` }))),
+      ])),
+      h('div', { class: 'sheet' },
+        h('h3', {}, textIn(r, 'name')),
+        h('div', { class: 'kpis' },
+          h('div', { class: 'kpi' }, h('b', {}, fteIn(r)), h('span', {}, 'FTE share'), delta(m.fte, bm(r.id, 'fte'), pct)),
+          h('div', { class: 'kpi' }, h('b', {}, m.students), h('span', {}, 'students')),
+          h('div', { class: 'kpi' }, h('b', {}, f2(m.perStudent)), h('span', {}, '% per student')),
+          h('div', { class: 'kpi' }, h('b', {}, numIn(r, 'teachers')), h('span', {}, 'Undervisere')),
+          h('div', { class: 'kpi' }, h('b', {}, m.overhead), h('span', {}, 'comm. overhead'), delta(m.overhead, bm(r.id, 'overhead'))),
+          h('div', { class: 'kpi' }, h('b', {}, f2(m.perStakeholder)), h('span', {}, '% per stakeholder')),
+          r.roleType === 'Studieleder' && h('div', { class: 'kpi' }, h('b', {}, pct(m.contactFte)), h('span', {}, 'contacts under it'))),
+        h('table', { class: 't', style: 'margin-bottom:1rem' },
+          h('thead', {}, h('tr', {}, h('th', {}, 'Programme'), h('th', { class: 'n' }, 'Students'), h('th', {}, 'Contacts'), h('th', {}, ''))),
+          h('tbody', {}, m.ps.map((p) => h('tr', {},
+            h('td', {}, h('span', { class: 'tag' }, p.programmeType), textIn(p, 'name')),
+            h('td', { class: 'n' }, numIn(p, 'students')),
+            h('td', {}, contactsOf(p.id).filter((c) => c.id !== r.id).map((c) => h('div', {}, h('button', { class: 'link', onclick: () => { selD = c.id; render(); } }, c.name), ' ', pct(c.fte ?? 0)))),
+            h('td', {}, h('button', { class: 'link', onclick: () => setResponsible(p.id, (x) => x.id === r.id, null) }, 'remove'))))),
+          r.roleType === 'Studieleder' && h('tfoot', {}, h('tr', {}, h('td', { colspan: 4, class: 'addrow' }, h('button', { onclick: () => addProgramme(r.id) }, '+ Programme'))))),
+        h('div', { class: 'who' }, Object.entries(byCat).sort().map(([c, list]) => h('section', {},
+          h('h5', {}, `${c} (${list.length})`),
+          h('ul', {}, list.map(([n, how]) => h('li', {}, isResourceRole(n) ? h('button', { class: 'link', onclick: () => { selD = n.id; render(); } }, n.name) : n.name,
+            h('span', { class: 'muted' }, ` · ${[...new Set(how)].join('; ')}`))))))))));
+}
+
+// ---------- Variant E: pivot by dimension ----------
+let dimE = 'Studieleder';
+const openE = new Set();
+function VariantE() {
+  // Each Role's FTE is spread over its Programmes by student share (equal if none have students).
+  const share = new Map(); // programmeId → { Studieleder, Fagkontakt, Programkontakt }
+  for (const r of nodes.filter(isResourceRole)) {
+    const ps = programmesOf(r.id);
+    const tot = studentsOf(ps);
+    for (const p of ps) {
+      const s = share.get(p.id) ?? share.set(p.id, { Studieleder: 0, Fagkontakt: 0, Programkontakt: 0 }).get(p.id);
+      s[r.roleType] += (r.fte ?? 0) * (tot ? (p.students ?? 0) / tot : 1 / ps.length);
+    }
+  }
+  const keyOf = { Studieleder: (p) => slOf(p.id)?.name ?? '(none)', Programutvalg: (p) => puOf(p.id)?.name ?? '(none)', 'Programme type': (p) => p.programmeType }[dimE];
+  const groups = new Map();
+  for (const p of programmes()) (groups.get(keyOf(p)) ?? groups.set(keyOf(p), []).get(keyOf(p))).push(p);
+  const sum = (ps) => ps.reduce((a, p) => { const s = share.get(p.id) ?? {}; for (const k of ['Studieleder', 'Fagkontakt', 'Programkontakt']) a[k] += s[k] ?? 0; return a; },
+    { Studieleder: 0, Fagkontakt: 0, Programkontakt: 0 });
+  const colors = { Studieleder: '#2f5d8a', Fagkontakt: '#a0661c', Programkontakt: '#3d7a3a' };
+  const all = sum(programmes());
+  const maxTot = Math.max(...[...groups.values()].map((ps) => { const s = sum(ps); return s.Studieleder + s.Fagkontakt + s.Programkontakt; }));
+  const stack = (s) => h('div', { class: 'stack' }, Object.entries(s).map(([k, v]) => h('span', { title: `${k} ${pct(v)}`, style: `width:${(v / maxTot) * 100}%; background:${colors[k]}` })));
+  const row = (label, ps, s, cls, onclick) => {
+    const st = studentsOf(ps), tot = s.Studieleder + s.Fagkontakt + s.Programkontakt;
+    return h('tr', { class: cls, onclick },
+      h('td', {}, label), h('td', { class: 'n' }, ps.length), h('td', { class: 'n' }, st),
+      h('td', { class: 'n' }, pct(s.Studieleder)), h('td', { class: 'n' }, pct(s.Fagkontakt)), h('td', { class: 'n' }, pct(s.Programkontakt)),
+      h('td', { class: 'n' }, h('b', {}, pct(tot))), h('td', { class: 'n' }, st ? f2((tot * 100) / st) : '–'), h('td', {}, stack(s)));
+  };
+  const body = [];
+  for (const [k, ps] of [...groups].sort((a, b) => studentsOf(b[1]) - studentsOf(a[1]))) {
+    body.push(row(k, ps, sum(ps), `grp${openE.has(k) ? ' open' : ''}`, () => { openE.has(k) ? openE.delete(k) : openE.add(k); render(); }));
+    if (openE.has(k)) for (const p of ps) body.push(row(h('span', { style: 'padding-left:1.2rem' }, h('span', { class: 'tag' }, p.programmeType), p.name), [p], sum([p]), 'sub'));
+  }
+  return h('div', {},
+    h('h2', { class: 'v' }, 'Pivot: choose the dimension'),
+    h('p', { class: 'proto-note' }, 'Group the same Programmes by Studieleder, Programutvalg or Programme type, and expand a group to its Programmes. To make any grouping add up, each Role\'s FTE is spread over its Programmes by student share (equal if none have students), which is an assumption to decide. The bar shows what the resource is made of.'),
+    h('div', { class: 'pv-controls' }, 'Rows by',
+      ['Studieleder', 'Programutvalg', 'Programme type'].map((d) => h('label', {}, h('input', { type: 'radio', name: 'dim', checked: d === dimE, onchange: () => { dimE = d; openE.clear(); render(); } }), ' ', d)),
+      h('span', { class: 'legend' }, Object.entries(colors).map(([k, c]) => [h('span', { style: `background:${c}` }), k]))),
+    h('table', { class: 't' },
+      h('thead', {}, h('tr', {}, [dimE, 'Prog.', 'Students', 'Studieleder', 'Fagkontakt', 'Programkontakt', 'Total', '%/student', 'Make-up'].map((c, i) => h('th', { class: i && i < 8 ? 'n' : '' }, c)))),
+      h('tbody', {}, body),
+      h('tfoot', {}, row('All', programmes(), all, ''))));
+}
+
+// ---------- Views ----------
+const views = [
+  ['ledger', 'Programme ledger', VariantA],
+  ['load', 'Studieleder load', VariantB],
+  ['matrix', 'Dependency matrix', VariantC],
+  ['roles', 'Role sheet', VariantD],
+  ['pivot', 'Pivot', VariantE],
+];
+const current = () => views.find(([k]) => k === new URLSearchParams(location.search).get('view'))?.[0] ?? 'ledger';
+function setParam(key, value) {
+  const q = new URLSearchParams(location.search);
+  value ? q.set(key, value) : q.delete(key);
+  return `?${q}`;
+}
+function showView(k) {
+  history.replaceState(null, '', setParam('view', k));
+  render();
+  document.querySelector(`[data-view="${k}"]`)?.focus();
+}
+function viewTabs(k) {
+  return h('div', { class: 'view-tabs', role: 'tablist', 'aria-label': 'Table view',
+    onkeydown: (e) => {
+      const i = views.findIndex(([v]) => v === k);
+      if (e.key === 'ArrowRight') showView(views[(i + 1) % views.length][0]);
+      if (e.key === 'ArrowLeft') showView(views[(i - 1 + views.length) % views.length][0]);
+    } },
+    views.map(([v, label]) => h('button', { type: 'button', role: 'tab', 'data-view': v, 'aria-selected': String(v === k), tabindex: v === k ? 0 : -1,
+      onclick: () => showView(v) }, label)));
+}
+function gaps() {
+  const noStudents = programmes().filter((p) => p.students == null).length;
+  const noFte = nodes.filter((n) => isResourceRole(n) && n.fte == null).length;
+  const noSl = programmes().filter((p) => !slOf(p.id)).length;
+  return h('p', { class: 'proto-note', style: 'background:#fff7e0;border:1px solid #e0c060;padding:0.4rem 0.6rem' },
+    `Live data from "${scenarioName}" (read on load and whenever the files change). Gaps: ${noStudents} of ${programmes().length} Programmes have no students; `,
+    `${noFte} Studieleder/Fagkontakt/Programkontakt Roles have no FTE; ${noSl} Programmes have no Studieleder. Edits here stay in this tab and are lost on reload.`,
+    baseline ? ` Δ compares with "${scenarioList.find((sc) => sc.id === baselineId)?.name ?? baselineId}" by Node id; "new" means the Node is not there.` : '');
+}
+function render() {
+  const app = document.getElementById('app');
+  const k = current();
+  const view = views.find(([v]) => v === k);
+  app.replaceChildren(
+    h('header', { class: 'topbar' },
+      h('a', { class: 'back', href: './' }, '← Scenarios'),
+      h('h1', {}, scenarioName),
+      h('label', {}, 'Compare with ',
+        h('select', { onchange: (e) => { location.search = setParam('baseline', e.target.value); } },
+          h('option', { value: '' }, '—'),
+          scenarioList.filter((sc) => sc.id !== scenarioId).map((sc) => h('option', { value: sc.id, selected: sc.id === baselineId }, sc.name)))),
+      h('span', { class: 'views' }, h('a', { class: 'back', href: `./#/scenario/${encodeURIComponent(scenarioId)}` }, 'Canvas'), ' | ', h('b', {}, 'Tables'))),
+    h('div', { class: 'proto-wrap' }, viewTabs(k), gaps(), view[2]()),
+  );
+}
+render();
+</script>
+</body>
+</html>
