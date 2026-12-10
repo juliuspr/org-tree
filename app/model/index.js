@@ -25,3 +25,4 @@ export {
   updateRelationship,
 } from './relationships.js';
 export { checkScenarioFiles } from './check-files.js';
+export { isLeadershipGroup, LEADERSHIP_GROUP_TYPE, membersOf } from './groups.js';

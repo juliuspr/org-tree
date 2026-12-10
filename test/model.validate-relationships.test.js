@@ -42,6 +42,15 @@ test('a Membership goes from a Role to a Body or a Unit', () => {
   assert.match(first.message, /Role/);
 });
 
+test('a Membership from a Unit, or from a Role to a Stakeholder, is rejected', () => {
+  const wrong = scenario([
+    { id: 'r-1', type: 'membership', from: 'n-faculty', to: 'n-council' },
+    { id: 'r-2', type: 'membership', from: 'n-rector', to: 'n-students' },
+  ]);
+  assert.deepEqual(codes(wrong), ['invalid-membership', 'invalid-membership']);
+  assert.deepEqual(validateScenario(wrong).map((e) => e.params.id), ['r-1', 'r-2']);
+});
+
 test('a Membership function is leader, secretary, observer or member', () => {
   const ok = ['leader', 'secretary', 'observer', 'member'].map((fn, i) => ({
     id: `r-${i}`,
