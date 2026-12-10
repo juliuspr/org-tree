@@ -1,7 +1,7 @@
 // The editable cells of the tables. Each saves when its value is committed
 // (Enter or leaving the field), through `ctx.update(id, changes)`; a value the
 // model refuses to read, or that the browser could not read as a number, is
-// put back by `ctx.refresh()`. Without a server (`ctx.editable` false) a
+// put back by `ctx.refresh(key)`, `key` being the input's `data-cell`. Without a server (`ctx.editable` false) a
 // cell is plain text.
 //
 // Every input carries `data-cell="<scope><node id>:<field>"`, which is how
@@ -12,7 +12,7 @@ import { h } from '../../dom.js';
 import { countFromText, fteFromPercentText, percentFromFte } from '../../model/index.js';
 import { t } from '../../strings.js';
 
-// `ctx` is { editable, update(id, changes), refresh() }, given by the view.
+// `ctx` is { editable, update(id, changes), refresh(key) }, given by the view.
 const keyOf = (node, field, scope) => `${scope}${node.id}:${field}`;
 
 /**
@@ -37,7 +37,7 @@ export function nameCell(ctx, node, scope = '') {
     onchange: (event) => {
       if (!isNewChange(event.target)) return;
       const name = event.target.value.trim();
-      if (name === '' || name === node.name) ctx.refresh();
+      if (name === '' || name === node.name) ctx.refresh(event.target.dataset?.cell);
       else ctx.update(node.id, { name });
     },
   });
@@ -71,7 +71,7 @@ function numberInput(ctx, node, field, label, scope, { value, step, read }) {
       if (!isNewChange(event.target)) return;
       // Text the browser cannot read as a number ("1e", "62,5") reads as blank: do not mistake it for clearing the field.
       const reading = event.target.validity?.badInput ? null : read(event.target.value);
-      if (reading === null || reading.value === node[field]) ctx.refresh();
+      if (reading === null || reading.value === node[field]) ctx.refresh(event.target.dataset?.cell);
       else ctx.update(node.id, { [field]: reading.value });
     },
   });

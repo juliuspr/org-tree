@@ -46,18 +46,27 @@ export function showTables({ session, container, topbar, params }) {
     params,
     commit,
     update: (id, changes) => commit(updateNode(session.scenario, id, changes)),
-    refresh: () => scheduleDraw({ revert: true }),
+    refresh(key) {
+      if (key) revertKeys.add(key);
+      else revertAll = true;
+      scheduleDraw();
+    },
   };
 
   let table = tableFor(params.view);
   let timer = null;
-  let revert = false; // the redraw is to put back refused values, not to keep what is typed
+  // What a redraw puts back instead of keeping the text typed in it: the cells named in
+  // `revertKeys` (a value this view refused), or every cell (`revertAll`, after a failed save).
+  const revertKeys = new Set();
+  let revertAll = false;
+  let revertNext = false; // a save failed: the next change from the session puts everything back
 
   function draw() {
     timer = null;
     const scenario = session.scenario;
-    const restoreFocus = captureFocus(page, { keepText: !revert });
-    revert = false;
+    const restoreFocus = captureFocus(page, { keepText: (key) => !revertAll && !revertKeys.has(key) });
+    revertKeys.clear();
+    revertAll = false;
     undoControls?.refresh();
     if (session.fileProblems) showProblems(problems, session.problems, t('live.fileProblems'), t('live.fileProblemsHint'));
     else showProblems(problems, validateScenario(scenario), t('scenario.invalid'), editable ? t('live.invalidHint') : null);
@@ -71,18 +80,23 @@ export function showTables({ session, container, topbar, params }) {
     restoreFocus();
   }
 
-  function scheduleDraw({ revert: reverting = false } = {}) {
-    revert ||= reverting;
+  function scheduleDraw() {
     timer ??= setTimeout(draw, 0);
   }
 
   draw();
   return {
-    onChange: () => scheduleDraw(),
+    onChange() {
+      revertAll ||= revertNext;
+      revertNext = false;
+      scheduleDraw();
+    },
     onError(problem) {
       showNotice(notices, problem);
       // A refused or conflicting edit is put back: do not keep what was typed beside the error.
-      if (problem.kind !== 'reloaded') scheduleDraw({ revert: true });
+      // The session reports the Scenario it goes back to (after reloading, on a conflict) with
+      // the next change, so wait for that one: a redraw now would still show the refused edit.
+      if (problem.kind !== 'reloaded') revertNext = true;
     },
     setParams(next) {
       table = tableFor(next.view);

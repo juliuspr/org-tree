@@ -186,6 +186,45 @@ test('a refused value is put back, not kept, and so is text typed when a save fa
   failed.view.destroy();
 });
 
+test('after a conflict the reloaded Scenario is shown, not the refused edit nor the text typed for it', async () => {
+  const { session, view, field } = await typedThenRedrawn();
+  // The session still holds the refused edit while it reloads.
+  const reloaded = session.scenario;
+  session.scenario = { ...reloaded, nodes: reloaded.nodes.map((n) => (n.id === 'p-solo' ? { ...n, students: 12 } : n)) };
+  view.onError({ kind: 'conflict', message: 'changed on disk' });
+  await tick();
+  session.scenario = reloaded; // the load finished
+  view.onChange(reloaded);
+  await tick();
+  assert.equal(field().value, '5');
+  field().blur();
+  assert.deepEqual(session.commits, []);
+  view.destroy();
+});
+
+test('putting back a refused value leaves the text typed in another field alone', async () => {
+  const { container, view, field } = await typedThenRedrawn();
+  const other = cell(container, 'p-ba:students');
+  other.value = 'abc';
+  other.listeners.change({ target: other }); // refused
+  await tick();
+  assert.equal(cell(container, 'p-ba:students').value, '10');
+  assert.equal(field().value, '12');
+  view.destroy();
+});
+
+test('a field that a redraw removed does not save on its late blur', async () => {
+  const { session, view, field } = await typedThenRedrawn();
+  const old = field();
+  old.value = '123'; // half typed
+  view.onChange(session.scenario);
+  await tick();
+  assert.notEqual(field(), old);
+  old.blur(); // the browser blurs the removed field
+  assert.deepEqual(session.commits, []);
+  view.destroy();
+});
+
 test('text the browser cannot read as a number is not kept as a blank', async () => {
   const session = fakeSession();
   const container = h('div');

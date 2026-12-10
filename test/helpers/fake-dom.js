@@ -43,13 +43,16 @@ export class El {
     for (const item of items) {
       const child = item instanceof El ? item : new Text(String(item));
       if (child instanceof El) child.remove();
-      if (child instanceof El) child.parent = this;
+      if (child instanceof El) {
+        child.parent = this;
+        child.removed = false;
+      }
       this.children.push(child);
     }
   }
 
   replaceChildren(...items) {
-    for (const child of this.children) if (child instanceof El) child.parent = null;
+    for (const child of this.children) if (child instanceof El) child.detach();
     this.children = [];
     this.append(...items);
   }
@@ -57,7 +60,19 @@ export class El {
   remove() {
     if (!this.parent) return;
     this.parent.children = this.parent.children.filter((child) => child !== this);
+    this.detach();
+  }
+
+  /** Mark this element and everything under it as removed from the page (see `isConnected`). */
+  detach() {
     this.parent = null;
+    this.removed = true;
+    for (const child of this.children) if (child instanceof El) child.detach();
+  }
+
+  /** False once the element, or an ancestor, was removed from its parent. (Elements never added anywhere count as connected.) */
+  get isConnected() {
+    return !this.removed;
   }
 
   contains(other) {
