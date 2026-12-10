@@ -35,3 +35,8 @@ test('a type field adds a new type behind a "+ New" button, which can be cancell
   assert.equal(t('edit.showNewType'), '+ New');
   assert.equal(t('edit.cancel'), 'Cancel');
 });
+
+test('the Line is a card in the Relationships list, with a short Change button', () => {
+  assert.equal(t('rel.changeLineShort'), 'Change…');
+  assert.equal(t('edit.addField', { field: t('rel.add') }), '+ Add a Relationship');
+});
