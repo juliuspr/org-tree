@@ -89,13 +89,13 @@ _Avoid_: Ansvarlig for, owns, manages
 
 ## Metadata
 
-**FTE share**:
-The share of a full-time position a Role represents; with several holders, the total.
-_Avoid_: Stillingsprosent
+**Position share (FTE)**:
+The share of a full-time position a Role represents, as a full-time equivalent; with several holders, the total.
+_Avoid_: FTE share, Stillingsprosent
 
-**Headcount**:
+**Number of people**:
 How many people hold a Role.
-_Avoid_: Antall
+_Avoid_: Headcount, Antall
 
 **Job description**:
 The written responsibilities of a Role: optional text and/or a link to the official document.

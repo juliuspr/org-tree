@@ -268,6 +268,18 @@ dialog::backdrop { background: rgb(0 0 0 / 0.3); overflow: hidden; overscroll-be
 .side-panel legend { font-weight: 600; font-size: 0.85rem; padding: 0 0.3rem; }
 .side-panel .field a { font-size: 0.85rem; color: var(--accent); }
 .side-panel .inline-add { display: flex; gap: 0.4rem; margin-top: 0.4rem; }
+.side-panel .field .hint { color: var(--muted); font-size: 0.8rem; }
+.side-panel .collapsible > [hidden] { display: none; }
+.side-panel .add-field {
+  justify-self: start;
+  border: none;
+  padding: 0;
+  background: none;
+  color: var(--accent);
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+.side-panel .add-field:hover { text-decoration: underline; }
 .side-panel .danger { color: var(--error-ink); border-color: currentColor; }
 
 .messages .error { position: relative; margin-bottom: 0.5rem; padding-right: 2rem; }

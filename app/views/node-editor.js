@@ -13,6 +13,7 @@ import { pathwaysUsingNode } from '../model/index.js';
 import { toggleInSelection } from '../selection.js';
 import { t } from '../strings.js';
 import { layoutScenario } from '../render/layout.js';
+import { collapsible } from './collapsible.js';
 import { commitKeepingFrames } from './empty-frames.js';
 import { confirmDeleteProgrammeGroup } from './programme-group-delete.js';
 import { programmeGroupSection } from './programme-group-section.js';
@@ -235,6 +236,12 @@ let nextPanel = 0;
 function nodePanel(node, scenario, actions) {
   const n = ++nextPanel;
   const fields = []; // { input, read: (node) => value }
+  const collapsibles = []; // { sync, isEmpty: (node) => boolean }
+  const optional = (label, content, isEmpty) => {
+    const { element, sync } = collapsible(label, content);
+    collapsibles.push({ sync, isEmpty });
+    return element;
+  };
   const field = (label, input, read, hint) => {
     input.id = `node-${n}-${fields.length}`;
     fields.push({ input, read });
@@ -246,13 +253,16 @@ function nodePanel(node, scenario, actions) {
     input.addEventListener('change', () => actions.change({ [name]: input.value }));
     return field(t(`field.${name}`), input, read);
   };
+  const optionalText = (name, read) =>
+    optional(t(`field.${name}`), text(name, read, { multiline: true }), (node) => !read(node));
 
   const number = (name, step) => {
-    const input = h('input', { name, type: 'number', min: 0, step, inputmode: 'decimal' });
+    const hint = h('small', { class: 'hint', id: `node-${n}-${name}-hint` }, t(`field.${name}.hint`));
+    const input = h('input', { name, type: 'number', min: 0, step, inputmode: 'decimal', 'aria-describedby': hint.id });
     input.addEventListener('change', () =>
       actions.change({ [name]: input.value === '' ? undefined : Number(input.value) }),
     );
-    return field(t(`field.${name}`), input, (node) => node[name] ?? '');
+    return field(t(`field.${name}`), input, (node) => node[name] ?? '', hint);
   };
 
   // Job description or Mandate: text and/or link, saved together.
@@ -272,12 +282,16 @@ function nodePanel(node, scenario, actions) {
     urlInput.addEventListener('change', save);
     const link = h('a', { target: '_blank', rel: 'noopener noreferrer' }, t('edit.openLink'));
     fields.push({ input: link, read: (node) => node[name]?.url ?? '', link: true });
-    return h(
-      'fieldset',
-      {},
-      h('legend', {}, t(`field.${name}`)),
-      field(t('field.text'), textInput, (node) => node[name]?.text ?? ''),
-      field(t('field.url'), urlInput, (node) => node[name]?.url ?? '', link),
+    return optional(
+      t(`field.${name}`),
+      h(
+        'fieldset',
+        {},
+        h('legend', {}, t(`field.${name}`)),
+        field(t('field.text'), textInput, (node) => node[name]?.text ?? ''),
+        field(t('field.url'), urlInput, (node) => node[name]?.url ?? '', link),
+      ),
+      (node) => !node[name]?.text && !node[name]?.url,
     );
   };
 
@@ -337,7 +351,7 @@ function nodePanel(node, scenario, actions) {
       'div',
       { class: 'fields' },
       text('name', (node) => node.name ?? ''),
-      text('description', (node) => node.description ?? '', { multiline: true }),
+      optionalText('description', (node) => node.description ?? ''),
       ...(kindFields[node.kind]?.() ?? []),
     ),
     h('button', { type: 'button', class: 'danger', onclick: actions.remove }, t('edit.delete')),
@@ -362,6 +376,7 @@ function nodePanel(node, scenario, actions) {
       }
       if (input !== document.activeElement) input.value = value;
     }
+    for (const { sync, isEmpty } of collapsibles) sync(isEmpty(node));
   }
   update(node, scenario);
 

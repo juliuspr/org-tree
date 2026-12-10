@@ -14,6 +14,7 @@ import {
 } from '../model/index.js';
 import { t } from '../strings.js';
 import { pickNode } from './canvas-pick.js';
+import { collapsible } from './collapsible.js';
 
 let nextSection = 0;
 
@@ -28,7 +29,7 @@ let nextSection = 0;
 export function relationshipSection({ session, svg, nodeId }) {
   const n = ++nextSection;
   let picking = null;
-  let inputs = new Map(); // Relationship id → { note, select } in the list
+  let inputs = new Map(); // Relationship id → { note, noteField, select } in the list
 
   const lineInfo = h('p', { class: 'rel-line-info' });
   const setLine = h('button', { type: 'button', onclick: () => pickLine() });
@@ -184,9 +185,11 @@ export function relationshipSection({ session, svg, nodeId }) {
     }
     if (r.type !== 'line') {
       const note = h('input', { id: `rel-${n}-${r.id}-note`, type: 'text', autocomplete: 'off', value: r.note ?? '' });
-      inputs.get(r.id).note = note;
+      const noteField = collapsible(t('rel.note'), h('div', { class: 'field' }, h('label', { for: note.id }, t('rel.note')), note));
+      noteField.sync(!r.note);
+      Object.assign(inputs.get(r.id), { note, noteField });
       note.addEventListener('change', () => session.commit(updateRelationship(scenario(), r.id, { note: note.value })));
-      li.append(h('div', { class: 'field' }, h('label', { for: note.id }, t('rel.note')), note));
+      li.append(noteField.element);
     }
     return li;
   }
@@ -219,8 +222,9 @@ export function relationshipSection({ session, svg, nodeId }) {
       list.replaceChildren(...(others.length ? others.map(item) : [h('li', { class: 'rel-empty' }, t('rel.none'))]));
     } else {
       for (const r of others) {
-        const { note, select } = inputs.get(r.id) ?? {};
+        const { note, noteField, select } = inputs.get(r.id) ?? {};
         if (note && note !== document.activeElement) note.value = r.note ?? '';
+        noteField?.sync(!r.note);
         if (select && select !== document.activeElement) select.value = r.function ?? '';
       }
     }

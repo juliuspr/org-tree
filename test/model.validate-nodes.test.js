@@ -59,7 +59,7 @@ test('every Node needs a non-empty name', () => {
   }
 });
 
-test("a Role's FTE share and Headcount are non-negative numbers, Headcount whole", () => {
+test("a Role's Position share (FTE) and Number of people are non-negative numbers, Number of people whole", () => {
   const role = (fields) => scenario([{ id: 'r', kind: 'role', name: 'Rådgiver', ...fields }]);
   assert.deepEqual(codes(role({ fte: 4.5, headcount: 5 })), []);
   assert.deepEqual(codes(role({ fte: 0, headcount: 0 })), []);
@@ -69,7 +69,7 @@ test("a Role's FTE share and Headcount are non-negative numbers, Headcount whole
   assert.deepEqual(codes(role({ headcount: 1.5 })), ['invalid-number']);
   const [error] = validateScenario(role({ headcount: -2 }));
   assert.deepEqual(error.params, { id: 'r', field: 'headcount', value: -2 });
-  assert.match(error.message, /Headcount/);
+  assert.match(error.message, /Number of people is -2/);
 });
 
 test('a Job description or Mandate is { text, url } with string values', () => {
