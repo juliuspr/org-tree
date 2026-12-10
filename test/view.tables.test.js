@@ -35,14 +35,17 @@ afterEach(() => dom.restore());
 
 const cell = (root, key) => dom.find(root, (el) => el.dataset.cell === key)[0];
 const calls = () => {
-  const log = { updates: [], moves: [], refreshes: 0 };
+  const log = { updates: [], moves: [], moveKeys: [], refreshes: 0 };
   return {
     log,
     ctx: {
       scenario: scenario(),
       editable: true,
       update: (...a) => log.updates.push(a),
-      setResponsible: (...a) => log.moves.push(a.slice(0, 3)),
+      setResponsible: (...a) => {
+        log.moves.push(a.slice(0, 3));
+        log.moveKeys.push(a[3]);
+      },
       refresh: () => log.refreshes++,
     },
   };
@@ -102,7 +105,9 @@ test('a grouped Programme shows who is Responsible "via" its Programme group and
   assert.equal(cell(table, 'p-ba:studieleder'), undefined);
   assert.equal(cell(table, 'p-ba:programutvalg'), undefined);
   assert.match(dom.textOf(table), /Studieleder A\s+via Komposisjon/);
-  dom.find(table, (el) => el.dataset.cell?.endsWith('/g:studieleder'))[0].listeners.change({ target: { value: 'sl' } });
+  const groupSelect = dom.find(table, (el) => el.dataset.cell?.endsWith('/g:studieleder'))[0];
+  groupSelect.listeners.change({ target: { value: 'sl', dataset: groupSelect.dataset } });
+  assert.deepEqual(log.moveKeys, ['sl/g:studieleder']);
   assert.deepEqual(log.moves, [['g', 'studieleder', 'sl']]);
 });
 
