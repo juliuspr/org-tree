@@ -8,6 +8,16 @@ export function pinNode(nodesFile, id, { x, y }) {
   return mapNode(nodesFile, id, (node) => ({ ...node, position }));
 }
 
+/** Pin several Nodes at once: `positions` is { [id]: { x, y } }, e.g. a moved selection. */
+export function pinNodes(nodesFile, positions) {
+  return {
+    ...nodesFile,
+    nodes: (nodesFile?.nodes ?? []).map((node) =>
+      Object.hasOwn(positions, node.id) ? pinNode({ nodes: [node] }, node.id, positions[node.id]).nodes[0] : node,
+    ),
+  };
+}
+
 /** Unpin Node `id`: drop its position so the automatic layout places it. */
 export function unpinNode(nodesFile, id) {
   return mapNode(nodesFile, id, ({ position, ...node }) => node);

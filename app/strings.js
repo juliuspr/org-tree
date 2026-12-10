@@ -133,6 +133,7 @@ const en = {
   'edit.noType': '(none)',
   'edit.openLink': 'Open link',
   'edit.dismiss': 'Dismiss',
+  'edit.selectedCount': ({ count }) => `${count} selected`,
   'edit.history': 'Undo and redo',
   'edit.undo': 'Undo (⌘Z)',
   'edit.redo': 'Redo (⇧⌘Z)',

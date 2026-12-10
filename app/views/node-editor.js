@@ -1,10 +1,14 @@
 // Editing Nodes: a toolbar to add a Role, Unit, Body, Stakeholder or Programme (pinned
 // at the centre of the view), click a Node to select it, and a side panel to edit the selected Node's fields.
+// Shift-click adds a Node to the selection or takes it out (a Shift-drag box,
+// marquee.js, adds several); with more than one selected the panel gives way
+// to a count, and dragging any of them moves them all (pinning.js).
 // Every change goes through the Scenario session, which saves it at once.
 // Only wired when the page is not read-only.
 import { h } from '../dom.js';
 import { NODE_KINDS, PROGRAMME_TYPES, addBodyType, addNode, addRoleType, pinNode, removeNode, updateNode } from '../model/index.js';
 import { pathwaysUsingNode } from '../model/index.js';
+import { toggleInSelection } from '../selection.js';
 import { t } from '../strings.js';
 import { relationshipSection } from './relationship-editor.js';
 
@@ -16,13 +20,15 @@ const CLICK_SLOP = 4; // px the pointer may move and still count as a click
  *   svg: SVGSVGElement,          the canvas; Nodes carry data-id
  *   toolbarHost: Element,        where the add buttons go
  *   panelHost: Element,          where the side panel goes
- *   onSelect: (id|null) => void, selection changed (to redraw the highlight)
+ *   countHost: Element,          where the "N selected" label goes
+ *   onSelect: () => void,        selection changed (to redraw the highlight)
  *   placeNew: (scenario) => { x, y }, where to pin a Node added to `scenario`
  * }} options
- * Returns { refresh(scenario), selected, select(id), destroy() }.
+ * Returns { refresh(scenario), selected, selection, select(id), setSelection(ids), destroy() }.
  */
-export function createNodeEditor({ session, svg, toolbarHost, panelHost, onSelect, placeNew }) {
-  let selectedId = null;
+export function createNodeEditor({ session, svg, toolbarHost, panelHost, countHost, onSelect, placeNew }) {
+  let selection = []; // ids of the selected Nodes, in the order selected
+  let selectedId = null; // the Node in the side panel: the selection's only Node
   let panel = null;
   let relationships = null; // the panel's Relationships section (#4)
 
@@ -35,6 +41,8 @@ export function createNodeEditor({ session, svg, toolbarHost, panelHost, onSelec
       ),
     ),
   );
+  const count = h('p', { class: 'selection-count edit-only', 'aria-live': 'polite', hidden: true });
+  countHost.append(count);
 
   function add(kind) {
     let scenario = session.scenario;
@@ -52,7 +60,24 @@ export function createNodeEditor({ session, svg, toolbarHost, panelHost, onSelec
     panel?.focusName();
   }
 
+  /** Select `id` alone, or nothing for null. */
   function select(id) {
+    setSelection(id ? [id] : []);
+  }
+
+  /** Select the Nodes `ids` (those that exist). */
+  function setSelection(ids) {
+    const existing = new Set(session.scenario.nodes.map((n) => n.id));
+    const next = [...new Set(ids)].filter((id) => existing.has(id));
+    if (next.length === selection.length && next.every((id, i) => id === selection[i])) return;
+    selection = next;
+    showPanel(selection.length === 1 ? selection[0] : null);
+    count.hidden = selection.length < 2;
+    count.textContent = t('edit.selectedCount', { count: selection.length });
+    onSelect();
+  }
+
+  function showPanel(id) {
     if (id === selectedId) return;
     selectedId = id;
     relationships?.destroy();
@@ -78,7 +103,6 @@ export function createNodeEditor({ session, svg, toolbarHost, panelHost, onSelec
     } else {
       selectedId = null;
     }
-    onSelect(selectedId);
   }
 
   function remove(id) {
@@ -93,21 +117,24 @@ export function createNodeEditor({ session, svg, toolbarHost, panelHost, onSelec
     session.commit(removeNode(scenario, id));
   }
 
-  // Click a Node to select it, the background to deselect. Panning captures
+  // Click a Node to select it, the background to deselect; Shift-click a
+  // Node to add it or take it out, the background to keep the selection. Panning captures
   // the pointer, so the click target is not reliable: remember what was
   // under the pointer when it went down, and ignore drags.
   let down = null;
   const onPointerDown = (event) => {
-    down = { id: event.target.closest?.('[data-id]')?.dataset.id ?? null, x: event.clientX, y: event.clientY };
+    down = { id: event.target.closest?.('[data-id]')?.dataset.id ?? null, x: event.clientX, y: event.clientY, shift: event.shiftKey };
   };
   const onClick = (event) => {
     if (!down) return;
     const moved = Math.hypot(event.clientX - down.x, event.clientY - down.y);
-    if (moved <= CLICK_SLOP) select(down.id);
+    if (moved <= CLICK_SLOP && down.shift) {
+      if (down.id) setSelection(toggleInSelection(selection, down.id));
+    } else if (moved <= CLICK_SLOP) select(down.id);
     down = null;
   };
   const onKey = (event) => {
-    if (event.key === 'Escape' && selectedId && !event.target.closest?.('dialog')) select(null);
+    if (event.key === 'Escape' && selection.length > 0 && !event.target.closest?.('dialog')) select(null);
   };
   svg.addEventListener('pointerdown', onPointerDown);
   svg.addEventListener('click', onClick);
@@ -116,19 +143,26 @@ export function createNodeEditor({ session, svg, toolbarHost, panelHost, onSelec
   return {
     /** Bring the panel up to date with `scenario` (after a save, reload or undo of a refused edit). */
     refresh(scenario) {
+      setSelection(selection); // drop Nodes that no longer exist
       const node = scenario.nodes.find((n) => n.id === selectedId);
-      if (!node) select(null);
-      else {
+      if (node) {
         panel?.update(node, scenario);
         relationships?.update(scenario);
       }
     },
+    /** The selected Node's id when exactly one is selected, else null. */
     get selected() {
       return selectedId;
     },
+    /** The ids of all selected Nodes. */
+    get selection() {
+      return selection;
+    },
     select,
+    setSelection,
     destroy() {
       relationships?.destroy();
+      count.remove();
       svg.removeEventListener('pointerdown', onPointerDown);
       svg.removeEventListener('click', onClick);
       removeEventListener('keydown', onKey);

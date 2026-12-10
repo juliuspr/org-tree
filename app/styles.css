@@ -230,6 +230,12 @@ dialog::backdrop { background: rgb(0 0 0 / 0.3); overflow: hidden; overscroll-be
 
 .node { cursor: pointer; }
 .node.selected .shape { stroke: var(--accent); stroke-width: 3.5; }
+.marquee { fill: color-mix(in srgb, var(--accent) 8%, transparent); stroke: var(--accent); stroke-dasharray: 4 3; pointer-events: none; }
+.selection-count {
+  position: absolute; left: 50%; bottom: 1rem; transform: translateX(-50%); margin: 0;
+  padding: 0.35rem 0.7rem; background: var(--panel); border: 1px solid var(--border); border-radius: 6px;
+}
+.selection-count[hidden] { display: none; }
 
 .side-panel {
   flex: 0 0 20rem;

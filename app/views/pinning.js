@@ -1,13 +1,16 @@
 // Pinned positions on the canvas (#9). Dragging a Node moves it and pins
 // it; pressing a pinned Node's marker unpins it. Holding Option (Alt) when
 // the drag starts leaves the Node where it is and drags a pinned copy of it
-// instead (see duplicateNode). Dragging never creates Relationships.
+// instead (see duplicateNode). Dragging a Node of a selection of several
+// moves and pins them all, as one edit; dragging a Node outside the selection
+// selects just that Node first. Dragging never creates Relationships.
 //
 // Each change goes through the Scenario session, which shows it at once and
 // saves the Nodes file (conflicts and refusals are reported by the session).
 // Not wired in read-only mode.
-import { duplicateNode, pinNode, unpinNode } from '../model/index.js';
+import { duplicateNode, pinNodes, unpinNode } from '../model/index.js';
 import { isReadOnly } from '../read-only.js';
+import { layoutScenario } from '../render/layout.js';
 
 const DRAG_THRESHOLD = 4; // screen pixels before a press becomes a drag
 
@@ -17,9 +20,20 @@ const DRAG_THRESHOLD = 4; // screen pixels before a press becomes a drag
  *   session         the Scenario session (scenario, commit)
  *   preview(s)      draw the Scenario `s` (a drag in progress, or the session's)
  *   onDuplicate(id) a copy `id` was dropped (e.g. to select it)
+ *   selection()     the ids of the selected Nodes
+ *   onGrab(id)      a drag of Node `id`, outside the selection, started (to select it)
  * Returns a function that removes the listeners.
  */
-export function enablePinning({ svg, layer, viewport, session, preview, onDuplicate = () => {} }) {
+export function enablePinning({
+  svg,
+  layer,
+  viewport,
+  session,
+  preview,
+  onDuplicate = () => {},
+  selection = () => [],
+  onGrab = () => {},
+}) {
   if (isReadOnly()) return () => {}; // no server: pins are shown, not changed
   let drag = null;
 
@@ -41,6 +55,8 @@ export function enablePinning({ svg, layer, viewport, session, preview, onDuplic
       duplicate: event.altKey,
       copy: null, // the copy's id in the preview, once a duplicate drag has started
       position: null,
+      moving: null, // { [id]: { x, y } } where each moved Node started, once a drag has started
+      positions: null, // { [id]: { x, y } } where each moved Node is now
     };
   }
 
@@ -51,6 +67,7 @@ export function enablePinning({ svg, layer, viewport, session, preview, onDuplic
     if (!drag.position && Math.hypot(dx, dy) < DRAG_THRESHOLD) return;
     const { k } = viewport.state;
     drag.position = { x: drag.origin.x + dx / k, y: drag.origin.y + dy / k };
+    if (!drag.duplicate && !drag.moving) drag.moving = startMove(drag.id);
     if (drag.duplicate) {
       const { scenario, node } = duplicateNode(session.scenario, drag.id, drag.position);
       if (!node) return;
@@ -59,14 +76,26 @@ export function enablePinning({ svg, layer, viewport, session, preview, onDuplic
       preview(withId(scenario, node.id, drag.copy));
       svg.classList.add('duplicating');
     } else {
-      preview(withPosition(session.scenario, drag.id, drag.position));
+      drag.positions = Object.fromEntries(
+        Object.entries(drag.moving).map(([id, { x, y }]) => [id, { x: x + dx / k, y: y + dy / k }]),
+      );
+      preview(withPositions(session.scenario, drag.positions));
     }
-    nodeElement(drag.copy ?? drag.id)?.classList.add('dragging');
+    for (const id of drag.copy ? [drag.copy] : Object.keys(drag.moving ?? {})) nodeElement(id)?.classList.add('dragging');
+  }
+
+  /** The Nodes a drag of `id` moves, with where each starts: the selection, or `id` alone. */
+  function startMove(id) {
+    const selected = selection();
+    if (!selected.includes(id)) onGrab(id);
+    const ids = selected.includes(id) ? selected : [id];
+    const { positions } = layoutScenario(session.scenario);
+    return Object.fromEntries(ids.filter((n) => positions.has(n)).map((n) => [n, positions.get(n)]));
   }
 
   function onPointerUp(event) {
     if (!drag || event.pointerId !== drag.pointerId) return;
-    const { id, position, onMarker, duplicate } = drag;
+    const { id, position, positions, onMarker, duplicate } = drag;
     drag = null;
     svg.classList.remove('duplicating');
     if (position && duplicate) {
@@ -74,7 +103,7 @@ export function enablePinning({ svg, layer, viewport, session, preview, onDuplic
       if (!node) return preview(session.scenario);
       session.commit(scenario);
       onDuplicate(node.id);
-    } else if (position) session.commit(pinNode(session.scenario, id, position));
+    } else if (positions) session.commit(pinNodes(session.scenario, positions));
     else if (onMarker) session.commit(unpinNode(session.scenario, id));
   }
 
@@ -110,7 +139,10 @@ function withId(scenario, from, to) {
   return { ...scenario, nodes: scenario.nodes.map((n) => (n.id === from ? { ...n, id: to } : n)) };
 }
 
-/** The Scenario with Node `id` shown at `position`, for drawing a drag in progress. */
-function withPosition(scenario, id, position) {
-  return { ...scenario, nodes: scenario.nodes.map((n) => (n.id === id ? { ...n, position } : n)) };
+/** The Scenario with each Node in `positions` ({ [id]: { x, y } }) shown there, for drawing a drag in progress. */
+function withPositions(scenario, positions) {
+  return {
+    ...scenario,
+    nodes: scenario.nodes.map((n) => (Object.hasOwn(positions, n.id) ? { ...n, position: positions[n.id] } : n)),
+  };
 }

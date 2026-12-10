@@ -17,6 +17,7 @@ import { createNodeEditor } from './node-editor.js';
 import { createPresentation } from './presentation.js';
 import { relationshipToggles } from './relationship-toggles.js';
 import { createSignalEditor } from './signal-editor.js';
+import { enableMarquee } from './marquee.js';
 import { enablePinning } from './pinning.js';
 import { enableUndo } from './undo-controls.js';
 
@@ -49,7 +50,7 @@ export async function showScenario(container, id) {
   const draw = (scenario) => {
     const view = presentation?.active
       ? presentation.view
-      : { selected: editor?.selected ?? null, pathways: signals?.pathways ?? [] };
+      : { selected: editor?.selected ?? null, selection: editor?.selection ?? [], pathways: signals?.pathways ?? [] };
     renderScenario(layer, scenario, view);
     if (session.fileProblems) showProblems(problems, session.problems, t('live.fileProblems'), t('live.fileProblemsHint'));
     else showProblems(problems, validateScenario(scenario), t('scenario.invalid'), isReadOnly() ? null : t('live.invalidHint'));
@@ -98,6 +99,7 @@ export async function showScenario(container, id) {
       svg,
       toolbarHost: topbar,
       panelHost: workspace,
+      countHost: canvasWrap,
       onSelect: () => draw(session.scenario),
       placeNew: (scenario) => freeSpotNear(scenario, viewport.centre()),
     });
@@ -109,11 +111,28 @@ export async function showScenario(container, id) {
       onShow: () => draw(session.scenario),
     });
   }
-  // Pinned positions (#9): drag a Node to pin it, press its marker to unpin,
-  // Option-drag (Alt) to pin a copy and select it. Presentation mode switches
-  // it off, as read-only mode does.
-  const pin = () =>
-    enablePinning({ svg, layer, viewport, session, preview: draw, onDuplicate: (id) => editor?.select(id) });
+  // Pinned positions (#9): drag a Node (or a selection of several) to pin it,
+  // press its marker to unpin, Option-drag (Alt) to pin a copy and select it;
+  // Shift-drag the background to select with a box. Presentation mode
+  // switches these off, as read-only mode does.
+  const selection = () => editor?.selection ?? [];
+  const pin = () => {
+    const stopPinning = enablePinning({
+      svg,
+      layer,
+      viewport,
+      session,
+      preview: draw,
+      onDuplicate: (id) => editor?.select(id),
+      selection,
+      onGrab: (id) => editor?.select(id),
+    });
+    const stopMarquee = enableMarquee({ svg, viewport, session, selection, setSelection: (ids) => editor?.setSelection(ids) });
+    return () => {
+      stopPinning();
+      stopMarquee();
+    };
+  };
   let disablePinning = pin();
 
   presentation = createPresentation({

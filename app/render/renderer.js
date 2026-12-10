@@ -13,7 +13,9 @@ const H = NODE_HEIGHT;
 
 /**
  * Draw `scenario` into the SVG group `layer`, replacing its contents.
- * `view` is view state: `selected` is the id of the selected Node, if any;
+ * `view` is view state: `selected` is the id of the selected Node, if any
+ * (its group is focused); `selection` the ids of all selected Nodes, if
+ * several are (all are highlighted; defaults to `selected`);
  * `pathways` lists Pathways to draw over the tree as [{ id, shown?, current? }]
  * (see render/pathway.js).
  * Returns the layout used, so callers can find Node positions.
@@ -30,8 +32,9 @@ export function renderScenario(layer, scenario, view = {}) {
 
   const groups = groupDecorations(scenario, { width: W, height: H });
   const nodes = s('g', { class: 'nodes' });
+  const selection = new Set(view.selection ?? (view.selected ? [view.selected] : []));
   for (const [id, { x, y }] of layout.positions) {
-    nodes.append(drawNode(byId.get(id), x, y, { selected: id === view.selected, group: groups.get(id) }));
+    nodes.append(drawNode(byId.get(id), x, y, { selected: selection.has(id), group: groups.get(id) }));
   }
 
   // Pathways (#10): view.pathways is [{ id, shown?, current? }], drawn over the Nodes.
