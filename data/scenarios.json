@@ -4,6 +4,11 @@
       "id": "nasituasjon",
       "name": "Nåsituasjon",
       "description": "An invented example college as it is organised today."
+    },
+    {
+      "id": "nmh-v1",
+      "name": "NMH. v1",
+      "description": ""
     }
   ]
 }

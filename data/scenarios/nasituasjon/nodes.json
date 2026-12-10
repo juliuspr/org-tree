@@ -1,22 +1,117 @@
 {
-  "bodyTypes": ["Styre", "Ledergruppe", "Utvalg", "Komité", "Fagråd"],
+  "bodyTypes": [
+    "Styre",
+    "Ledergruppe",
+    "Utvalg",
+    "Komité",
+    "Fagråd"
+  ],
   "nodes": [
-    { "id": "n-styret", "kind": "body", "name": "Styret", "bodyType": "Styre",
-      "mandate": { "text": "Highest authority of the college." } },
-    { "id": "n-rektor", "kind": "role", "name": "Rektor", "fte": 1, "headcount": 1 },
-    { "id": "n-ledergruppe", "kind": "body", "name": "Rektors ledergruppe", "bodyType": "Ledergruppe" },
-    { "id": "n-direktor", "kind": "role", "name": "Direktør", "fte": 1, "headcount": 1 },
-    { "id": "n-prorektor", "kind": "role", "name": "Prorektor utdanning", "fte": 0.5, "headcount": 1 },
-    { "id": "n-klagenemnda", "kind": "body", "name": "Klagenemnda", "bodyType": "Komité" },
-    { "id": "n-studieavdelingen", "kind": "unit", "name": "Studieavdelingen" },
-    { "id": "n-studieleder", "kind": "role", "name": "Studieleder", "fte": 1, "headcount": 1 },
-    { "id": "n-radgiver", "kind": "role", "name": "Rådgiver", "fte": 4, "headcount": 5,
-      "jobDescription": { "text": "Advises students on admission, exams and complaints." } },
-    { "id": "n-fakultet", "kind": "unit", "name": "Fakultet for utøving" },
-    { "id": "n-dekan", "kind": "role", "name": "Dekan", "fte": 1, "headcount": 1 },
-    { "id": "n-utdanningsutvalget", "kind": "body", "name": "Utdanningsutvalget", "bodyType": "Utvalg" },
-    { "id": "n-fagradet", "kind": "body", "name": "Fagråd for utøving", "bodyType": "Fagråd" },
-    { "id": "n-studenter", "kind": "stakeholder", "name": "Studenter" },
-    { "id": "n-departementet", "kind": "stakeholder", "name": "Kunnskapsdepartementet" }
+    {
+      "id": "n-styret",
+      "kind": "body",
+      "name": "Styret",
+      "bodyType": "Styre",
+      "mandate": {
+        "text": "Highest authority of the college."
+      }
+    },
+    {
+      "id": "n-rektor",
+      "kind": "role",
+      "name": "Rektor",
+      "fte": 1,
+      "headcount": 1
+    },
+    {
+      "id": "n-ledergruppe",
+      "kind": "body",
+      "name": "Rektors ledergruppe",
+      "bodyType": "Ledergruppe"
+    },
+    {
+      "id": "n-direktor",
+      "kind": "role",
+      "name": "Direktør",
+      "fte": 1,
+      "headcount": 1
+    },
+    {
+      "id": "n-prorektor",
+      "kind": "role",
+      "name": "Prorektor utdanning",
+      "fte": 0.5,
+      "headcount": 1
+    },
+    {
+      "id": "n-klagenemnda",
+      "kind": "body",
+      "name": "Klagenemnda",
+      "bodyType": "Komité"
+    },
+    {
+      "id": "n-studieavdelingen",
+      "kind": "unit",
+      "name": "Studieavdelingen"
+    },
+    {
+      "id": "n-studieleder",
+      "kind": "role",
+      "name": "Studieleder",
+      "fte": 1,
+      "headcount": 1
+    },
+    {
+      "id": "n-radgiver",
+      "kind": "role",
+      "name": "Rådgiver",
+      "fte": 4,
+      "headcount": 5,
+      "jobDescription": {
+        "text": "Advises students on admission, exams and complaints."
+      }
+    },
+    {
+      "id": "n-fakultet",
+      "kind": "unit",
+      "name": "Fakultet for utøving"
+    },
+    {
+      "id": "n-dekan",
+      "kind": "role",
+      "name": "Dekan",
+      "fte": 1,
+      "headcount": 1
+    },
+    {
+      "id": "n-utdanningsutvalget",
+      "kind": "body",
+      "name": "Utdanningsutvalget",
+      "bodyType": "Utvalg"
+    },
+    {
+      "id": "n-fagradet",
+      "kind": "body",
+      "name": "Fagråd for utøving",
+      "bodyType": "Fagråd"
+    },
+    {
+      "id": "n-studenter",
+      "kind": "stakeholder",
+      "name": "Studenter",
+      "position": {
+        "x": -583,
+        "y": 446
+      }
+    },
+    {
+      "id": "n-departementet",
+      "kind": "stakeholder",
+      "name": "Kunnskapsdepartementet",
+      "position": {
+        "x": -24,
+        "y": -209
+      }
+    }
   ]
 }

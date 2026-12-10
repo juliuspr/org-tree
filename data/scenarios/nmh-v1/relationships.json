@@ -1,0 +1,82 @@
+{
+  "relationships": [
+    {
+      "id": "r-xkhp18",
+      "type": "line",
+      "from": "n-9rnj6p",
+      "to": "n-fdotgc"
+    },
+    {
+      "id": "r-htbjml",
+      "type": "line",
+      "from": "n-0puchc",
+      "to": "n-fdotgc"
+    },
+    {
+      "id": "r-sth0tb",
+      "type": "line",
+      "from": "n-8uk9gc",
+      "to": "n-9rnj6p"
+    },
+    {
+      "id": "r-61uaug",
+      "type": "line",
+      "from": "n-7trqwn",
+      "to": "n-8uk9gc"
+    },
+    {
+      "id": "r-oypvz0",
+      "type": "line",
+      "from": "n-cfh8pf",
+      "to": "n-8uk9gc"
+    },
+    {
+      "id": "r-wnipat",
+      "type": "line",
+      "from": "n-fyt37f",
+      "to": "n-8uk9gc"
+    },
+    {
+      "id": "r-xm2d86",
+      "type": "line",
+      "from": "n-lq35rj",
+      "to": "n-9rnj6p"
+    },
+    {
+      "id": "r-cm0rhp",
+      "type": "line",
+      "from": "n-ic04ll",
+      "to": "n-7trqwn"
+    },
+    {
+      "id": "r-brj681",
+      "type": "line",
+      "from": "n-d3iw79",
+      "to": "n-7trqwn"
+    },
+    {
+      "id": "r-8nxv4q",
+      "type": "line",
+      "from": "n-wb72o0",
+      "to": "n-cfh8pf"
+    },
+    {
+      "id": "r-wmqlzo",
+      "type": "line",
+      "from": "n-jr4uwp",
+      "to": "n-fyt37f"
+    },
+    {
+      "id": "r-bc9n4q",
+      "type": "line",
+      "from": "n-fwyrnw",
+      "to": "n-d3iw79"
+    },
+    {
+      "id": "r-kv9g57",
+      "type": "line",
+      "from": "n-5njat4",
+      "to": "n-d3iw79"
+    }
+  ]
+}

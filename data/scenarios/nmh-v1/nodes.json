@@ -1,0 +1,254 @@
+{
+  "bodyTypes": [
+    "Styre",
+    "Ledergruppe",
+    "Utvalg",
+    "Komité",
+    "Fagråd",
+    "Hovedutvalg",
+    "Programutvalg"
+  ],
+  "nodes": [
+    {
+      "id": "n-fdotgc",
+      "kind": "body",
+      "name": "NMH Styret",
+      "bodyType": "Styre",
+      "position": {
+        "x": 339,
+        "y": -113
+      }
+    },
+    {
+      "id": "n-8uk9gc",
+      "kind": "body",
+      "name": "Rektoratet",
+      "bodyType": "Ledergruppe",
+      "position": {
+        "x": 100,
+        "y": 167
+      }
+    },
+    {
+      "id": "n-9rnj6p",
+      "kind": "role",
+      "name": "Rektor",
+      "position": {
+        "x": 100,
+        "y": 61
+      }
+    },
+    {
+      "id": "n-0puchc",
+      "kind": "role",
+      "name": "Direktør",
+      "position": {
+        "x": 554,
+        "y": 62
+      }
+    },
+    {
+      "id": "n-7trqwn",
+      "kind": "role",
+      "name": "Viserektor for studier",
+      "position": {
+        "x": -861,
+        "y": 311
+      }
+    },
+    {
+      "id": "n-cfh8pf",
+      "kind": "role",
+      "name": "Viserektor for FoU",
+      "position": {
+        "x": 204,
+        "y": 309
+      }
+    },
+    {
+      "id": "n-fyt37f",
+      "kind": "role",
+      "name": "Viserektor for formidling",
+      "position": {
+        "x": 753,
+        "y": 300
+      }
+    },
+    {
+      "id": "n-lq35rj",
+      "kind": "body",
+      "name": "Fagseksjonledere",
+      "bodyType": "Ledergruppe",
+      "position": {
+        "x": -861,
+        "y": 168
+      }
+    },
+    {
+      "id": "n-ic04ll",
+      "kind": "body",
+      "name": "Studieledere (gradgivende)",
+      "bodyType": "Ledergruppe",
+      "position": {
+        "x": -1126,
+        "y": 440
+      }
+    },
+    {
+      "id": "n-d3iw79",
+      "kind": "body",
+      "name": "Studieutvalg",
+      "bodyType": "Hovedutvalg",
+      "position": {
+        "x": -607,
+        "y": 434
+      }
+    },
+    {
+      "id": "n-wb72o0",
+      "kind": "body",
+      "name": "FoU-utvalget",
+      "bodyType": "Hovedutvalg",
+      "position": {
+        "x": 204,
+        "y": 439
+      }
+    },
+    {
+      "id": "n-jr4uwp",
+      "kind": "body",
+      "name": "Formidlingsutvalget",
+      "bodyType": "Hovedutvalg",
+      "position": {
+        "x": 755,
+        "y": 430
+      }
+    },
+    {
+      "id": "n-fwyrnw",
+      "kind": "role",
+      "name": "Leder for SU",
+      "position": {
+        "x": -733,
+        "y": 511
+      }
+    },
+    {
+      "id": "n-5njat4",
+      "kind": "role",
+      "name": "Nestleder for SU",
+      "position": {
+        "x": -733,
+        "y": 585
+      }
+    },
+    {
+      "id": "n-wadgbv",
+      "kind": "body",
+      "name": "PU kirkemusikk",
+      "bodyType": "Programutvalg",
+      "position": {
+        "x": -452,
+        "y": 585
+      }
+    },
+    {
+      "id": "n-py85kf",
+      "kind": "body",
+      "name": "PU komposisjon",
+      "bodyType": "Programutvalg",
+      "position": {
+        "x": -452,
+        "y": 666
+      }
+    },
+    {
+      "id": "n-87pphn",
+      "kind": "stakeholder",
+      "name": "Fagforeninger",
+      "position": {
+        "x": 637,
+        "y": -80
+      }
+    },
+    {
+      "id": "n-o7x6ao",
+      "kind": "body",
+      "name": "PU Musikkterapi",
+      "bodyType": "Programutvalg",
+      "description": "... og Musikk og Helse",
+      "position": {
+        "x": -454,
+        "y": 746
+      }
+    },
+    {
+      "id": "n-0ea9tw",
+      "kind": "body",
+      "name": "PU Dirigering",
+      "bodyType": "Programutvalg",
+      "position": {
+        "x": -452,
+        "y": 827
+      }
+    },
+    {
+      "id": "n-mwcxx0",
+      "kind": "body",
+      "name": "PU utøvende klassisk",
+      "bodyType": "Programutvalg",
+      "position": {
+        "x": -454,
+        "y": 905
+      }
+    },
+    {
+      "id": "n-0qjqhe",
+      "kind": "body",
+      "name": "PU IJ/folkemusikk/FRI-",
+      "bodyType": "Programutvalg",
+      "position": {
+        "x": -440,
+        "y": 1105
+      }
+    },
+    {
+      "id": "n-06lr9d",
+      "kind": "body",
+      "name": "Orkesterkomite",
+      "bodyType": "Styre",
+      "position": {
+        "x": -79,
+        "y": 645
+      }
+    },
+    {
+      "id": "n-m94kt3",
+      "kind": "role",
+      "name": "Fagkontakt messing",
+      "position": {
+        "x": -61,
+        "y": 804
+      }
+    },
+    {
+      "id": "n-eiusgt",
+      "kind": "role",
+      "name": "New Role",
+      "position": {
+        "x": -56,
+        "y": 904
+      }
+    },
+    {
+      "id": "n-6icc3n",
+      "kind": "body",
+      "name": "PU pedagogiske programmer",
+      "bodyType": "Programutvalg",
+      "position": {
+        "x": -442,
+        "y": 1189
+      }
+    }
+  ]
+}
