@@ -26,15 +26,26 @@ export async function askNewProgramme(scenario, { studieleder = null } = {}) {
   const options = (nodes, selected) => nodes.map((node) => h('option', { value: node.id, selected: node.id === selected }, node.name));
 
   const name = h('input', { id: id('name'), name: 'name', required: true, pattern: '.*\\S.*', autocomplete: 'off', autofocus: true });
-  const type = h('select', { id: id('type'), name: 'type' }, options(typeListOf(scenario, 'programme').map((value) => ({ id: value, name: value }))));
+  const type = h('select', { id: id('type'), name: 'type', required: true }, options(typeListOf(scenario, 'programme').map((value) => ({ id: value, name: value }))));
   const students = h('input', { id: id('students'), name: 'students', type: 'number', min: 0, step: 1 });
   const leaders = h('select', { id: id('studieleder'), name: 'studieleder' }, h('option', { value: '' }, t('tables.programme.new.none')), options(studieledere(scenario), studieleder));
   const utvalg = h('select', { id: id('programutvalg'), name: 'programutvalg' }, none, options(programutvalgBodies(scenario)));
   const groups = (scenario.nodes ?? []).filter((node) => node.kind === 'programme_group');
   const group = h('select', { id: id('group'), name: 'group' }, h('option', { value: '' }, t('tables.programme.new.none')), options(groups, programmeGroupOfStudieleder(scenario, studieleder)?.id));
+  // The Studieleder and Programutvalg are ignored while a Programme group is chosen (its own apply).
+  const syncParties = () => {
+    leaders.disabled = utvalg.disabled = group.value !== '';
+  };
+  let groupTouched = false; // a Programme group the user chose is not replaced by the Studieleder's
   leaders.addEventListener('change', () => {
-    group.value = programmeGroupOfStudieleder(scenario, leaders.value)?.id ?? '';
+    if (!groupTouched) group.value = programmeGroupOfStudieleder(scenario, leaders.value)?.id ?? '';
+    syncParties();
   });
+  group.addEventListener('change', () => {
+    groupTouched = true;
+    syncParties();
+  });
+  syncParties();
 
   const dialog = h(
     'dialog',
@@ -64,16 +75,17 @@ export async function askNewProgramme(scenario, { studieleder = null } = {}) {
     programmeType: type.value,
     students: countFromText(students.value)?.value ?? null,
     group: group.value || null,
-    studieleder: leaders.value || null,
-    programutvalg: utvalg.value || null,
+    studieleder: group.value ? null : leaders.value || null,
+    programutvalg: group.value ? null : utvalg.value || null,
   };
 }
 
 /**
  * Ask whether to delete the Programme `programme`, which has `relationships`
- * Relationships (that go with it). Resolves to true to delete.
+ * Relationships (that go with it) and is used by the Pathways listed in
+ * `pathways` (lines of text; it is taken out of them). Resolves to true to delete.
  */
-export async function confirmDeleteProgramme(programme, relationships) {
+export async function confirmDeleteProgramme(programme, relationships, pathways = []) {
   const n = ++nextId;
   const dialog = h(
     'dialog',
@@ -83,6 +95,7 @@ export async function confirmDeleteProgramme(programme, relationships) {
       { method: 'dialog' },
       h('h1', { id: `delete-programme-title-${n}` }, t('tables.programme.delete.title', { name: programme.name })),
       h('p', { id: `delete-programme-text-${n}` }, t('tables.programme.delete.explain', { count: relationships })),
+      ...(pathways.length > 0 ? [h('p', {}, t('edit.deleteUsedByPathways', { name: programme.name, pathways }))] : []),
       h(
         'div',
         { class: 'dialog-actions' },

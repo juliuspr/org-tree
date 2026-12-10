@@ -8,7 +8,7 @@
 // event that caused it, so a Tab from one field to the next lands in the
 // next field of the redrawn table (see keep-focus.js).
 import { h } from '../../dom.js';
-import { addProgramme, deleteProgramme, setResponsible, studieledere, updateNode, validateScenario } from '../../model/index.js';
+import { addProgramme, deleteProgramme, pathwaysUsingNode, setResponsible, studieledere, updateNode, validateScenario } from '../../model/index.js';
 import { isReadOnly } from '../../read-only.js';
 import { t } from '../../strings.js';
 import { showNotice, showProblems } from '../messages.js';
@@ -75,7 +75,8 @@ export function showTables({ session, container, topbar, params, drawnAt }) {
       const programme = session.scenario.nodes.find((n) => n.id === id);
       if (!programme) return;
       const relationships = session.scenario.relationships.filter((r) => r.from === id || r.to === id).length;
-      if (!(await confirmDeleteProgramme(programme, relationships))) return;
+      const used = pathwaysUsingNode(session.scenario, id).map(({ signal, pathway }) => `${signal.name}: ${pathway.name}`);
+      if (!(await confirmDeleteProgramme(programme, relationships, used))) return;
       const current = session.scenario;
       const next = deleteProgramme(current, id, { drawnAt: drawnAt?.(current) });
       if (next !== current) commit(next);

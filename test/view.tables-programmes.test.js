@@ -94,7 +94,7 @@ test('the Programme group is prefilled from the Studieleder, and follows the Stu
   field('type').value = 'MA';
   field('programutvalg').value = 'pu';
   press('add');
-  assert.deepEqual(await asked, { name: 'Orgel', programmeType: 'MA', students: 12, group: 'g', studieleder: 'sl-a', programutvalg: 'pu' });
+  assert.deepEqual(await asked, { name: 'Orgel', programmeType: 'MA', students: 12, group: 'g', studieleder: null, programutvalg: null });
 });
 
 test('blank students and "—" answer null', async () => {
@@ -189,5 +189,50 @@ test('in the Tables view, Delete Programme names the Programme, deletes only whe
   assert.equal(session.commits.length, 1);
   assert.equal(session.scenario.nodes.some((n) => n.id === 'p-solo'), false);
   assert.equal(session.scenario.relationships.some((r) => r.to === 'p-solo'), false);
+  view.destroy();
+});
+
+test('the Studieleder and Programutvalg are disabled and not answered while a Programme group is chosen', async () => {
+  const asked = askNewProgramme(scenario(), { studieleder: 'sl-a' });
+  assert.equal(field('studieleder').disabled, true); // prefilled with Komposisjon
+  assert.equal(field('programutvalg').disabled, true);
+  field('group').value = '';
+  field('group').listeners.change();
+  assert.equal(field('studieleder').disabled, false);
+  field('name').value = 'Ny';
+  field('type').value = 'BA';
+  field('studieleder').value = 'sl-a';
+  field('group').value = 'g';
+  field('group').listeners.change();
+  press('add');
+  const answer = await asked;
+  assert.deepEqual([answer.group, answer.studieleder, answer.programutvalg], ['g', null, null]);
+});
+
+test('a Programme group the user chose is not replaced when the Studieleder changes', () => {
+  askNewProgramme(scenario(), { studieleder: 'sl-a' });
+  field('group').value = '';
+  field('group').listeners.change(); // the user chose "—"
+  field('studieleder').value = 'sl-a';
+  field('studieleder').listeners.change();
+  assert.equal(field('group').value, '');
+  press('');
+});
+
+test('the Programme type is required', () => {
+  askNewProgramme(scenario(), {});
+  assert.equal(field('type').attrs.required, '');
+  press('');
+});
+
+test('Delete Programme lists the Pathways the Programme is taken out of', async () => {
+  const session = fakeSession();
+  session.scenario.signals = [{ id: 's1', name: 'Signal', pathways: [{ id: 'pw', name: 'Vei', hops: [{ id: 'h', from: 'p-solo', to: 'sl-a' }] }] }];
+  const container = h('div');
+  const view = showTables({ session, container, topbar: h('header'), params: {} });
+  dom.find(container, (el) => el.attrs.class === 'delete-programme' && /Jazz/.test(el.attrs['aria-label']))[0].listeners.click();
+  await tick();
+  assert.match(dom.textOf(dialog()), /Signal: Vei/);
+  press('cancel');
   view.destroy();
 });
