@@ -7,7 +7,9 @@ import { h } from '../dom.js';
 import {
   MEMBERSHIP_FUNCTIONS,
   addRelationship,
-  isProgrammeOrGroup,
+  RESPONSIBLE_FROM_KINDS,
+  RESPONSIBLE_TO_KINDS,
+  isOutsideTree,
   nodeLabel,
   relationshipsOf,
   removeRelationship,
@@ -80,13 +82,13 @@ export function relationshipSection({ session, svg, nodeId }) {
 
   /** The kinds of Relationship this Node can start, with which end it is. */
   function addOptions(kind) {
-    if (isProgrammeOrGroup(kind)) {
+    if (RESPONSIBLE_TO_KINDS.includes(kind)) {
       return [{ type: 'responsible_for', reverse: true }, { type: 'stakeholder_of', reverse: true }];
     }
     const options = [];
     if (kind === 'role') options.push({ type: 'membership', reverse: false });
     if (kind === 'body' || kind === 'unit') options.push({ type: 'membership', reverse: true });
-    if (kind === 'role' || kind === 'body') options.push({ type: 'responsible_for', reverse: false });
+    if (RESPONSIBLE_FROM_KINDS.includes(kind)) options.push({ type: 'responsible_for', reverse: false });
     options.push({ type: 'appoints', reverse: false }, { type: 'advises', reverse: false });
     options.push({ type: 'stakeholder_of', reverse: kind !== 'stakeholder' });
     return options;
@@ -211,7 +213,7 @@ export function relationshipSection({ session, svg, nodeId }) {
     const line = current.relationships.find((r) => r.type === 'line' && r.from === nodeId);
     // Stakeholders, Programmes and Programme groups are outside the tree: they get no Line.
     const noLine = { stakeholder: 'rel.stakeholderNoLine', programme: 'rel.programmeNoLine', programme_group: 'rel.programmeGroupNoLine' };
-    const outside = Object.hasOwn(noLine, self.kind);
+    const outside = isOutsideTree(self.kind);
     lineText.textContent = outside
       ? t(noLine[self.kind])
       : line

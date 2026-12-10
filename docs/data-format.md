@@ -279,7 +279,7 @@ The data is invalid, and is rejected or reported, if any of these fail:
 4. Every `from` and `to`, in Relationships and Hops, is the id of a Node in the same Scenario.
 5. A Node has at most one Line.
 6. Lines never form a cycle (A's Line to B, B's Line to A).
-7. A Stakeholder has no Line, and a Programme or Programme group has none and is no Node's Line target: they are outside the tree.
+7. A Stakeholder has no Line, and a Programme or Programme group has none and is no Node's Line target: they are outside the tree (`OUTSIDE_TREE_KINDS` in `app/model/constants.js`, the one list that validation, layout and the editors read).
 8. A Body's `bodyType` is in the Scenario's `bodyTypes`, and a Role's `roleType`, if present, is in its `roleTypes`.
 9. Every Node has a `name` that is not blank.
 10. A Role's `fte` is a number of 0 or more; its `headcount` and `teachers`, and a Programme's `students`, are whole numbers of 0 or more.

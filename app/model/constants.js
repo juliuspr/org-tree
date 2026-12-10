@@ -3,6 +3,18 @@
 
 export const NODE_KINDS = Object.freeze(['role', 'unit', 'body', 'stakeholder', 'programme', 'programme_group']);
 
+/** The Node kinds outside the tree: they have no Line, and are never the target of one. */
+export const OUTSIDE_TREE_KINDS = Object.freeze(['stakeholder', 'programme', 'programme_group']);
+
+/** The Node kinds a Responsible for may start from, and may point to. */
+export const RESPONSIBLE_FROM_KINDS = Object.freeze(['role', 'body']);
+export const RESPONSIBLE_TO_KINDS = Object.freeze(['programme', 'programme_group']);
+
+/** Whether a Node `kind` is outside the tree. */
+export function isOutsideTree(kind) {
+  return OUTSIDE_TREE_KINDS.includes(kind);
+}
+
 export const RELATIONSHIP_TYPES = Object.freeze([
   'line',
   'membership',

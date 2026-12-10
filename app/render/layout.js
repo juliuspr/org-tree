@@ -4,7 +4,7 @@
 // Stakeholders sit in their own band above it, Programmes in their own band
 // below it. A Programme group is a frame around its Programmes.
 import { hierarchy, tree } from 'd3-hierarchy';
-import { buildLineTree } from '../model/index.js';
+import { buildLineTree, isOutsideTree } from '../model/index.js';
 
 export const NODE_WIDTH = 168;
 export const NODE_HEIGHT = 60;
@@ -13,7 +13,6 @@ const GAP_Y = 64;
 
 const BAND_GAP = 56; // between a band and the tree
 const BAND_PADDING = 16;
-const OUTSIDE_TREE = ['stakeholder', 'programme', 'programme_group'];
 
 /** A Programme group's frame: padding around its Programmes, and a title strip above them. */
 export const FRAME_PADDING = 12;
@@ -37,7 +36,7 @@ export function boxSize(layout, id) {
  */
 export function layoutScenario(scenario) {
   const nodes = scenario.nodes ?? [];
-  const inTree = nodes.filter((n) => !OUTSIDE_TREE.includes(n.kind));
+  const inTree = nodes.filter((n) => !isOutsideTree(n.kind));
   const positions = new Map();
   const links = [];
   layoutTree({ ...scenario, nodes: inTree }, positions, links);
