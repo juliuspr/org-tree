@@ -1,9 +1,9 @@
-// Editing Nodes: a toolbar to add a Role, Unit, Body or Stakeholder, click a
-// Node to select it, and a side panel to edit the selected Node's fields.
+// Editing Nodes: a toolbar to add a Role, Unit, Body or Stakeholder (pinned
+// at the centre of the view), click a Node to select it, and a side panel to edit the selected Node's fields.
 // Every change goes through the Scenario session, which saves it at once.
 // Only wired when the page is not read-only.
 import { h } from '../dom.js';
-import { NODE_KINDS, addBodyType, addNode, removeNode, updateNode } from '../model/index.js';
+import { NODE_KINDS, addBodyType, addNode, pinNode, removeNode, updateNode } from '../model/index.js';
 import { pathwaysUsingNode } from '../model/index.js';
 import { t } from '../strings.js';
 import { relationshipSection } from './relationship-editor.js';
@@ -17,10 +17,11 @@ const CLICK_SLOP = 4; // px the pointer may move and still count as a click
  *   toolbarHost: Element,        where the add buttons go
  *   panelHost: Element,          where the side panel goes
  *   onSelect: (id|null) => void, selection changed (to redraw the highlight)
+ *   placeNew: (scenario) => { x, y }, where to pin a Node added to `scenario`
  * }} options
- * Returns { refresh(scenario), selected, destroy() }.
+ * Returns { refresh(scenario), selected, select(id), destroy() }.
  */
-export function createNodeEditor({ session, svg, toolbarHost, panelHost, onSelect }) {
+export function createNodeEditor({ session, svg, toolbarHost, panelHost, onSelect, placeNew }) {
   let selectedId = null;
   let panel = null;
   let relationships = null; // the panel's Relationships section (#4)
@@ -45,6 +46,9 @@ export function createNodeEditor({ session, svg, toolbarHost, panelHost, onSelec
     const added = addNode(scenario, { kind, name: t('edit.newName', { kind: t(`kind.${kind}`) }) });
     session.commit(added.scenario);
     select(added.node.id);
+    // Pin it once the panel is open, which narrows the canvas: it lands in
+    // the middle of what is still visible, clear of the other Nodes.
+    session.commit(pinNode(session.scenario, added.node.id, placeNew(scenario)));
     panel?.focusName();
   }
 
@@ -120,6 +124,7 @@ export function createNodeEditor({ session, svg, toolbarHost, panelHost, onSelec
     get selected() {
       return selectedId;
     },
+    select,
     destroy() {
       relationships?.destroy();
       svg.removeEventListener('pointerdown', onPointerDown);

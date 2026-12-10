@@ -8,6 +8,7 @@ import { listenForChanges } from '../live-updates.js';
 import { validateScenario } from '../model/index.js';
 import { isReadOnly } from '../read-only.js';
 import { followGroupHover } from '../render/groups.js';
+import { freeSpotNear } from '../render/layout.js';
 import { renderScenario } from '../render/renderer.js';
 import { createViewport } from '../render/viewport.js';
 import { createScenarioSession } from '../scenario-session.js';
@@ -93,6 +94,7 @@ export async function showScenario(container, id) {
       toolbarHost: topbar,
       panelHost: workspace,
       onSelect: () => draw(session.scenario),
+      placeNew: (scenario) => freeSpotNear(scenario, viewport.centre()),
     });
     signals = createSignalEditor({
       session,
@@ -102,9 +104,11 @@ export async function showScenario(container, id) {
       onShow: () => draw(session.scenario),
     });
   }
-  // Pinned positions (#9): drag a Node to pin it, press its marker to unpin.
-  // Presentation mode switches it off, as read-only mode does.
-  const pin = () => enablePinning({ svg, layer, viewport, session, preview: draw });
+  // Pinned positions (#9): drag a Node to pin it, press its marker to unpin,
+  // Option-drag (Alt) to pin a copy and select it. Presentation mode switches
+  // it off, as read-only mode does.
+  const pin = () =>
+    enablePinning({ svg, layer, viewport, session, preview: draw, onDuplicate: (id) => editor?.select(id) });
   let disablePinning = pin();
 
   presentation = createPresentation({

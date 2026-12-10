@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   addBodyType,
   addNode,
+  duplicateNode,
   newId,
   removeNode,
   scenarioFromFiles,
@@ -51,6 +52,21 @@ test('addNode adds a Node of each kind with a fresh id, leaving the Scenario val
   }
   const { node } = addNode(base(), { kind: 'body', name: 'Ny' });
   assert.equal(node.bodyType, 'Styre', 'a new Body gets the first Body type');
+});
+
+test('duplicateNode copies a Node with a fresh id, pinned, right after the original', () => {
+  const before = base();
+  before.nodes[1].jobDescription = { text: 'Leder' };
+  const { scenario, node } = duplicateNode(before, 'n-rector', { x: 100.2, y: 50 });
+  assert.notEqual(node.id, 'n-rector');
+  assert.deepEqual(node, { ...before.nodes[1], id: node.id, position: { x: 100, y: 50 } });
+  assert.notEqual(node.jobDescription, before.nodes[1].jobDescription, 'nested fields are copied, not shared');
+  assert.equal(scenario.nodes[2], node);
+  assert.equal(scenario.nodes.length, 5);
+  assert.equal(scenario.relationships, before.relationships, 'Relationships are not copied');
+  assert.equal(before.nodes.length, 4, 'the original Scenario is untouched');
+  assert.deepEqual(validateScenario(scenario), []);
+  assert.equal(duplicateNode(before, 'n-missing', { x: 0, y: 0 }).node, null);
 });
 
 test('updateNode sets fields and drops the ones cleared', () => {

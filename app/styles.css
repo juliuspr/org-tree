@@ -123,6 +123,7 @@ html, body { margin: 0; height: 100%; }
 /* Pinned positions */
 .canvas.editable .node { cursor: grab; }
 .canvas.editable .node.dragging { cursor: grabbing; }
+.canvas.editable.duplicating .node.dragging { cursor: copy; }
 .node.dragging .shape { filter: drop-shadow(0 3px 6px rgb(0 0 0 / 0.25)); }
 .pin-marker circle { fill: var(--accent); stroke: #fff; stroke-width: 1.5; }
 .pin-marker .pin-head { fill: #fff; stroke: none; }

@@ -77,7 +77,7 @@ Every Node has:
 
 ### Pinned positions
 
-By default every Node is placed by the automatic tree layout. A Node with a `position` is **pinned**: it is drawn with its centre at that point instead, and its Lines follow it. Nodes below it in the tree keep their automatic places. Dragging a Node on the canvas pins it and writes its `position` to `nodes.json` (rounded to whole units); the pin marker on a pinned Node unpins it, which removes `position`.
+By default every Node is placed by the automatic tree layout. A Node with a `position` is **pinned**: it is drawn with its centre at that point instead, and its Lines follow it. Nodes below it in the tree keep their automatic places. Dragging a Node on the canvas pins it and writes its `position` to `nodes.json` (rounded to whole units); the pin marker on a pinned Node unpins it, which removes `position`. A Node added from the toolbar is pinned at the centre of the view, and Option-dragging (Alt-dragging) a Node pins a copy of it where it is dropped: same fields, a new `id`, no Relationships.
 
 Coordinates are canvas units, the same units the layout uses: `x` grows to the right, `y` grows downwards, and the first root of the tree sits at about `{ "x": 0, "y": 0 }`, with each tree level about 124 units below the one above. To pin by hand, add `position`; to unpin, delete it.
 

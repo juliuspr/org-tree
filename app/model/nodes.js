@@ -23,6 +23,21 @@ export function addNode(scenario, { kind, name }) {
 }
 
 /**
+ * Copy the Node `id` (every field but its id) to a new Node pinned at
+ * `position`, added right after it. Relationships and Pathways are not
+ * copied. Returns { scenario, node }, or { scenario, node: null } if there
+ * is no such Node.
+ */
+export function duplicateNode(scenario, id, position) {
+  const nodes = scenario.nodes ?? [];
+  const index = nodes.findIndex((n) => n.id === id);
+  if (index === -1) return { scenario, node: null };
+  const node = { ...structuredClone(nodes[index]), id: newId('n', idsIn(scenario)) };
+  node.position = { x: Math.round(position.x), y: Math.round(position.y) };
+  return { scenario: { ...scenario, nodes: nodes.toSpliced(index + 1, 0, node) }, node };
+}
+
+/**
  * Change fields of the Node `id`. A field set to undefined, null or a blank
  * string is removed; so is a Job description or Mandate whose text and url
  * are both blank (and blank parts of one).

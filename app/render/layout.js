@@ -71,3 +71,18 @@ function applyPins(nodes, positions) {
     if (position) positions.set(id, { x: position.x, y: position.y });
   }
 }
+
+/**
+ * A spot for a new Node at or near `point`: stepped down and to the right
+ * until it no longer sits on a Node of `scenario`, so Nodes added one after
+ * another don't stack exactly on top of each other.
+ */
+export function freeSpotNear(scenario, point) {
+  const taken = [...layoutScenario(scenario).positions.values()];
+  const step = 24;
+  let spot = point;
+  for (let i = 0; i < 50 && taken.some((p) => Math.abs(p.x - spot.x) < step && Math.abs(p.y - spot.y) < step); i++) {
+    spot = { x: spot.x + step, y: spot.y + step };
+  }
+  return spot;
+}

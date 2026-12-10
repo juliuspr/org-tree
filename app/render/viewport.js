@@ -79,6 +79,11 @@ export function createViewport(svg, layer) {
       const { width, height } = svg.getBoundingClientRect();
       zoomAt(0.8, width / 2, height / 2);
     },
+    /** The point on the canvas (in layer units) at the centre of the view. */
+    centre() {
+      const { width, height } = svg.getBoundingClientRect();
+      return { x: (width / 2 - state.x) / state.k, y: (height / 2 - state.y) / state.k };
+    },
     /** Current { x, y, k }, e.g. to keep the view across reloads. */
     get state() {
       return { ...state };
