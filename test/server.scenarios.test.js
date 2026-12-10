@@ -117,6 +117,45 @@ test('a duplicate without a name is named after the original', async () => {
   assert.equal(copy.id, 'nasituasjon-copy');
 });
 
+test('renaming a Scenario and editing its description persist; its id stays', async () => {
+  const res = await server.send('PATCH', '/api/scenarios/nasituasjon', {
+    name: 'Today',
+    description: 'As it really is',
+  });
+  assert.equal(res.status, 200);
+  assert.deepEqual(await res.json(), {
+    id: 'nasituasjon',
+    name: 'Today',
+    description: 'As it really is',
+  });
+  const [listed] = await list();
+  assert.deepEqual(
+    { id: listed.id, name: listed.name, description: listed.description },
+    { id: 'nasituasjon', name: 'Today', description: 'As it really is' },
+  );
+  const opened = await read('nasituasjon');
+  assert.equal(opened.name, 'Today');
+  assert.deepEqual(contents(opened).nodes, nodesFile);
+});
+
+test('editing only the description keeps the name', async () => {
+  const res = await server.send('PATCH', '/api/scenarios/nasituasjon', { description: '' });
+  assert.equal(res.status, 200);
+  const [listed] = await list();
+  assert.equal(listed.name, 'Nåsituasjon');
+  assert.equal(listed.description, '');
+});
+
+test('renaming to an empty name is rejected; renaming an unknown Scenario is a 404', async () => {
+  const empty = await server.send('PATCH', '/api/scenarios/nasituasjon', { name: '' });
+  assert.equal(empty.status, 400);
+  assert.match((await empty.json()).error, /name/i);
+  assert.equal((await list())[0].name, 'Nåsituasjon');
+
+  const unknown = await server.send('PATCH', '/api/scenarios/nope', { name: 'X' });
+  assert.equal(unknown.status, 404);
+});
+
 test('duplicating an unknown Scenario is a 404', async () => {
   const res = await server.send('POST', '/api/scenarios/nope/duplicate', { name: 'X' });
   assert.equal(res.status, 404);

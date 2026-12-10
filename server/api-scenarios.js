@@ -28,6 +28,18 @@ export function scenarioManagementRoutes(store) {
         return { status: 201, body: copy };
       },
     },
+    {
+      // Rename and/or describe. Body: { name?, description? }.
+      // Answers 200 with the updated { id, name, description }.
+      method: 'PATCH',
+      path: '/api/scenarios/:id',
+      async handler({ params, req }) {
+        const changes = scenarioDetails(await readJsonBody(req), { partial: true });
+        const updated = await store.updateScenario(params.id, changes);
+        if (!updated) throw httpError(404, t('api.scenarioNotFound', params));
+        return { status: 200, body: updated };
+      },
+    },
   ];
 }
 

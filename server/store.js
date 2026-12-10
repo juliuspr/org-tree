@@ -107,6 +107,19 @@ export function createStore(dataDir) {
       await writeIndex([...index, entry]);
       return entry;
     },
+
+    /**
+     * Change a Scenario's name and/or description; its id stays. Returns the
+     * updated index entry, or null for an unknown id.
+     */
+    async updateScenario(id, changes) {
+      const index = await readIndex();
+      const position = index.findIndex((s) => s.id === id);
+      if (position === -1) return null;
+      const entry = { description: '', ...index[position], ...changes };
+      await writeIndex(index.with(position, entry));
+      return { id: entry.id, name: entry.name, description: entry.description };
+    },
   };
 
   async function writeScenarioFiles(id, scenario) {
