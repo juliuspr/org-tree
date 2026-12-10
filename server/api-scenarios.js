@@ -14,6 +14,20 @@ export function scenarioManagementRoutes(store) {
         return { status: 201, body: await store.createScenario({ name, description }) };
       },
     },
+    {
+      // Body: { name?, description? }; both default from the original.
+      // Answers 201 with the new { id, name, description }.
+      method: 'POST',
+      path: '/api/scenarios/:id/duplicate',
+      async handler({ params, req }) {
+        const details = scenarioDetails(await readJsonBody(req), { partial: true });
+        const copy = await store.duplicateScenario(params.id, details, (name) =>
+          t('scenario.copyName', { name }),
+        );
+        if (!copy) throw httpError(404, t('api.scenarioNotFound', params));
+        return { status: 201, body: copy };
+      },
+    },
   ];
 }
 

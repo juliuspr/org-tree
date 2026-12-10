@@ -1,5 +1,7 @@
 import { test, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
+import { writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { startTestServer } from './helpers/server.js';
 import { scenarioFromFiles, validateScenario } from '../app/model/index.js';
 
@@ -79,5 +81,45 @@ test('creating a Scenario without a name is rejected with a readable error', asy
     assert.equal(res.status, 400);
     assert.match((await res.json()).error, /name/i);
   }
+  assert.equal((await list()).length, 1);
+});
+
+test('duplicates a Scenario into an independent copy with identical Node ids', async () => {
+  const res = await server.send('POST', '/api/scenarios/nasituasjon/duplicate', {
+    name: 'Forslag B',
+    description: 'Starting from today',
+  });
+  assert.equal(res.status, 201);
+  const copy = await res.json();
+  assert.equal(copy.id, 'forslag-b');
+  assert.equal(copy.name, 'Forslag B');
+  assert.equal(copy.description, 'Starting from today');
+  assert.deepEqual((await list()).map((s) => s.id), ['nasituasjon', 'forslag-b']);
+
+  const duplicated = scenarioFromFiles(contents(await read('forslag-b')));
+  assert.deepEqual(duplicated.nodes.map((n) => n.id), ['n-rector', 'n-board']);
+  assert.deepEqual(duplicated, scenarioFromFiles(contents(await read('nasituasjon'))));
+
+  // Changing the copy's files leaves the original alone.
+  await writeFile(
+    join(server.dataDir, 'scenarios', 'forslag-b', 'nodes.json'),
+    JSON.stringify({ bodyTypes: [], nodes: [] }),
+  );
+  assert.deepEqual(contents(await read('nasituasjon')).nodes, nodesFile);
+});
+
+test('a duplicate without a name is named after the original', async () => {
+  const res = await server.send('POST', '/api/scenarios/nasituasjon/duplicate', {});
+  assert.equal(res.status, 201);
+  const copy = await res.json();
+  assert.equal(copy.name, 'Nåsituasjon (copy)');
+  assert.equal(copy.description, 'How it is today');
+  assert.equal(copy.id, 'nasituasjon-copy');
+});
+
+test('duplicating an unknown Scenario is a 404', async () => {
+  const res = await server.send('POST', '/api/scenarios/nope/duplicate', { name: 'X' });
+  assert.equal(res.status, 404);
+  assert.match((await res.json()).error, /nope/);
   assert.equal((await list()).length, 1);
 });

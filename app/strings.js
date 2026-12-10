@@ -44,6 +44,7 @@ const en = {
   'api.scenarioNotFound': ({ id }) => `No Scenario with id "${id}".`,
   'api.scenarioNameRequired': 'A Scenario needs a name.',
   'api.scenarioDescriptionInvalid': 'A Scenario description must be text.',
+  'scenario.copyName': ({ name }) => `${name} (copy)`,
 };
 
 const dictionaries = { en };

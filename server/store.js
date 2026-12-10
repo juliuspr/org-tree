@@ -84,6 +84,29 @@ export function createStore(dataDir) {
       await writeIndex([...index, entry]);
       return entry;
     },
+
+    /**
+     * Copy Scenario `id` into a new Scenario that keeps every Node id. The
+     * name defaults to `defaultName(original name)`, the description to the
+     * original's. Returns the new index entry, or null for an unknown id.
+     */
+    async duplicateScenario(id, { name, description }, defaultName) {
+      const original = await this.readScenario(id);
+      if (!original) return null;
+      const scenario = scenarioFromFiles(
+        Object.fromEntries(Object.entries(original.files).map(([file, f]) => [file, f.content])),
+      );
+      const index = await readIndex();
+      const copyName = name ?? defaultName(original.name);
+      const entry = {
+        id: newScenarioId(copyName, index.map((s) => s.id)),
+        name: copyName,
+        description: description ?? original.description,
+      };
+      await writeScenarioFiles(entry.id, duplicateScenario(scenario));
+      await writeIndex([...index, entry]);
+      return entry;
+    },
   };
 
   async function writeScenarioFiles(id, scenario) {
