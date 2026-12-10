@@ -8,6 +8,7 @@ import { h } from '../dom.js';
 import { nodeLabel, programmesOf, responsibleFor, updateNode } from '../model/index.js';
 import { t } from '../strings.js';
 import { pickNode } from './canvas-pick.js';
+import { commitKeepingFrames } from './empty-frames.js';
 
 /**
  * @param {{
@@ -27,7 +28,7 @@ export function programmeGroupSection({ session, svg, nodeId }) {
   const through = h('ul', { class: 'rel-list group-responsible' }); // Responsible for through the group
   const leave = h(
     'button',
-    { type: 'button', onclick: () => session.commit(updateNode(scenario(), nodeId, { group: undefined })) },
+    { type: 'button', onclick: () => commitKeepingFrames(session, updateNode(scenario(), nodeId, { group: undefined })) },
     t('group.remove'),
   );
 
@@ -52,7 +53,7 @@ export function programmeGroupSection({ session, svg, nodeId }) {
         const other = scenario().nodes.find((n) => n.id === id);
         return other?.kind === 'programme' && other.group !== nodeId;
       },
-      onPick: (id) => session.commit(updateNode(scenario(), id, { group: nodeId })),
+      onPick: (id) => commitKeepingFrames(session, updateNode(scenario(), id, { group: nodeId })),
       onEnd: () => {
         picking = null;
         element.classList.remove('is-picking');

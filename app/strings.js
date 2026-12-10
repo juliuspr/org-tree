@@ -301,6 +301,13 @@ const en = {
   'group.in': ({ name }) => `In ${name}`,
   'group.none': 'Not in a Programme group.',
   'group.remove': 'Remove from group',
+  'group.delete.title': ({ name }) => `Delete the Programme group "${name}"?`,
+  'group.delete.programmes': ({ count }) =>
+    count === 0 ? 'The Programme group has no Programmes.' : `Its ${count === 1 ? 'Programme is' : `${count} Programmes are`} taken out of the Programme group and stay where they are on the canvas.`,
+  'group.delete.relationships': ({ count }) => `These ${count === 1 ? 'Relationship' : `${count} Relationships`} will be deleted:`,
+  'group.delete.relationship': ({ from, type, to }) => `${from}: ${type} ${to}`,
+  'group.delete.copy': 'Copy each Responsible for to the Programme group onto every Programme in it (skipping any a Programme already has)',
+  'group.delete.confirm': 'Delete Programme group',
   'group.inChargeThrough': ({ name, group }) => `In the charge of ${name}, through the group ${group}`,
 
   // Presentation mode (#5)

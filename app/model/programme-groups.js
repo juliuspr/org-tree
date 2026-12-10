@@ -9,6 +9,22 @@ export function programmesOf(scenario, groupId) {
 }
 
 /**
+ * Pin each Programme group that had Programmes in `before` and has none in
+ * `after` at where it was drawn (`drawnAt`, the layout's Map of centres for
+ * `before`), so its empty frame stays put instead of jumping to a stale or
+ * automatic position. A group that is gone or already pinned is left alone.
+ */
+export function pinEmptiedGroups(before, after, drawnAt) {
+  const emptied = (after.nodes ?? []).filter(
+    (n) => n.kind === 'programme_group' && !n.position && programmesOf(before, n.id).length > 0 && programmesOf(after, n.id).length === 0 && drawnAt.has(n.id),
+  );
+  if (emptied.length === 0) return after;
+  const ids = new Set(emptied.map((n) => n.id));
+  const pin = ({ x, y }) => ({ x: Math.round(x), y: Math.round(y) });
+  return { ...after, nodes: after.nodes.map((n) => (ids.has(n.id) ? { ...n, position: pin(drawnAt.get(n.id)) } : n)) };
+}
+
+/**
  * Who is Responsible for the Programme `programmeId`: each Role or Body with a
  * Responsible for to it (`group` null), then each with one to its Programme
  * group (`group` the group). Returns [{ node, relationship, group }] in file order.

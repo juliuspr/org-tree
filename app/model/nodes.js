@@ -64,14 +64,40 @@ export function updateNode(scenario, id, changes) {
 /**
  * Remove the Node `id` and every Relationship from or to it, and take it out
  * of every Pathway (which stays connected; see removeNodeFromPathways). The
- * Programmes of a removed Programme group are left ungrouped.
+ * Programmes of a removed Programme group are left ungrouped; with
+ * `copyResponsibleFor`, each Responsible for to the group is first copied onto
+ * every Programme in it that does not already have one from the same Role or Body.
  */
-export function removeNode(scenario, id) {
+export function removeNode(scenario, id, { copyResponsibleFor = false } = {}) {
+  const node = scenario.nodes.find((n) => n.id === id);
+  const relationships = scenario.relationships ?? [];
+  const copies = copyResponsibleFor && node?.kind === 'programme_group' ? responsibleForCopies(scenario, id) : [];
   return {
     ...removeNodeFromPathways(scenario, id),
     nodes: scenario.nodes.filter((n) => n.id !== id).map((n) => (n.group === id ? ungrouped(n) : n)),
-    relationships: (scenario.relationships ?? []).filter((r) => r.from !== id && r.to !== id),
+    relationships: [...relationships.filter((r) => r.from !== id && r.to !== id), ...copies],
   };
+}
+
+/**
+ * The Responsible for Relationships that copy each Responsible for to the
+ * Programme group `groupId` onto every Programme in it, skipping any the
+ * Programme already has (from the same Role or Body).
+ */
+function responsibleForCopies(scenario, groupId) {
+  const relationships = scenario.relationships ?? [];
+  const taken = idsIn(scenario);
+  const copies = [];
+  for (const source of relationships.filter((r) => r.type === 'responsible_for' && r.to === groupId)) {
+    for (const programme of programmesOf(scenario, groupId)) {
+      if (relationships.some((r) => r.type === 'responsible_for' && r.from === source.from && r.to === programme.id)) continue;
+      const { id: _id, ...rest } = source;
+      const copy = { ...rest, id: newId('r', taken), to: programme.id };
+      taken.add(copy.id);
+      copies.push(copy);
+    }
+  }
+  return copies;
 }
 
 /** A Body's Body type, a Role's Role type or a Programme's Programme type, or null if it has none. */

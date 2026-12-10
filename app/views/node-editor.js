@@ -12,6 +12,8 @@ import { NODE_KINDS, TYPE_LISTS, addNode, addNodeType, groupProgrammes, pinNode,
 import { pathwaysUsingNode } from '../model/index.js';
 import { toggleInSelection } from '../selection.js';
 import { t } from '../strings.js';
+import { commitKeepingFrames } from './empty-frames.js';
+import { confirmDeleteProgrammeGroup } from './programme-group-delete.js';
 import { programmeGroupSection } from './programme-group-section.js';
 import { relationshipSection } from './relationship-editor.js';
 
@@ -67,7 +69,7 @@ export function createNodeEditor({ session, svg, toolbarHost, panelHost, countHo
     const name = prompt(t('group.namePrompt'), names.size === 1 ? programmes[0].name : '');
     if (!name?.trim()) return;
     const { scenario, group } = groupProgrammes(session.scenario, programmes.map((p) => p.id), name);
-    session.commit(scenario);
+    commitKeepingFrames(session, scenario);
     select(group.id);
   }
 
@@ -140,16 +142,28 @@ export function createNodeEditor({ session, svg, toolbarHost, panelHost, countHo
     }
   }
 
-  function remove(id) {
+  async function remove(id) {
     const scenario = session.scenario;
     const node = scenario.nodes.find((n) => n.id === id);
-    const count = scenario.relationships.filter((r) => r.from === id || r.to === id).length;
+    const touching = scenario.relationships.filter((r) => r.from === id || r.to === id);
+    const count = touching.length;
     const used = pathwaysUsingNode(scenario, id).map(({ signal, pathway }) => `${signal.name}: ${pathway.name}`);
+    if (node.kind === 'programme_group') {
+      const name = (nodeId) => scenario.nodes.find((n) => n.id === nodeId)?.name ?? nodeId;
+      const relationships = touching.map((r) =>
+        t('group.delete.relationship', { from: name(r.from), type: t(`relationship.${r.type}`), to: name(r.to) }),
+      );
+      const answer = await confirmDeleteProgrammeGroup(scenario, node, { relationships, pathways: used });
+      if (!answer) return;
+      select(null);
+      session.commit(removeNode(scenario, id, answer));
+      return;
+    }
     let question = t('edit.confirmDelete', { name: node.name, count });
     if (used.length > 0) question += `\n\n${t('edit.deleteUsedByPathways', { name: node.name, pathways: used })}`;
     if (!confirm(question)) return;
     select(null);
-    session.commit(removeNode(scenario, id));
+    commitKeepingFrames(session, removeNode(scenario, id));
   }
 
   // Click a Node to select it, the background to deselect; Shift-click a
