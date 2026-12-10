@@ -1,6 +1,7 @@
 // Editing Nodes and the Body type list. Every function is pure: it takes a
 // Scenario and returns a new one, leaving the original untouched.
 import { newId } from './ids.js';
+import { removeNodeFromPathways } from './signals.js';
 
 /** Every id in use in a Scenario (Nodes, Relationships, Signals, Pathways). */
 function idsIn({ nodes = [], relationships = [], signals = [] }) {
@@ -42,10 +43,13 @@ export function updateNode(scenario, id, changes) {
   };
 }
 
-/** Remove the Node `id` and every Relationship from or to it. */
+/**
+ * Remove the Node `id` and every Relationship from or to it, and take it out
+ * of every Pathway (which stays connected; see removeNodeFromPathways).
+ */
 export function removeNode(scenario, id) {
   return {
-    ...scenario,
+    ...removeNodeFromPathways(scenario, id),
     nodes: scenario.nodes.filter((n) => n.id !== id),
     relationships: (scenario.relationships ?? []).filter((r) => r.from !== id && r.to !== id),
   };
