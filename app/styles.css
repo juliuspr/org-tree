@@ -1,0 +1,124 @@
+:root {
+  color-scheme: light;
+  --bg: #f6f6f3;
+  --panel: #ffffff;
+  --ink: #1d232b;
+  --muted: #5e6873;
+  --border: #c9ced4;
+  --accent: #2f5d8a;
+  --error-bg: #fdecec;
+  --error-ink: #8a1f1f;
+
+  --role: #e8f0fa;
+  --role-stroke: #2f5d8a;
+  --unit: #eef6ea;
+  --unit-stroke: #3d7a3a;
+  --body: #fbf1e2;
+  --body-stroke: #a0661c;
+  --stakeholder: #f3ecf8;
+  --stakeholder-stroke: #6d4a8a;
+
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+}
+
+* { box-sizing: border-box; }
+
+html, body { margin: 0; height: 100%; }
+
+#app { display: flex; flex-direction: column; height: 100%; }
+
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.6rem 1rem;
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+}
+.topbar h1 { margin: 0; font-size: 1.1rem; }
+.back { color: var(--accent); text-decoration: none; }
+.back:hover { text-decoration: underline; }
+
+/* Scenario picker */
+.picker { max-width: 44rem; width: 100%; margin: 2rem auto; padding: 0 1rem; }
+.picker h2 { font-size: 1.4rem; }
+.picker-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.75rem; }
+.picker-card {
+  display: grid;
+  gap: 0.25rem;
+  padding: 1rem 1.2rem;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: inherit;
+  text-decoration: none;
+}
+.picker-card:hover, .picker-card:focus-visible { border-color: var(--accent); }
+.picker-name { font-weight: 600; font-size: 1.1rem; }
+.picker-description { color: var(--ink); }
+.picker-changed { color: var(--muted); font-size: 0.85rem; }
+
+/* Canvas */
+.canvas-wrap { position: relative; flex: 1; min-height: 0; }
+.canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.canvas.panning { cursor: grabbing; }
+
+.canvas-controls {
+  position: absolute;
+  right: 1rem;
+  bottom: 1rem;
+  display: flex;
+  gap: 0.4rem;
+}
+.canvas-controls button {
+  min-width: 2.2rem;
+  padding: 0.4rem 0.7rem;
+  font: inherit;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  cursor: pointer;
+}
+.canvas-controls button:hover { border-color: var(--accent); }
+
+.messages { position: absolute; top: 1rem; left: 1rem; right: 1rem; pointer-events: none; }
+.messages > * { pointer-events: auto; }
+.error {
+  margin: 0;
+  max-width: 40rem;
+  padding: 0.6rem 0.9rem;
+  background: var(--error-bg);
+  color: var(--error-ink);
+  border: 1px solid currentColor;
+  border-radius: 6px;
+}
+.error p { margin: 0 0 0.3rem; }
+.error ul { margin: 0; padding-left: 1.2rem; }
+
+/* Relationships */
+.rel { fill: none; }
+.rel-line { stroke: #8a939c; stroke-width: 1.5; }
+
+/* Nodes */
+.node .shape, .node .shape-inner { stroke-width: 1.5; }
+.node text { text-anchor: middle; pointer-events: none; }
+.node-name { font-size: 13px; font-weight: 600; fill: var(--ink); }
+.node-kind { font-size: 9px; letter-spacing: 0.06em; text-transform: uppercase; fill: var(--muted); }
+
+.node-role .shape { fill: var(--role); stroke: var(--role-stroke); }
+.node-unit .shape { fill: var(--unit); stroke: var(--unit-stroke); }
+.node-unit .shape-inner { fill: none; stroke: var(--unit-stroke); stroke-width: 0.75; }
+.node-body .shape { fill: var(--body); stroke: var(--body-stroke); }
+.node-stakeholder .shape { fill: var(--stakeholder); stroke: var(--stakeholder-stroke); stroke-dasharray: 5 3; }
+
+.body-type rect { fill: var(--body-stroke); }
+.body-type text { font-size: 10px; font-weight: 600; fill: #fff; }

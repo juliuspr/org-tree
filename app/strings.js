@@ -6,16 +6,16 @@
 
 const en = {
   appTitle: 'Org Tree',
+  locale: 'en-GB',
 
   // Scenario picker
   'picker.title': 'Scenarios',
   'picker.empty': 'No Scenarios yet.',
   'picker.lastChanged': ({ date }) => `Last changed ${date}`,
-  'picker.open': 'Open',
   'picker.loadFailed': ({ message }) => `Could not load Scenarios: ${message}`,
 
   // Scenario view
-  'scenario.back': 'All Scenarios',
+  'scenario.back': '← All Scenarios',
   'scenario.loadFailed': ({ message }) => `Could not load Scenario: ${message}`,
   'scenario.invalid': 'This Scenario has errors:',
   'canvas.fit': 'Fit to screen',
