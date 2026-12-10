@@ -156,8 +156,8 @@ test('the Tables view has a tab for each table, in the address, and shows the on
   const container = h('div');
   const view = showTables({ session: fakeSession(), container, topbar: h('header'), params: { view: 'load' } });
   const tabs = dom.find(container, (el) => el.attrs.role === 'tab');
-  assert.deepEqual(tabs.map((tab) => tab.attrs.href), ['#/scenario/now/tables?view=ledger', '#/scenario/now/tables?view=load', '#/scenario/now/tables?view=roles']);
-  assert.deepEqual(tabs.map((tab) => tab.attrs['aria-selected']), ['false', 'true', 'false']);
+  assert.deepEqual(tabs.map((tab) => tab.attrs.href), ['#/scenario/now/tables?view=ledger', '#/scenario/now/tables?view=load', '#/scenario/now/tables?view=matrix', '#/scenario/now/tables?view=roles']);
+  assert.deepEqual(tabs.map((tab) => tab.attrs['aria-selected']), ['false', 'true', 'false', 'false']);
   assert.match(dom.textOf(container), /Studieleder load: one row per Studieleder/);
   view.destroy();
 });

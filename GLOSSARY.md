@@ -153,6 +153,10 @@ _Avoid_: Programme list
 The table with one row per Studieleder: its students, FTE share, share per student, how many Nodes it deals with in each category, its Studieplaner (Programmes) and Undervisere, its communication overhead (the Nodes it deals with plus its Undervisere) and its share per unit of overhead. A Studieleder deals with every Node connected, in either direction, to it or to its Programmes (through a Programme group too). Sortable by any column.
 _Avoid_: Workload table
 
+**Dependency matrix**:
+The table with the Programmes down (under their Studieleder) and every Studieleder, Programutvalg, Fagkontakt and Programkontakt across. A filled cell is a Responsible for; clicking a cell adds or removes it. A Studieleder or Programutvalg is one per Programme, so a click on another replaces it; a Fagkontakt or Programkontakt can be one of several. A click on a Programme in a Programme group acts on the Programme group's Responsible for.
+_Avoid_: Pivot, grid
+
 **Role sheet**:
 The page of the Tables view that shows one Studieleder, Fagkontakt or Programkontakt Role: its figures, its Programmes and everyone it deals with, grouped by category with the Relationship that connects them. Removing a Programme there removes only that Role's Responsible for.
 _Avoid_: Role card

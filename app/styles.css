@@ -647,3 +647,10 @@ a.link:hover, .t button.link:hover { text-decoration: underline; }
 .who h5 { margin: 0 0 0.2rem; font-size: 0.8rem; color: var(--muted); text-transform: uppercase; }
 .who ul { margin: 0; padding-left: 1rem; }
 .who .muted { color: var(--muted); }
+
+/* Dependency matrix (#34). */
+.matrix th.n { text-align: center; max-width: 7rem; }
+.matrix td.n { text-align: center; }
+.matrix td.on { background: var(--role); }
+.t button.cell { font: inherit; min-width: 2.5rem; min-height: 1.4rem; background: none; border: 1px solid transparent; cursor: pointer; color: inherit; }
+.t button.cell:hover, .t button.cell:focus-visible { border-color: var(--accent); background: #fff; }
