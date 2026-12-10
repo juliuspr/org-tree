@@ -102,6 +102,8 @@ export async function showPicker(container) {
             t('picker.lastChanged', { date: dateFormat.format(new Date(lastChanged)) }),
           ),
       ),
+      // The Tables view is a prototype page for now (app/prototype-tables-live.html).
+      h('a', { class: 'picker-tables', href: `prototype-tables-live.html?scenario=${encodeURIComponent(id)}` }, t('picker.tables')),
       editable &&
         h(
           'div',

@@ -11,6 +11,7 @@ const en = {
   // Scenario picker
   'picker.title': 'Scenarios',
   'picker.empty': 'No Scenarios yet.',
+  'picker.tables': 'Tables',
   'picker.lastChanged': ({ date }) => `Last changed ${date}`,
   'picker.loadFailed': ({ message }) => `Could not load Scenarios: ${message}`,
 
