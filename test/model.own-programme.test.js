@@ -16,11 +16,12 @@ const scenario = {
   relationships: [],
   signals: [],
 };
+const byId = new Map(scenario.nodes.map((n) => [n.id, n]));
 
 test('a Programme group and its own Programme are a pair, in either order; others are not', () => {
-  assert.equal(isGroupAndOwnProgramme(scenario, 'n-g', 'n-ba'), true);
-  assert.equal(isGroupAndOwnProgramme(scenario, 'n-ba', 'n-g'), true);
-  assert.equal(isGroupAndOwnProgramme(scenario, 'n-g', 'n-jazz'), false);
-  assert.equal(isGroupAndOwnProgramme(scenario, 'n-pu', 'n-g'), false);
-  assert.equal(isGroupAndOwnProgramme(scenario, 'n-odd', 'n-jazz'), false, 'group must name a Programme group');
+  assert.equal(isGroupAndOwnProgramme(byId, 'n-g', 'n-ba'), true);
+  assert.equal(isGroupAndOwnProgramme(byId, 'n-ba', 'n-g'), true);
+  assert.equal(isGroupAndOwnProgramme(byId, 'n-g', 'n-jazz'), false);
+  assert.equal(isGroupAndOwnProgramme(byId, 'n-pu', 'n-g'), false);
+  assert.equal(isGroupAndOwnProgramme(byId, 'n-odd', 'n-jazz'), false, 'group must name a Programme group');
 });

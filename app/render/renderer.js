@@ -94,7 +94,7 @@ function drawOverlays(scenario, layout, byId) {
     const n = seen.get(pair) ?? 0;
     seen.set(pair, n + 1);
     const bend = (n % 2 ? -1 : 1) * (28 + 22 * Math.floor(n / 2)) * (r.from < r.to ? 1 : -1);
-    const nested = isGroupAndOwnProgramme(scenario, r.from, r.to);
+    const nested = isGroupAndOwnProgramme(byId, r.from, r.to);
     const { d, mid } = curve(a, b, bend, boxSize(layout, r.from), boxSize(layout, r.to), nested);
     const label = r.type === 'membership' && r.function ? t(`function.${r.function}`) : null;
     group.append(

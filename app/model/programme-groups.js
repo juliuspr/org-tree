@@ -8,9 +8,12 @@ export function programmesOf(scenario, groupId) {
   return (scenario.nodes ?? []).filter((n) => n.kind === 'programme' && n.group === groupId);
 }
 
-/** Whether the Nodes `a` and `b` are, in either order, a Programme group and one of its own Programmes. */
-export function isGroupAndOwnProgramme(scenario, a, b) {
-  const byId = new Map((scenario.nodes ?? []).map((n) => [n.id, n]));
+/**
+ * Whether the Nodes `a` and `b` are, in either order, a Programme group and
+ * one of its own Programmes. `byId` is a Map of the Scenario's Nodes by id,
+ * built once by the caller.
+ */
+export function isGroupAndOwnProgramme(byId, a, b) {
   const owns = (group, programme) =>
     byId.get(group)?.kind === 'programme_group' && byId.get(programme)?.kind === 'programme' && byId.get(programme).group === group;
   return owns(a, b) || owns(b, a);
