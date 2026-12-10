@@ -12,7 +12,11 @@ async function request(path, options) {
   if (isReadOnly() && (options?.method ?? 'GET') !== 'GET') throw new Error(t('readOnly.refused'));
   const res = await fetch(path, options);
   const body = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(body.error ?? `${res.status} ${res.statusText}`);
+  if (!res.ok) {
+    // `status` and `body` let callers tell a conflict (409) or invalid data
+    // (422, with body.errors) from other failures.
+    throw Object.assign(new Error(body.error ?? `${res.status} ${res.statusText}`), { status: res.status, body });
+  }
   return body;
 }
 
@@ -54,4 +58,18 @@ export function updateScenario(id, { name, description }) {
 /** Delete a Scenario and its data. */
 export function deleteScenario(id) {
   return request(`/api/scenarios/${encodeURIComponent(id)}`, { method: 'DELETE' });
+}
+
+/**
+ * Write one Scenario file (nodes, relationships or signals), based on the
+ * file's version token from when it was read (null for a missing file).
+ * Resolves to { version }, the new token. Fails with status 409 (the file
+ * changed meanwhile; body.current is the file now) or 422 (the Scenario
+ * would be invalid; body.errors lists readable messages).
+ */
+export function writeScenarioFile(id, file, content, version) {
+  return request(
+    `/api/scenarios/${encodeURIComponent(id)}/files/${encodeURIComponent(file)}`,
+    json('PUT', { version, content }),
+  );
 }

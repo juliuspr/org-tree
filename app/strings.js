@@ -98,6 +98,25 @@ const en = {
   'write.conflict': ({ file }) =>
     `The ${file} file changed since it was read. Reload to get the latest data.`,
   'write.invalid': 'The change was not saved because it would make the Scenario invalid:',
+
+  // Editing Nodes (toolbar and side panel)
+  'edit.toolbar': 'Add a Node',
+  'edit.add': ({ kind }) => `+ ${kind}`,
+  'edit.newName': ({ kind }) => `New ${kind}`,
+  'edit.firstBodyType': 'This Scenario has no Body types yet. Name the first one (e.g. Komité):',
+  'edit.panel': 'Node details',
+  'edit.close': 'Close',
+  'edit.delete': 'Delete Node',
+  'edit.confirmDelete': ({ name, count }) =>
+    count === 0
+      ? `Delete "${name}"?`
+      : `Delete "${name}" and its ${count} Relationship${count === 1 ? '' : 's'}?`,
+  'edit.newBodyType': 'New Body type',
+  'edit.addBodyType': 'Add',
+  'edit.openLink': 'Open link',
+  'edit.dismiss': 'Dismiss',
+  'edit.conflict':
+    'The data changed on disk since this page read it, so your last change was not saved. The latest data is now shown.',
 };
 
 const dictionaries = { en };

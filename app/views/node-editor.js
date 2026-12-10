@@ -1,0 +1,250 @@
+// Editing Nodes: a toolbar to add a Role, Unit, Body or Stakeholder, click a
+// Node to select it, and a side panel to edit the selected Node's fields.
+// Every change goes through the Scenario session, which saves it at once.
+// Only wired when the page is not read-only.
+import { h } from '../dom.js';
+import { NODE_KINDS, addBodyType, addNode, removeNode, updateNode } from '../model/index.js';
+import { t } from '../strings.js';
+
+const CLICK_SLOP = 4; // px the pointer may move and still count as a click
+
+/**
+ * @param {{
+ *   session: ReturnType<import('../scenario-session.js').createScenarioSession>,
+ *   svg: SVGSVGElement,          the canvas; Nodes carry data-id
+ *   toolbarHost: Element,        where the add buttons go
+ *   panelHost: Element,          where the side panel goes
+ *   onSelect: (id|null) => void, selection changed (to redraw the highlight)
+ * }} options
+ * Returns { refresh(scenario), selected, destroy() }.
+ */
+export function createNodeEditor({ session, svg, toolbarHost, panelHost, onSelect }) {
+  let selectedId = null;
+  let panel = null;
+
+  toolbarHost.append(
+    h(
+      'div',
+      { class: 'node-toolbar edit-only', role: 'toolbar', 'aria-label': t('edit.toolbar') },
+      ...NODE_KINDS.map((kind) =>
+        h('button', { type: 'button', onclick: () => add(kind) }, t('edit.add', { kind: t(`kind.${kind}`) })),
+      ),
+    ),
+  );
+
+  function add(kind) {
+    let scenario = session.scenario;
+    if (kind === 'body' && scenario.bodyTypes.length === 0) {
+      const bodyType = prompt(t('edit.firstBodyType'));
+      if (!bodyType?.trim()) return;
+      scenario = addBodyType(scenario, bodyType);
+    }
+    const added = addNode(scenario, { kind, name: t('edit.newName', { kind: t(`kind.${kind}`) }) });
+    session.commit(added.scenario);
+    select(added.node.id);
+    panel?.focusName();
+  }
+
+  function select(id) {
+    if (id === selectedId) return;
+    selectedId = id;
+    panel?.element.remove();
+    panel = null;
+    const node = session.scenario.nodes.find((n) => n.id === id);
+    if (node) {
+      panel = nodePanel(node, session.scenario, {
+        change: (changes) => session.commit(updateNode(session.scenario, selectedId, changes)),
+        addBodyType: (bodyType) => {
+          const value = bodyType.trim();
+          session.commit(updateNode(addBodyType(session.scenario, value), selectedId, { bodyType: value }));
+        },
+        remove: () => remove(selectedId),
+        close: () => select(null),
+      });
+      panelHost.append(panel.element);
+    } else {
+      selectedId = null;
+    }
+    onSelect(selectedId);
+  }
+
+  function remove(id) {
+    const scenario = session.scenario;
+    const node = scenario.nodes.find((n) => n.id === id);
+    const count = scenario.relationships.filter((r) => r.from === id || r.to === id).length;
+    if (!confirm(t('edit.confirmDelete', { name: node.name, count }))) return;
+    select(null);
+    session.commit(removeNode(scenario, id));
+  }
+
+  // Click a Node to select it, the background to deselect. Panning captures
+  // the pointer, so the click target is not reliable: remember what was
+  // under the pointer when it went down, and ignore drags.
+  let down = null;
+  const onPointerDown = (event) => {
+    down = { id: event.target.closest?.('[data-id]')?.dataset.id ?? null, x: event.clientX, y: event.clientY };
+  };
+  const onClick = (event) => {
+    if (!down) return;
+    const moved = Math.hypot(event.clientX - down.x, event.clientY - down.y);
+    if (moved <= CLICK_SLOP) select(down.id);
+    down = null;
+  };
+  const onKey = (event) => {
+    if (event.key === 'Escape' && selectedId && !event.target.closest?.('dialog')) select(null);
+  };
+  svg.addEventListener('pointerdown', onPointerDown);
+  svg.addEventListener('click', onClick);
+  addEventListener('keydown', onKey);
+
+  return {
+    /** Bring the panel up to date with `scenario` (after a save, reload or undo of a refused edit). */
+    refresh(scenario) {
+      const node = scenario.nodes.find((n) => n.id === selectedId);
+      if (!node) select(null);
+      else panel?.update(node, scenario);
+    },
+    get selected() {
+      return selectedId;
+    },
+    destroy() {
+      svg.removeEventListener('pointerdown', onPointerDown);
+      svg.removeEventListener('click', onClick);
+      removeEventListener('keydown', onKey);
+    },
+  };
+}
+
+let nextPanel = 0;
+
+/**
+ * The side panel for one Node. Fields save when they change (on blur or
+ * Enter), not on every keystroke. Returns { element, update, focusName }.
+ */
+function nodePanel(node, scenario, actions) {
+  const n = ++nextPanel;
+  const fields = []; // { input, read: (node) => value }
+  const field = (label, input, read, hint) => {
+    input.id = `node-${n}-${fields.length}`;
+    fields.push({ input, read });
+    return h('div', { class: 'field' }, h('label', { for: input.id }, label), input, hint);
+  };
+
+  const text = (name, read, { multiline = false, type = 'text' } = {}) => {
+    const input = multiline ? h('textarea', { name, rows: 3 }) : h('input', { name, type, autocomplete: 'off', required: true });
+    input.addEventListener('change', () => actions.change({ [name]: input.value }));
+    return field(t(`field.${name}`), input, read);
+  };
+
+  const number = (name, step) => {
+    const input = h('input', { name, type: 'number', min: 0, step, inputmode: 'decimal' });
+    input.addEventListener('change', () =>
+      actions.change({ [name]: input.value === '' ? undefined : Number(input.value) }),
+    );
+    return field(t(`field.${name}`), input, (node) => node[name] ?? '');
+  };
+
+  // Job description or Mandate: text and/or link, saved together.
+  const documentFields = (name) => {
+    const textInput = h('textarea', { name: `${name}-text`, rows: 4 });
+    const urlInput = h('input', {
+      name: `${name}-url`,
+      type: 'url',
+      placeholder: 'https://',
+      autocomplete: 'off',
+      autocorrect: 'off',
+      autocapitalize: 'none',
+      spellcheck: 'false',
+    });
+    const save = () => actions.change({ [name]: { text: textInput.value, url: urlInput.value } });
+    textInput.addEventListener('change', save);
+    urlInput.addEventListener('change', save);
+    const link = h('a', { target: '_blank', rel: 'noopener noreferrer' }, t('edit.openLink'));
+    fields.push({ input: link, read: (node) => node[name]?.url ?? '', link: true });
+    return h(
+      'fieldset',
+      {},
+      h('legend', {}, t(`field.${name}`)),
+      field(t('field.text'), textInput, (node) => node[name]?.text ?? ''),
+      field(t('field.url'), urlInput, (node) => node[name]?.url ?? '', link),
+    );
+  };
+
+  const bodyTypeFields = () => {
+    const select = h('select', { name: 'bodyType' });
+    select.addEventListener('change', () => actions.change({ bodyType: select.value }));
+    fields.push({ input: select, read: (node) => node.bodyType ?? '', options: true });
+    const newType = h('input', { name: 'newBodyType', type: 'text', autocomplete: 'off', placeholder: t('edit.newBodyType') });
+    newType.id = `node-${n}-new-body-type`;
+    const addType = (event) => {
+      event.preventDefault();
+      if (!newType.value.trim()) return;
+      actions.addBodyType(newType.value);
+      newType.value = '';
+    };
+    return h(
+      'div',
+      {},
+      field(t('field.bodyType'), select, (node) => node.bodyType ?? ''),
+      h(
+        'form',
+        { class: 'inline-add', onsubmit: addType },
+        h('label', { for: newType.id, class: 'visually-hidden' }, t('edit.newBodyType')),
+        newType,
+        h('button', { type: 'submit' }, t('edit.addBodyType')),
+      ),
+    );
+  };
+
+  const kindFields = {
+    role: () => [number('fte', 'any'), number('headcount', 1), documentFields('jobDescription')],
+    body: () => [bodyTypeFields(), documentFields('mandate')],
+  };
+
+  const heading = h('h2', {}, t(`kind.${node.kind}`));
+  const element = h(
+    'aside',
+    { class: 'side-panel edit-only', 'aria-label': t('edit.panel') },
+    h(
+      'header',
+      {},
+      heading,
+      h('button', { type: 'button', class: 'close', onclick: actions.close, 'aria-label': t('edit.close'), title: t('edit.close') }, '×'),
+    ),
+    h(
+      'div',
+      { class: 'fields' },
+      text('name', (node) => node.name ?? ''),
+      text('description', (node) => node.description ?? '', { multiline: true }),
+      ...(kindFields[node.kind]?.() ?? []),
+    ),
+    h('button', { type: 'button', class: 'danger', onclick: actions.remove }, t('edit.delete')),
+  );
+
+  function update(node, scenario) {
+    for (const { input, read, options, link } of fields) {
+      const value = read(node);
+      if (link) {
+        input.hidden = value === '';
+        input.href = value || '#';
+        continue;
+      }
+      if (options) {
+        const values = scenario.bodyTypes.includes(value) || value === '' ? scenario.bodyTypes : [value, ...scenario.bodyTypes];
+        input.replaceChildren(...values.map((v) => h('option', { value: v }, v)));
+      }
+      if (input !== document.activeElement) input.value = value;
+    }
+  }
+  update(node, scenario);
+
+  return {
+    element,
+    update,
+    focusName() {
+      const name = fields[0].input;
+      name.focus();
+      name.select();
+    },
+  };
+}

@@ -10,7 +10,7 @@ const H = NODE_HEIGHT;
 
 /**
  * Draw `scenario` into the SVG group `layer`, replacing its contents.
- * `view` is reserved for view state (selection, toggles) in later tickets.
+ * `view` is view state: `selected` is the id of the selected Node, if any.
  * Returns the layout used, so callers can find Node positions.
  */
 export function renderScenario(layer, scenario, view = {}) {
@@ -24,7 +24,7 @@ export function renderScenario(layer, scenario, view = {}) {
 
   const nodes = s('g', { class: 'nodes' });
   for (const [id, { x, y }] of layout.positions) {
-    nodes.append(drawNode(byId.get(id), x, y));
+    nodes.append(drawNode(byId.get(id), x, y, { selected: id === view.selected }));
   }
 
   layer.replaceChildren(lines, nodes);
@@ -39,19 +39,19 @@ function elbow(child, parent) {
   return `M${child.x},${top} V${mid} H${parent.x} V${bottom}`;
 }
 
-function drawNode(node, x, y) {
+function drawNode(node, x, y, { selected = false } = {}) {
   const kindLabel = t(`kind.${node.kind}`);
   const tag = node.kind === 'body' && node.bodyType;
   return s(
     'g',
     {
-      class: `node node-${node.kind}`,
+      class: `node node-${node.kind}${selected ? ' selected' : ''}`,
       transform: `translate(${x},${y})`,
       'data-id': node.id,
     },
     s('title', {}, tag ? `${kindLabel} (${node.bodyType}): ${node.name}` : `${kindLabel}: ${node.name}`),
     SHAPES[node.kind]?.() ?? SHAPES.role(),
-    s('text', { class: 'node-name', y: tag ? 6 : 0, 'dominant-baseline': 'middle' }, truncate(node.name, 22)),
+    s('text', { class: 'node-name', y: tag ? 6 : 0, 'dominant-baseline': 'middle' }, truncate(String(node.name ?? ''), 22)),
     s('text', { class: 'node-kind', y: H / 2 - 9, 'dominant-baseline': 'middle' }, kindLabel),
     tag && bodyTypeTag(node.bodyType),
   );
@@ -79,7 +79,7 @@ const SHAPES = {
 };
 
 function bodyTypeTag(bodyType) {
-  const label = truncate(bodyType, 16);
+  const label = truncate(String(bodyType), 16);
   const width = label.length * 6.4 + 14;
   return s(
     'g',
