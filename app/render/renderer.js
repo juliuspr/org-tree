@@ -6,7 +6,7 @@ import { t } from '../strings.js';
 import { focusGroup, groupDecorations } from './groups.js';
 import { arrowCurve } from './geometry.js';
 import { boxSize, FRAME_TITLE, layoutScenario, NODE_HEIGHT, NODE_WIDTH } from './layout.js';
-import { RELATIONSHIP_TYPES, findPathway, nodeType } from '../model/index.js';
+import { RELATIONSHIP_TYPES, findPathway, isGroupAndOwnProgramme, nodeType } from '../model/index.js';
 import { drawPathways } from './pathway.js';
 
 const W = NODE_WIDTH;
@@ -94,7 +94,8 @@ function drawOverlays(scenario, layout, byId) {
     const n = seen.get(pair) ?? 0;
     seen.set(pair, n + 1);
     const bend = (n % 2 ? -1 : 1) * (28 + 22 * Math.floor(n / 2)) * (r.from < r.to ? 1 : -1);
-    const { d, mid } = curve(a, b, bend, boxSize(layout, r.from), boxSize(layout, r.to));
+    const nested = isGroupAndOwnProgramme(scenario, r.from, r.to);
+    const { d, mid } = curve(a, b, bend, boxSize(layout, r.from), boxSize(layout, r.to), nested);
     const label = r.type === 'membership' && r.function ? t(`function.${r.function}`) : null;
     group.append(
       s(
@@ -125,10 +126,11 @@ function describe(r, byId) {
 /**
  * A quadratic curve between two Node centres, bent sideways by `bend` px and
  * trimmed to the edges of the boxes `sizeA` and `sizeB` (a Node, or a
- * Programme group's frame) so the arrowhead is visible.
+ * Programme group's frame) so the arrowhead is visible. `nested`: the boxes
+ * are a frame and one of its own Programmes.
  */
-function curve(a, b, bend, sizeA, sizeB) {
-  const { start, control, end, mid } = arrowCurve(a, sizeA, b, sizeB, bend);
+function curve(a, b, bend, sizeA, sizeB, nested) {
+  const { start, control, end, mid } = arrowCurve(a, sizeA, b, sizeB, bend, { nested });
   return { d: `M${start.x},${start.y} Q${control.x},${control.y} ${end.x},${end.y}`, mid };
 }
 

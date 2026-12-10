@@ -34,7 +34,17 @@ test('an arrow from a wide frame to a neighbour stays outside both boxes, howeve
 });
 
 test('an arrow leaves each box at its edge, a margin outside it', () => {
-  const curve = arrowCurve(frameCentre, FRAME, { x: 416, y: 0 }, NODE, 44, 3);
-  assert.ok(Math.abs(curve.start.x - (FRAME.width / 2 + 3)) < 1e-9);
-  assert.ok(Math.abs(curve.end.x - (416 - NODE.width / 2 - 3)) < 1e-9);
+  // On the box's outline grown by the margin: as far out as that on one axis, no further on the other.
+  const onOutline = (p, centre, size, margin) => {
+    const fx = Math.abs(p.x - centre.x) / (size.width / 2 + margin);
+    const fy = Math.abs(p.y - centre.y) / (size.height / 2 + margin);
+    return Math.abs(Math.max(fx, fy) - 1) < 1e-9;
+  };
+  const neighbour = { x: 416, y: 0 };
+  for (const bend of [-44, 0, 44]) {
+    const curve = arrowCurve(frameCentre, FRAME, neighbour, NODE, bend, { margin: 3 });
+    assert.ok(onOutline(curve.start, frameCentre, FRAME, 3), `bend ${bend}: start ${JSON.stringify(curve.start)}`);
+    assert.ok(curve.start.x > FRAME.width / 2, `bend ${bend}: starts on the frame's side facing the neighbour`);
+    assert.ok(onOutline(curve.end, neighbour, NODE, 3), `bend ${bend}: end ${JSON.stringify(curve.end)}`);
+  }
 });

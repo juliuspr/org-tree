@@ -15,26 +15,34 @@ export function toEdge(centre, size, toward, margin = 2) {
 
 /**
  * A quadratic curve from the box centred at `a` (of `sizeA`) to the one at
- * `b` (of `sizeB`), bent sideways by `bend` px. It starts and ends at the
- * boxes' edges, `margin` px outside them, where the line between their
- * centres crosses them; the bend is taken from there, so a wide frame's curve
- * does not loop back into it. When one box holds the other (a Programme
- * group's frame and one of its Programmes), the curve runs straight up and
- * down between the inner box's top and the outer box's top edge, across the
- * frame's title strip. Returns { start, control, end, mid }, `mid` being the
- * curve's midpoint.
+ * `b` (of `sizeB`), bent sideways by `bend` px. The bend is taken from where
+ * the line between the centres crosses the boxes' edges, so a wide frame's
+ * curve does not loop back into it; each end is then trimmed to its box's
+ * edge, `margin` px outside it, on the way to the bend, so arrows bent
+ * opposite ways keep apart. With `nested` (the arrow joins a Programme
+ * group's frame and one of its own Programmes, which the frame holds), the
+ * curve runs straight up and down between the Programme's top and the frame's
+ * top edge, across the frame's title strip. Returns { start, control, end,
+ * mid }, `mid` being the curve's midpoint.
  */
-export function arrowCurve(a, sizeA, b, sizeB, bend, margin = 2) {
-  let start = toEdge(a, sizeA, b, margin);
-  let end = toEdge(b, sizeB, a, margin);
-  if (holds(a, sizeA, b, sizeB)) [start, end] = nested(a, sizeA, b, sizeB, margin);
-  else if (holds(b, sizeB, a, sizeA)) [end, start] = nested(b, sizeB, a, sizeA, margin);
-  const dx = end.x - start.x;
-  const dy = end.y - start.y;
-  const length = Math.hypot(dx, dy) || 1;
-  const control = { x: (start.x + end.x) / 2 - (dy / length) * bend, y: (start.y + end.y) / 2 + (dx / length) * bend };
+export function arrowCurve(a, sizeA, b, sizeB, bend, { margin = 2, nested: isNested = false } = {}) {
+  let start;
+  let end;
+  if (isNested && holds(a, sizeA, b, sizeB)) [start, end] = nested(a, sizeA, b, sizeB, margin);
+  else if (isNested && holds(b, sizeB, a, sizeA)) [end, start] = nested(b, sizeB, a, sizeA, margin);
+  const control = bent(start ?? toEdge(a, sizeA, b, margin), end ?? toEdge(b, sizeB, a, margin), bend);
+  start ??= toEdge(a, sizeA, control, margin);
+  end ??= toEdge(b, sizeB, control, margin);
   const mid = { x: (start.x + 2 * control.x + end.x) / 4, y: (start.y + 2 * control.y + end.y) / 4 };
   return { start, control, end, mid };
+}
+
+/** The control point of a curve from `p` to `q`: their midpoint, moved `bend` px sideways. */
+function bent(p, q, bend) {
+  const dx = q.x - p.x;
+  const dy = q.y - p.y;
+  const length = Math.hypot(dx, dy) || 1;
+  return { x: (p.x + q.x) / 2 - (dy / length) * bend, y: (p.y + q.y) / 2 + (dx / length) * bend };
 }
 
 /** Whether the box centred at `outer` (of `outerSize`) holds the whole box at `inner`. */

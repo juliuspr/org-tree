@@ -21,13 +21,13 @@ for (const x of [-196, 0, 196]) {
   const programme = { x, y: 0 };
   test(`an arrow between a frame and its Programme at x = ${x} runs from the frame's top edge to the Programme's top, either way`, () => {
     for (const bend of [-44, 0, 28]) {
-      const down = arrowCurve(frameCentre, FRAME, programme, NODE, bend);
+      const down = arrowCurve(frameCentre, FRAME, programme, NODE, bend, { nested: true });
       assert.equal(down.start.x, x);
       assert.equal(down.start.y, FRAME_TOP - 2);
       assert.equal(down.end.x, x);
       assert.equal(down.end.y, -NODE.height / 2 - 2);
       assert.ok(down.end.y - down.start.y >= 30, 'long enough to read');
-      const up = arrowCurve(programme, NODE, frameCentre, FRAME, bend);
+      const up = arrowCurve(programme, NODE, frameCentre, FRAME, bend, { nested: true });
       assert.deepEqual([up.start, up.end], [down.end, down.start]);
       for (let i = 0; i <= 100; i++) assert.ok(!inside(point(down, i / 100), programme, NODE), 'stays out of the Programme');
     }

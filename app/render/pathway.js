@@ -6,7 +6,7 @@
 // Pathway Hop by Hop: `shown` limits how many Hops are drawn and `current`
 // highlights one.
 import { s } from '../dom.js';
-import { classifyHops, endPoint, entryPoint } from '../model/index.js';
+import { classifyHops, endPoint, entryPoint, isGroupAndOwnProgramme } from '../model/index.js';
 import { t } from '../strings.js';
 import { arrowCurve } from './geometry.js';
 import { boxSize } from './layout.js';
@@ -42,7 +42,7 @@ export function drawPathway(scenario, layout, pathway, { shown = Infinity, curre
     seen.set(pair, n + 1);
     const side = variant % 2 ? -1 : 1;
     const bend = side * (44 + 20 * n + 14 * variant) * (hop.from < hop.to ? 1 : -1);
-    const { d, mid } = hop.from === hop.to ? loop(a, size(hop.from)) : curve(a, b, bend, size(hop.from), size(hop.to));
+    const { d, mid } = hop.from === hop.to ? loop(a, size(hop.from)) : curve(a, b, bend, size(hop.from), size(hop.to), isGroupAndOwnProgramme(scenario, hop.from, hop.to));
     const classes = ['hop', hop.offStructure ? 'hop-off' : 'hop-on', hop.index === current ? 'hop-current' : ''];
     const title = [
       `${t('pathway.hop', { n: hop.index + 1 })}: ${name(hop.from)} → ${name(hop.to)}`,
@@ -130,9 +130,12 @@ function hopMarkers() {
   );
 }
 
-/** A quadratic curve between two centres, bent by `bend`, trimmed to the edges of boxes of `sizeA` and `sizeB`. */
-function curve(a, b, bend, sizeA, sizeB) {
-  const { start, control, end, mid } = arrowCurve(a, sizeA, b, sizeB, bend, 3);
+/**
+ * A quadratic curve between two centres, bent by `bend`, trimmed to the edges
+ * of boxes of `sizeA` and `sizeB`. `nested`: a frame and one of its own Programmes.
+ */
+function curve(a, b, bend, sizeA, sizeB, nested) {
+  const { start, control, end, mid } = arrowCurve(a, sizeA, b, sizeB, bend, { margin: 3, nested });
   return { d: `M${start.x},${start.y} Q${control.x},${control.y} ${end.x},${end.y}`, mid };
 }
 
