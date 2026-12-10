@@ -534,8 +534,18 @@
       "name": "IJ/Folkemusikk/FRI-",
       "bodyType": "Ledergruppe",
       "position": {
-        "x": -2509,
-        "y": 383
+        "x": -2497,
+        "y": 371
+      }
+    },
+    {
+      "id": "n-evpxhu",
+      "kind": "body",
+      "name": "Pedagogiske emner",
+      "bodyType": "Ledergruppe",
+      "position": {
+        "x": -2886,
+        "y": 349
       }
     },
     {
