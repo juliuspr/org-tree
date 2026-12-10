@@ -144,13 +144,84 @@ In the page, a Node's side panel shows its Line and its other Relationships. "Se
 
 ## Signals: `signals.json`
 
-Signals and their Pathways. Until Signals are built, an empty list is fine:
+Signals and their Pathways. A Scenario without Signals has `{ "signals": [] }`.
 
 ```json
-{ "signals": [] }
+{
+  "signals": [
+    {
+      "id": "s-klage-undervisning",
+      "name": "Student complaint about teaching",
+      "description": "A student is unhappy with how a course is taught.",
+      "frequency": "~200/year",
+      "pathways": [
+        {
+          "id": "p-klage-som-i-dag",
+          "name": "as it is",
+          "outcome": "lost",
+          "hops": [
+            { "from": "n-studenter", "to": "n-radgiver", "channel": "email",
+              "note": "Sent to a Rådgiver the student happens to know" },
+            { "from": "n-radgiver", "to": "n-studieleder", "channel": "verbal" },
+            { "from": "n-studieleder", "to": "n-dekan", "channel": "email" }
+          ]
+        },
+        {
+          "id": "p-klage-tiltenkt",
+          "name": "as intended",
+          "outcome": "decided",
+          "hops": [
+            { "from": "n-studenter", "to": "n-studieavdelingen", "channel": "form" },
+            { "from": "n-studieavdelingen", "to": "n-studieleder", "channel": "archive case" },
+            { "from": "n-studieleder", "to": "n-utdanningsutvalget", "channel": "meeting" }
+          ]
+        }
+      ]
+    }
+  ]
+}
 ```
 
-A Signal has `id`, `name`, optional `description` and `frequency` (free text such as `"~200/year"`), and `pathways`: a list of Pathways, each with `id`, `name`, `outcome` and an ordered list of `hops`, each Hop with `from`, `to` (Node ids), `channel` and optional `note`. This section will be expanded when Signals are implemented.
+A **Signal**:
+
+| Field         | Required | Meaning |
+| ------------- | -------- | ------- |
+| `id`          | yes      | Unique id (shared with Nodes, Relationships and Pathways). |
+| `name`        | yes      | What kind of information it is. Not blank. |
+| `description` | no       | Free text. |
+| `frequency`   | no       | Free text, e.g. `"~200/year"`. |
+| `pathways`    | no       | A list of Pathways; missing means none. |
+
+A **Pathway**:
+
+| Field     | Required | Meaning |
+| --------- | -------- | ------- |
+| `id`      | yes      | Unique id. |
+| `name`    | yes      | E.g. `"as it is"` or `"as intended"`. Not blank. |
+| `outcome` | yes      | Where the Signal ends up: `decided`, `archived`, `lost` or `unknown`. |
+| `hops`    | no       | The Hops in order; missing means none yet. |
+
+A **Hop** is one step from one Node to another:
+
+| Field     | Required | Meaning |
+| --------- | -------- | ------- |
+| `from`    | yes      | Id of the Node the information comes from. |
+| `to`      | yes      | Id of the Node it goes to. |
+| `channel` | yes      | How it moves, free text: e.g. `email`, `meeting`, `archive case`, `verbal`. `""` means not set yet (a Hop recorded in the page starts that way). |
+| `note`    | no       | Free text. |
+
+More about Pathways:
+
+- **Hops connect.** Each Hop starts at the Node where the previous Hop ended: `hops[i].from` equals `hops[i-1].to`.
+- **Entry point and End point are not stored.** The Entry point is the first Hop's `from`, the End point the last Hop's `to`. Don't add fields for them.
+- **Any two Nodes may be connected by a Hop.** A Hop between two Nodes that no Relationship connects (of any type, in either direction) is an **Off-structure Hop**: information bypassing the structure. That is allowed; it is drawn in red and dashed so it stands out.
+- **Hops are the least settled part of the format.** Keep to the fields above; the shape may be refined once real Signals are entered.
+
+In the page, the "Signals" button opens a panel listing the Signals. Choose a Signal to edit it and its Pathways; the chosen Pathway is drawn on the canvas with numbered Hops, its Entry point marked and its outcome shown at its End point. "Record Pathway" adds Hops by clicking Nodes in order: on a Pathway without Hops the first click is the Entry point, and each later click adds a Hop from the End point to the clicked Node. Each Hop's channel and note are edited in the list. Hops stay connected when they are changed:
+
+- **Removing** the first or last Hop shortens the Pathway at that end; removing a Hop in the middle joins its neighbours (the next Hop then starts where the removed one started).
+- **Moving a Hop up** visits its Node one place earlier (moving it down, one place later); the Hop's channel and note move with it.
+- **Deleting a Node** that a Pathway uses asks first, then takes the Node out of every Pathway the same way: the Hop arriving at it goes and the Hop leaving it starts from the Node before. When editing by hand, keep every Pathway connected and every Hop pointing at existing Nodes.
 
 ## Rules
 
@@ -171,6 +242,10 @@ The data is invalid, and is rejected or reported, if any of these fail:
 13. A Membership goes from a Role to a Body or a Unit.
 14. Only a Membership has a `function`, and it is one of `leader`, `secretary`, `observer`, `member`.
 15. A Relationship's `note`, if present, is text.
+16. A Signal and a Pathway have a `name` that is not blank; a Signal's `description` and `frequency`, if present, are text; `pathways` and `hops` are lists.
+17. A Pathway's `outcome` is one of `decided`, `archived`, `lost`, `unknown`.
+18. A Hop's `channel` is text (may be `""`), and its `note`, if present, is text.
+19. In each Pathway, consecutive Hops connect: each Hop starts where the previous one ended.
 
 A Node without a Line is drawn as a separate root of the tree; that is allowed.
 
@@ -195,7 +270,7 @@ The page saves every edit at once by sending the whole changed file to the serve
 2. **Validates the whole Scenario** as it would be after the write, with the rules above. If any rule fails, the write is refused (HTTP 422) with the readable messages, which the page shows, and nothing is written.
 3. **Writes the file** in one step (written to a temporary file, then renamed) as JSON indented by two spaces, and answers with the new version.
 
-Deleting a Node changes two files: the page first writes `relationships.json` without the Node's Relationships, then `nodes.json` without the Node, so the data on disk is valid after each write. When editing by hand, make the same change in both files.
+Deleting a Node changes up to three files: the page first writes `relationships.json` without the Node's Relationships and `signals.json` with the Node taken out of its Pathways, then `nodes.json` without the Node, so the data on disk is valid after each write. When editing by hand, make the same change in all of them.
 
 ## Live updates and editing by hand
 
