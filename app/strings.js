@@ -37,6 +37,11 @@ const en = {
   'error.multipleLines': ({ node }) => `Node "${node}" has more than one Line.`,
   'error.lineCycle': ({ nodes }) => `Lines form a cycle: ${nodes.join(' → ')}.`,
   'error.stakeholderLine': ({ node }) => `Stakeholder "${node}" cannot have a Line.`,
+
+  // Read-only mode (no server)
+  'readOnly.notice': 'Read-only',
+  'readOnly.explain': 'No save server is running, so this page can only show the data.',
+  'readOnly.refused': 'This page is read-only: there is no save server.',
 };
 
 const dictionaries = { en };
