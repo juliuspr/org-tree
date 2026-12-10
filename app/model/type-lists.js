@@ -2,6 +2,7 @@
 // kinds are handled from this one table (defaults, adding to the list,
 // validation, the editor's selector), so a new kind of list is one more
 // entry here, plus its default list and strings.
+import { RESOURCE_ROLE_TYPES } from './tables/constants.js';
 
 /** The Body types a new Scenario starts with; each Scenario can change its list. */
 export const DEFAULT_BODY_TYPES = Object.freeze(['Styre', 'Ledergruppe', 'Utvalg', 'Komité', 'Fagråd']);
@@ -9,8 +10,8 @@ export const DEFAULT_BODY_TYPES = Object.freeze(['Styre', 'Ledergruppe', 'Utvalg
 /** The Role types a new Scenario starts with; each Scenario can change its list. */
 export const DEFAULT_ROLE_TYPES = Object.freeze(['Rektor', 'Viserektor', 'Studieleder', 'Fagseksjonsleder', 'Fagkontakt']);
 
-/** The Role types whose Roles have Undervisere (`teachers`). */
-export const TEACHER_ROLE_TYPES = Object.freeze(['Studieleder', 'Fagkontakt', 'Programkontakt']);
+/** The Role types whose Roles have Undervisere (`teachers`): the ones the tables count resources for (ADR 0004). */
+export const TEACHER_ROLE_TYPES = RESOURCE_ROLE_TYPES;
 
 /** Whether a Node is a Role that can carry Undervisere. */
 export function hasTeachers(node) {
