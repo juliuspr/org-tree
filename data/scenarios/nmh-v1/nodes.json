@@ -26,7 +26,7 @@
       "bodyType": "Ledergruppe",
       "position": {
         "x": 100,
-        "y": 167
+        "y": 182
       }
     },
     {
@@ -61,8 +61,8 @@
       "kind": "role",
       "name": "Viserektor for FoU",
       "position": {
-        "x": 204,
-        "y": 309
+        "x": 101,
+        "y": 312
       }
     },
     {
@@ -71,7 +71,7 @@
       "name": "Viserektor for formidling",
       "position": {
         "x": 753,
-        "y": 300
+        "y": 310
       }
     },
     {
@@ -80,14 +80,14 @@
       "name": "Fagseksjonledere",
       "bodyType": "Ledergruppe",
       "position": {
-        "x": -861,
-        "y": 168
+        "x": -629,
+        "y": 60
       }
     },
     {
       "id": "n-ic04ll",
       "kind": "body",
-      "name": "Studieledere (gradgivende)",
+      "name": "Studieledere",
       "bodyType": "Ledergruppe",
       "position": {
         "x": -1126,
@@ -218,8 +218,8 @@
       "name": "Orkesterkomite",
       "bodyType": "Styre",
       "position": {
-        "x": -79,
-        "y": 645
+        "x": 112,
+        "y": 658
       }
     },
     {
@@ -227,17 +227,53 @@
       "kind": "role",
       "name": "Fagkontakt messing",
       "position": {
-        "x": -61,
-        "y": 804
+        "x": 127,
+        "y": 788
       }
     },
     {
       "id": "n-eiusgt",
       "kind": "role",
-      "name": "New Role",
+      "name": "Studieleder komposisjon",
       "position": {
-        "x": -56,
-        "y": 904
+        "x": -1279,
+        "y": 592
+      }
+    },
+    {
+      "id": "n-hb3vlp",
+      "kind": "role",
+      "name": "Studieleder musikkterapi",
+      "position": {
+        "x": -1090,
+        "y": 592
+      }
+    },
+    {
+      "id": "n-x0ty0m",
+      "kind": "role",
+      "name": "Studieleder dirigering",
+      "position": {
+        "x": -1487,
+        "y": 502
+      }
+    },
+    {
+      "id": "n-s82qvh",
+      "kind": "role",
+      "name": "Studieleder utøvende klassisk BA",
+      "position": {
+        "x": -1490,
+        "y": 423
+      }
+    },
+    {
+      "id": "n-lq98m1",
+      "kind": "role",
+      "name": "Studieleder kirkemusikk",
+      "position": {
+        "x": -1481,
+        "y": 592
       }
     },
     {
