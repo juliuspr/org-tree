@@ -175,24 +175,31 @@ export function createStore(dataDir) {
     const contents = { [file]: content };
     const errors = [];
     for (const other of SCENARIO_FILES.filter((f) => f !== file)) {
-      try {
-        contents[other] = (await readScenarioFile(id, other)).content;
-      } catch (error) {
-        if (!(error instanceof SyntaxError)) throw error;
-        const params = { file: other };
-        errors.push({ code: 'unreadable-file', params, message: t('error.unreadableFile', params) });
-      }
+      const read = await readScenarioFile(id, other);
+      if (read.error) errors.push(read.error);
+      contents[other] = read.content;
       errors.push(...(contents[other] == null ? [] : validateFileContent(other, contents[other])));
     }
     if (errors.length > 0) return errors;
     return validateScenario(scenarioFromFiles(contents));
   }
 
-  /** One file's { version, content }; both null if the file is missing. */
+  /**
+   * One file's { version, content }; both null if the file is missing. A
+   * file that is not valid JSON (e.g. after a broken hand edit) has content
+   * null and a readable `error` { code, params, message }, but its version
+   * still guards writes over it.
+   */
   async function readScenarioFile(id, file) {
     const bytes = await readFile(filePath(id, file)).catch(missingAs(null));
     if (bytes === null) return { version: null, content: null };
-    return { version: versionOf(bytes), content: JSON.parse(bytes.toString('utf8')) };
+    const version = versionOf(bytes);
+    try {
+      return { version, content: JSON.parse(bytes.toString('utf8')) };
+    } catch {
+      const params = { file };
+      return { version, content: null, error: { code: 'unreadable-file', params, message: t('error.unreadableFile', params) } };
+    }
   }
 
   async function writeScenarioFiles(id, scenario) {
