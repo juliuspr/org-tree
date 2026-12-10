@@ -97,6 +97,14 @@ _Avoid_: Stillingsprosent
 How many people hold a Role.
 _Avoid_: Antall
 
+**Students**:
+How many students a Programme has.
+_Avoid_: Studenter, enrolment
+
+**Undervisere**:
+The number of teachers a Studieleder, Fagkontakt or Programkontakt Role covers.
+_Avoid_: Teachers, lærere
+
 **Job description**:
 The written responsibilities of a Role: optional text and/or a link to the official document.
 _Avoid_: Instruks

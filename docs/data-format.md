@@ -101,6 +101,7 @@ A **Role** (`"kind": "role"`) may also have:
 | `roleType`       | One of the Scenario's `roleTypes`, e.g. `Studieleder`. Shown as a tag on the Node. Leave it out for a Role with no type. |
 | `fte`            | FTE share: a number of 0 or more, the total across all holders (e.g. `4` for four full-time Rådgivere, `0.5` for one half-time Prorektor). |
 | `headcount`      | Headcount: a whole number of 0 or more, how many people hold the Role. |
+| `teachers`       | Undervisere: a whole number of 0 or more. Only for a Role of type `Studieleder`, `Fagkontakt` or `Programkontakt`; the page shows it only on those. |
 | `jobDescription` | Job description: `{ "text": "...", "url": "..." }`, either or both, each a string. `text` is the responsibilities written out; `url` links to the official document. |
 
 A **Body** (`"kind": "body"`) has:
@@ -115,6 +116,7 @@ A **Programme** (`"kind": "programme"`) has:
 | Field           | Required | Meaning |
 | --------------- | -------- | ------- |
 | `programmeType` | yes      | One of the Scenario's `programmeTypes`, e.g. `BA`. Shown as a tag on the Node. |
+| `students`      | no       | Students: a whole number of 0 or more, how many students the Programme has. |
 | `group`         | no       | The id of the Programme group the Programme is in. A Programme is in at most one Programme group. A copy of a Programme (Option-drag) is not in its Programme group. |
 
 A Programme is outside the tree: it has no Line, and no Node has a Line to it. Unpinned Programmes are drawn in their own band below the tree. Who is in charge of a Programme is shown with Responsible for.
@@ -280,7 +282,7 @@ The data is invalid, and is rejected or reported, if any of these fail:
 7. A Stakeholder has no Line, and a Programme or Programme group has none and is no Node's Line target: they are outside the tree.
 8. A Body's `bodyType` is in the Scenario's `bodyTypes`, and a Role's `roleType`, if present, is in its `roleTypes`.
 9. Every Node has a `name` that is not blank.
-10. A Role's `fte` is a number of 0 or more and its `headcount` a whole number of 0 or more.
+10. A Role's `fte` is a number of 0 or more; its `headcount` and `teachers`, and a Programme's `students`, are whole numbers of 0 or more.
 11. A Role's `jobDescription` and a Body's `mandate` are objects whose `text` and `url`, if present, are strings.
 12. Each file has the shape shown above: an object whose lists (`bodyTypes`, `roleTypes`, `programmeTypes`, `unitTypes`, `nodes`, `relationships`, `signals`) are lists. A missing list counts as empty, except `programmeTypes` and `unitTypes`, which get their default lists when missing.
 13. A Membership goes from a Role to a Body or a Unit.

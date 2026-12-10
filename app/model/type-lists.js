@@ -9,6 +9,14 @@ export const DEFAULT_BODY_TYPES = Object.freeze(['Styre', 'Ledergruppe', 'Utvalg
 /** The Role types a new Scenario starts with; each Scenario can change its list. */
 export const DEFAULT_ROLE_TYPES = Object.freeze(['Rektor', 'Viserektor', 'Studieleder', 'Fagseksjonsleder', 'Fagkontakt']);
 
+/** The Role types whose Roles have Undervisere (`teachers`). */
+export const TEACHER_ROLE_TYPES = Object.freeze(['Studieleder', 'Fagkontakt', 'Programkontakt']);
+
+/** Whether a Node is a Role that can carry Undervisere. */
+export function hasTeachers(node) {
+  return node.kind === 'role' && TEACHER_ROLE_TYPES.includes(node.roleType);
+}
+
 /** The Programme types a new Scenario starts with, and that a Scenario without a list has. */
 export const DEFAULT_PROGRAMME_TYPES = Object.freeze(['BA', 'MA', 'VU', 'Other']);
 
