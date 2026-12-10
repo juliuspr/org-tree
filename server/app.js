@@ -5,6 +5,7 @@ import { resolve } from 'node:path';
 import { apiRoutes } from './api.js';
 import { serveStatic } from './static.js';
 import { createStore } from './store.js';
+import { createEvents } from './events.js';
 
 const APP_DIR = fileURLToPath(new URL('../app', import.meta.url));
 
@@ -16,10 +17,14 @@ export function createServer({ dataDir, appDir = APP_DIR }) {
   const store = createStore(resolve(dataDir));
   const routes = apiRoutes(store).map((route) => ({ ...route, match: compile(route.path) }));
   const root = resolve(appDir);
+  const events = createEvents(resolve(dataDir));
 
-  return http.createServer(async (req, res) => {
+  const server = http.createServer(async (req, res) => {
     try {
       const { pathname } = new URL(req.url, 'http://localhost');
+
+      // The live-update event stream (events.js) holds its response open.
+      if (pathname === '/api/events' && req.method === 'GET') return events.subscribe(req, res);
 
       if (pathname.startsWith('/api/')) {
         for (const route of routes) {
@@ -45,6 +50,8 @@ export function createServer({ dataDir, appDir = APP_DIR }) {
       sendJson(res, error.status ?? 500, { error: error.message });
     }
   });
+  server.on('close', () => events.close());
+  return server;
 }
 
 function sendJson(res, status, body) {

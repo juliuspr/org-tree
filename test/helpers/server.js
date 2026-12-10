@@ -32,7 +32,7 @@ export async function startTestServer(data) {
   return {
     url,
     dataDir,
-    get: (path) => fetch(url + path),
+    get: (path, options) => fetch(url + path, options),
     /** Send a request with an optional JSON body. */
     send: (method, path, body) =>
       fetch(url + path, {
