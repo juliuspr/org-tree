@@ -31,6 +31,8 @@
   .t td.name { min-width: 15rem; }
   .kpi input { width: 4.5rem; font: inherit; font-size: 1.3rem; text-align: right; border: 1px solid var(--border); }
   .sheet h3 input { font: inherit; border: 1px solid transparent; width: 100%; }
+  .tagrow { display: flex; align-items: center; white-space: nowrap; }
+  .tagrow .tag { flex: none; }
   .tag { display: inline-block; font-size: 0.7rem; padding: 0 0.3rem; border-radius: 3px; background: var(--programme); border: 1px solid var(--programme-stroke); margin-right: 0.3rem; }
   .chip { display: inline-block; font-size: 0.75rem; padding: 0 0.35rem; margin: 1px; border-radius: 10px; background: var(--programme); white-space: nowrap; }
   .addrow button, button.link { font: inherit; font-size: 0.8rem; color: var(--accent); background: none; border: none; cursor: pointer; padding: 0; }
@@ -248,7 +250,7 @@ function VariantA() {
     m.ps.forEach((p, i) => {
       const contacts = contactsOf(p.id);
       rows.push(h('tr', {},
-        h('td', {}, h('span', { class: 'tag' }, p.programmeType), textIn(p, 'name')),
+        h('td', {}, h('div', { class: 'tagrow' }, h('span', { class: 'tag' }, p.programmeType), textIn(p, 'name'))),
         h('td', { class: 'n' }, numIn(p, 'students')),
         i === 0 && h('td', { class: 'n', rowspan: n }, h('b', {}, m.students)),
         i === 0 && h('td', { rowspan: n, class: 'name' }, textIn(sl, 'name'), h('div', { class: 'addrow' }, h('button', { onclick: () => addProgramme(sl.id) }, '+ Programme'))),
@@ -375,7 +377,7 @@ function VariantD() {
         h('table', { class: 't', style: 'margin-bottom:1rem' },
           h('thead', {}, h('tr', {}, h('th', {}, 'Programme'), h('th', { class: 'n' }, 'Students'), h('th', {}, 'Contacts'), h('th', {}, ''))),
           h('tbody', {}, m.ps.map((p) => h('tr', {},
-            h('td', {}, h('span', { class: 'tag' }, p.programmeType), textIn(p, 'name')),
+            h('td', {}, h('div', { class: 'tagrow' }, h('span', { class: 'tag' }, p.programmeType), textIn(p, 'name'))),
             h('td', { class: 'n' }, numIn(p, 'students')),
             h('td', {}, contactsOf(p.id).filter((c) => c.id !== r.id).map((c) => h('div', {}, h('button', { class: 'link', onclick: () => { selD = c.id; render(); } }, c.name), ' ', pct(c.fte ?? 0)))),
             h('td', {}, h('button', { class: 'link', onclick: () => setResponsible(p.id, (x) => x.id === r.id, null) }, 'remove'))))),
@@ -419,7 +421,7 @@ function VariantE() {
   const body = [];
   for (const [k, ps] of [...groups].sort((a, b) => studentsOf(b[1]) - studentsOf(a[1]))) {
     body.push(row(k, ps, sum(ps), `grp${openE.has(k) ? ' open' : ''}`, () => { openE.has(k) ? openE.delete(k) : openE.add(k); render(); }));
-    if (openE.has(k)) for (const p of ps) body.push(row(h('span', { style: 'padding-left:1.2rem' }, h('span', { class: 'tag' }, p.programmeType), p.name), [p], sum([p]), 'sub'));
+    if (openE.has(k)) for (const p of ps) body.push(row(h('span', { style: 'padding-left:1.2rem; white-space:nowrap' }, h('span', { class: 'tag' }, p.programmeType), p.name), [p], sum([p]), 'sub'));
   }
   return h('div', {},
     h('h2', { class: 'v' }, 'Pivot: choose the dimension'),
