@@ -1,0 +1,87 @@
+// The Programme group section of a side panel (#23). A Programme's panel
+// shows the group it is in, with "Remove from group"; a Programme group's
+// panel lists its Programmes, with "Add Programme…" (click one on the
+// canvas; a Programme in another group moves to this one). Every change goes
+// through the Scenario session, which saves it at once.
+import { h } from '../dom.js';
+import { nodeLabel, programmesOf, updateNode } from '../model/index.js';
+import { t } from '../strings.js';
+import { pickNode } from './canvas-pick.js';
+
+/**
+ * @param {{
+ *   session: ReturnType<import('../scenario-session.js').createScenarioSession>,
+ *   svg: SVGSVGElement,   the canvas to pick on
+ *   nodeId: string,       the Programme or Programme group whose panel this is
+ * }} options
+ * Returns { element, update(scenario), destroy() }.
+ */
+export function programmeGroupSection({ session, svg, nodeId }) {
+  let picking = null;
+  const scenario = () => session.scenario;
+  const node = () => scenario().nodes.find((n) => n.id === nodeId);
+
+  // A Programme: its group.
+  const groupInfo = h('p', { class: 'group-info' });
+  const leave = h(
+    'button',
+    { type: 'button', onclick: () => session.commit(updateNode(scenario(), nodeId, { group: undefined })) },
+    t('group.remove'),
+  );
+
+  // A Programme group: its Programmes.
+  const list = h('ul', { class: 'group-programmes' });
+  const add = h('button', { type: 'button', onclick: () => pickProgramme() }, t('group.addProgramme'));
+
+  const isGroup = node()?.kind === 'programme_group';
+  const element = h(
+    'section',
+    { class: 'programme-group' },
+    h('h3', {}, t(isGroup ? 'group.programmes' : 'kind.programme_group')),
+    ...(isGroup ? [list, h('div', { class: 'rel-actions' }, add)] : [groupInfo, h('div', { class: 'rel-actions' }, leave)]),
+  );
+
+  function pickProgramme() {
+    picking?.stop();
+    element.classList.add('is-picking');
+    picking = pickNode(svg, {
+      message: t('group.pickProgramme', { name: node().name }),
+      accept: (id) => {
+        const other = scenario().nodes.find((n) => n.id === id);
+        return other?.kind === 'programme' && other.group !== nodeId;
+      },
+      onPick: (id) => session.commit(updateNode(scenario(), id, { group: nodeId })),
+      onEnd: () => {
+        picking = null;
+        element.classList.remove('is-picking');
+      },
+    });
+  }
+
+  function update(current) {
+    const self = current.nodes.find((n) => n.id === nodeId);
+    if (!self) return;
+    if (isGroup) {
+      const programmes = programmesOf(current, nodeId);
+      list.replaceChildren(
+        ...(programmes.length > 0
+          ? programmes.map((p) => h('li', {}, nodeLabel(current, p)))
+          : [h('li', { class: 'rel-empty' }, t('group.noProgrammes'))]),
+      );
+    } else {
+      const group = current.nodes.find((n) => n.id === self.group);
+      groupInfo.textContent = group ? t('group.in', { name: group.name }) : t('group.none');
+      leave.hidden = !self.group;
+    }
+  }
+
+  update(scenario());
+
+  return {
+    element,
+    update,
+    destroy() {
+      picking?.stop();
+    },
+  };
+}

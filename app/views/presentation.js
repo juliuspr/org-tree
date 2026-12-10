@@ -10,7 +10,7 @@
 // Which Pathways and Hops are shown is kept in app/presentation-state.js;
 // drawing them is the renderer's job (view.pathways).
 import { h } from '../dom.js';
-import { membersOf, nodeType } from '../model/index.js';
+import { membersOf, nodeLabel, nodeType, programmesOf } from '../model/index.js';
 import {
   chooseSignal,
   comparePathway,
@@ -341,6 +341,8 @@ export function createPresentation({ svg, scenario, toolbarHost, panelHost, card
         (node.fte !== undefined || node.headcount !== undefined) &&
         h('dl', { class: 'card-facts' }, row(t('field.fte'), node.fte), row(t('field.headcount'), node.headcount)),
       listSection(t('present.members'), members.map(memberLabel)),
+      node.kind === 'programme_group' && listSection(t('group.programmes'), programmesOf(current, node.id).map((p) => nodeLabel(current, p))),
+      node.group && byId.has(node.group) && listSection(t('kind.programme_group'), [byId.get(node.group).name]),
       listSection(
         t(programme ? 'present.inChargeOf' : 'present.responsibleFor'),
         responsibilities.map((n) => [n.name, nodeType(n)].filter(Boolean).join(' · ')),

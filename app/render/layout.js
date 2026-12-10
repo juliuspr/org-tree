@@ -1,7 +1,8 @@
 // Positions every Node from the Line tree using d3-hierarchy.
 // Loose Nodes (no Line) are extra roots, laid out side by side.
-// Stakeholders and Programmes are outside the tree: Stakeholders sit in
-// their own band above it, Programmes in their own band below it.
+// Stakeholders, Programmes and Programme groups are outside the tree:
+// Stakeholders sit in their own band above it, Programmes in their own band
+// below it. A Programme group is a frame around its Programmes.
 import { hierarchy, tree } from 'd3-hierarchy';
 import { buildLineTree } from '../model/index.js';
 
@@ -12,15 +13,21 @@ const GAP_Y = 64;
 
 const BAND_GAP = 56; // between a band and the tree
 const BAND_PADDING = 16;
-const OUTSIDE_TREE = ['stakeholder', 'programme'];
+const OUTSIDE_TREE = ['stakeholder', 'programme', 'programme_group'];
+
+/** A Programme group's frame: padding around its Programmes, and a title strip above them. */
+export const FRAME_PADDING = 12;
+export const FRAME_TITLE = 22;
 
 /**
  * Lay out a Scenario. Returns
- *   { positions: Map<nodeId, { x, y }>, links: [{ from, to }], band, programmeBand }
+ *   { positions: Map<nodeId, { x, y }>, links: [{ from, to }], band, programmeBand, frames }
  * where x, y is the centre of the Node and each link is a Line
  * (from the lower Node to the Node above it). `band` is the Stakeholder
  * band's box { x, y, width, height } and `programmeBand` the Programme
- * band's; each is null when it has no Nodes.
+ * band's; each is null when it has no Nodes. `frames` is a
+ * Map<groupId, { x, y, width, height }> with each Programme group's frame;
+ * a group's position is its frame's centre.
  */
 export function layoutScenario(scenario) {
   const nodes = scenario.nodes ?? [];
@@ -32,9 +39,74 @@ export function layoutScenario(scenario) {
   const banded = (kind) => nodes.filter((n) => n.kind === kind && !n.position);
   const treeBottom = Math.max(0, ...[...positions.values()].map((p) => p.y));
   const band = layoutBand(banded('stakeholder'), positions, -(NODE_HEIGHT + BAND_GAP + 2 * BAND_PADDING));
-  const programmeBand = layoutBand(banded('programme'), positions, treeBottom + NODE_HEIGHT + BAND_GAP + 2 * BAND_PADDING);
+  const inBand = programmeBandNodes(nodes);
+  // Room for the title strips of the frames in the band.
+  const titles = inBand.some((n) => n.group || n.kind === 'programme_group') ? FRAME_TITLE + FRAME_PADDING : 0;
+  const programmeBand = layoutBand(inBand, positions, treeBottom + NODE_HEIGHT + BAND_GAP + 2 * BAND_PADDING + titles, {
+    gapBetween: (a, b) => (groupOf(a) !== groupOf(b) ? 2 * FRAME_PADDING : 0),
+    extraTop: titles,
+  });
   applyPins(nodes, positions);
-  return { positions, links, band, programmeBand };
+  const frames = layoutFrames(nodes, positions);
+  return { positions, links, band, programmeBand, frames };
+}
+
+/** The group a Node of the Programme band belongs to: a Programme's group, or a group itself. */
+function groupOf(node) {
+  return node.kind === 'programme_group' ? node.id : (node.group ?? null);
+}
+
+/**
+ * The unpinned Programmes, and the unpinned Programme groups that have no
+ * Programmes, in file order, except that a group's unpinned Programmes sit
+ * together where its first one is, so its frame doesn't span other Programmes.
+ */
+function programmeBandNodes(nodes) {
+  const grouped = new Set(nodes.filter((n) => n.kind === 'programme' && n.group).map((n) => n.group));
+  const unpinned = nodes.filter(
+    (n) => !n.position && (n.kind === 'programme' || (n.kind === 'programme_group' && !grouped.has(n.id))),
+  );
+  const result = [];
+  const placed = new Set();
+  for (const node of unpinned) {
+    if (placed.has(node)) continue;
+    const together = node.group ? unpinned.filter((n) => n.group === node.group) : [node];
+    for (const n of together) placed.add(n);
+    result.push(...together);
+  }
+  return result;
+}
+
+/**
+ * Each Programme group's frame: around its Programmes, with padding and a
+ * title strip; a group without Programmes gets a small empty frame at its own
+ * position. Sets each group's position to its frame's centre.
+ */
+function layoutFrames(nodes, positions) {
+  const frames = new Map();
+  for (const group of nodes.filter((n) => n.kind === 'programme_group')) {
+    const members = nodes.filter((n) => n.kind === 'programme' && n.group === group.id).map((n) => positions.get(n.id)).filter(Boolean);
+    const width = (xs) => Math.max(...xs) - Math.min(...xs) + NODE_WIDTH + 2 * FRAME_PADDING;
+    const height = (ys) => Math.max(...ys) - Math.min(...ys) + NODE_HEIGHT + 2 * FRAME_PADDING + FRAME_TITLE;
+    let frame;
+    if (members.length > 0) {
+      const xs = members.map((p) => p.x);
+      const ys = members.map((p) => p.y);
+      frame = {
+        x: Math.min(...xs) - NODE_WIDTH / 2 - FRAME_PADDING,
+        y: Math.min(...ys) - NODE_HEIGHT / 2 - FRAME_PADDING - FRAME_TITLE,
+        width: width(xs),
+        height: height(ys),
+      };
+    } else {
+      // Empty: one Node's size, centred on the group's own position.
+      const { x, y } = positions.get(group.id) ?? { x: 0, y: 0 };
+      frame = { x: x - width([x]) / 2, y: y - height([y]) / 2, width: width([x]), height: height([y]) };
+    }
+    frames.set(group.id, frame);
+    positions.set(group.id, { x: frame.x + frame.width / 2, y: frame.y + frame.height / 2 });
+  }
+  return frames;
 }
 
 function layoutTree(scenario, positions, links) {
@@ -55,18 +127,24 @@ function layoutTree(scenario, positions, links) {
   }
 }
 
-/** `nodes` in one row at height `y`, centred over the tree. Returns the band's box. */
-function layoutBand(nodes, positions, y) {
+/**
+ * `nodes` in one row at height `y`, centred over the tree. `gapBetween(a, b)`
+ * adds space between two neighbours; `extraTop` makes room above the row.
+ * Returns the band's box.
+ */
+function layoutBand(nodes, positions, y, { gapBetween = () => 0, extraTop = 0 } = {}) {
   if (nodes.length === 0) return null;
   const xs = [...positions.values()].map((p) => p.x);
   const centre = xs.length === 0 ? 0 : (Math.min(...xs) + Math.max(...xs)) / 2;
   const step = NODE_WIDTH + GAP_X;
-  const left = centre - ((nodes.length - 1) * step) / 2;
-  nodes.forEach((node, i) => positions.set(node.id, { x: left + i * step, y }));
+  const offsets = [0];
+  for (let i = 1; i < nodes.length; i++) offsets.push(offsets[i - 1] + step + gapBetween(nodes[i - 1], nodes[i]));
+  const left = centre - offsets.at(-1) / 2;
+  nodes.forEach((node, i) => positions.set(node.id, { x: left + offsets[i], y }));
 
-  const width = nodes.length * step - GAP_X + 2 * BAND_PADDING;
+  const width = offsets.at(-1) + NODE_WIDTH + 2 * BAND_PADDING;
   const height = NODE_HEIGHT + 2 * BAND_PADDING;
-  return { x: left - NODE_WIDTH / 2 - BAND_PADDING, y: y - height / 2, width, height };
+  return { x: left - NODE_WIDTH / 2 - BAND_PADDING, y: y - height / 2 - extraTop, width, height: height + extraTop };
 }
 
 /** Pinned Nodes are drawn at their stored position instead of the automatic one. */

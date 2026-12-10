@@ -232,6 +232,7 @@ dialog::backdrop { background: rgb(0 0 0 / 0.3); overflow: hidden; overscroll-be
 .node.selected .shape { stroke: var(--accent); stroke-width: 3.5; }
 .marquee { fill: color-mix(in srgb, var(--accent) 8%, transparent); stroke: var(--accent); stroke-dasharray: 4 3; pointer-events: none; }
 .selection-count {
+  display: flex; align-items: center; gap: 0.6rem;
   position: absolute; left: 50%; bottom: 1rem; transform: translateX(-50%); margin: 0;
   padding: 0.35rem 0.7rem; background: var(--panel); border: 1px solid var(--border); border-radius: 6px;
 }
@@ -320,6 +321,27 @@ dialog::backdrop { background: rgb(0 0 0 / 0.3); overflow: hidden; overscroll-be
 .stakeholder-band text { font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; fill: var(--stakeholder-stroke); }
 .programme-band rect { fill: var(--programme); fill-opacity: 0.45; stroke: var(--programme-stroke); stroke-opacity: 0.4; stroke-dasharray: 6 4; }
 .programme-band text { font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; fill: var(--programme-stroke); }
+
+/* Programme groups (#23): a labelled frame behind the group's Programmes.
+   Only the title strip and the edge take the pointer (an empty frame takes
+   it all over), so the canvas still pans inside a frame. */
+.group-frame .frame-body { fill: var(--programme); fill-opacity: 0.4; pointer-events: none; }
+.group-frame .frame-edge { fill: none; stroke: var(--programme-stroke); stroke-width: 1.5; pointer-events: stroke; }
+.group-frame .frame-strip { fill: var(--programme-stroke); pointer-events: all; cursor: pointer; }
+.group-frame .frame-name { font-size: 11px; font-weight: 600; fill: #fff; pointer-events: none; }
+.group-frame.empty .frame-body { pointer-events: all; cursor: pointer; }
+.group-frame.empty .frame-edge { stroke-dasharray: 6 4; }
+.group-frame.selected .frame-edge { stroke: var(--accent); stroke-width: 3.5; }
+.group-frame.selected .frame-strip { fill: var(--accent); }
+.canvas.editable .group-frame .frame-strip,
+.canvas.editable .group-frame.empty .frame-body { cursor: grab; }
+.group-frame.dragging .frame-edge { filter: drop-shadow(0 3px 6px rgb(0 0 0 / 0.25)); }
+.canvas.picking .group-frame .frame-strip { cursor: crosshair; }
+.side-panel .programme-group { display: grid; gap: 0.5rem; margin: 0 0 1.2rem; }
+.side-panel .programme-group h3 { margin: 0.4rem 0 0; font-size: 0.9rem; }
+.side-panel .programme-group p, .side-panel .group-programmes { margin: 0; }
+.side-panel .group-programmes { padding-left: 1.2rem; }
+.side-panel .group-programmes .rel-empty { list-style: none; margin-left: -1.2rem; }
 
 .relationship-toggles {
   position: absolute;

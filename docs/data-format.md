@@ -61,7 +61,12 @@ Lists the Scenarios in the order the picker shows them.
     { "id": "n-studieavdelingen", "kind": "unit", "name": "Studieavdelingen",
       "position": { "x": 420, "y": 300 } },
     { "id": "n-studenter", "kind": "stakeholder", "name": "Studenter" },
-    { "id": "n-ba-utoving", "kind": "programme", "name": "Bachelor i utøving", "programmeType": "BA" }
+    { "id": "n-ba-utoving", "kind": "programme", "name": "Bachelor i utøving", "programmeType": "BA" },
+    { "id": "n-ba-kirkemusikk", "kind": "programme", "name": "Kirkemusikk", "programmeType": "BA",
+      "group": "n-kirkemusikk" },
+    { "id": "n-ma-kirkemusikk", "kind": "programme", "name": "Kirkemusikk", "programmeType": "MA",
+      "group": "n-kirkemusikk" },
+    { "id": "n-kirkemusikk", "kind": "programme_group", "name": "Kirkemusikk" }
   ]
 }
 ```
@@ -73,7 +78,7 @@ Every Node has:
 | Field         | Required | Meaning |
 | ------------- | -------- | ------- |
 | `id`          | yes      | Unique id. |
-| `kind`        | yes      | One of `role`, `unit`, `body`, `stakeholder`, `programme`. |
+| `kind`        | yes      | One of `role`, `unit`, `body`, `stakeholder`, `programme`, `programme_group`. |
 | `name`        | yes      | Shown on the canvas. Not blank. |
 | `description` | no       | Free text. |
 | `position`    | no       | Pinned position `{ "x": number, "y": number }` on the canvas. Leave it out to place the Node automatically. |
@@ -109,8 +114,13 @@ A **Programme** (`"kind": "programme"`) has:
 | Field           | Required | Meaning |
 | --------------- | -------- | ------- |
 | `programmeType` | yes      | One of the Scenario's `programmeTypes`, e.g. `BA`. Shown as a tag on the Node. |
+| `group`         | no       | The id of the Programme group the Programme is in. A Programme is in at most one group. |
 
 A Programme is outside the tree: it has no Line, and no Node has a Line to it. Unpinned Programmes are drawn in their own band below the tree. Who is in charge of a Programme is shown with Responsible for.
+
+A **Programme group** (`"kind": "programme_group"`) is a named set of Programmes run together, e.g. "Kirkemusikk" (its BA, MA and VU). It has only the common fields: no type of its own and no Line. Its Programmes are the Programmes whose `group` is its id; the group itself holds no list of them. On the canvas it is a labelled frame drawn behind its Programmes, sized to fit them; in the Programme band, a group's unpinned Programmes sit side by side. Dragging the frame moves (and pins) all its Programmes by the same distance, and pins the group itself at the frame's centre; a Programme can still be dragged on its own. A group with no Programmes is drawn as a small empty frame at its own `position`, or in the Programme band if it has none.
+
+In the page, selecting two or more Programmes (Shift-click or a Shift-drag box) shows "Group Programmes", which asks for a name and makes the group; a Programme already in another group moves to the new one. A group's panel lists its Programmes and adds one with "Add Programme…" (click it on the canvas); a Programme's panel shows its group and "Remove from group". Deleting a group leaves its Programmes ungrouped.
 
 A **Unit** and a **Stakeholder** have only the common fields.
 
@@ -255,12 +265,12 @@ In the page, the "Signals" button opens a panel listing the Signals. Choose a Si
 The data is invalid, and is rejected or reported, if any of these fail:
 
 1. Ids are unique within a Scenario (across Nodes, Relationships, Signals and Pathways).
-2. Every Node `kind` is one of `role`, `unit`, `body`, `stakeholder`, `programme`.
+2. Every Node `kind` is one of `role`, `unit`, `body`, `stakeholder`, `programme`, `programme_group`.
 3. Every Relationship `type` is one of the fixed types above.
 4. Every `from` and `to`, in Relationships and Hops, is the id of a Node in the same Scenario.
 5. A Node has at most one Line.
 6. Lines never form a cycle (A's Line to B, B's Line to A).
-7. A Stakeholder has no Line, and a Programme has none and is no Node's Line target: both are outside the tree.
+7. A Stakeholder has no Line, and a Programme or Programme group has none and is no Node's Line target: they are outside the tree.
 8. A Body's `bodyType` is in the Scenario's `bodyTypes`, and a Role's `roleType`, if present, is in its `roleTypes`.
 9. Every Node has a `name` that is not blank.
 10. A Role's `fte` is a number of 0 or more and its `headcount` a whole number of 0 or more.
@@ -276,6 +286,7 @@ The data is invalid, and is rejected or reported, if any of these fail:
 20. A Node's `position`, if present, is `{ "x": number, "y": number }` with finite numbers.
 21. A Programme's `programmeType` is in the Scenario's `programmeTypes`.
 22. A Responsible for goes from a Role or a Body to a Programme.
+23. Only a Programme has a `group`, and it is the id of a Programme group in the same Scenario.
 
 A Node without a Line is drawn as a separate root of the tree; that is allowed.
 

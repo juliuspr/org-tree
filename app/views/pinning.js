@@ -3,12 +3,14 @@
 // the drag starts leaves the Node where it is and drags a pinned copy of it
 // instead (see duplicateNode). Dragging a Node of a selection of several
 // moves and pins them all, as one edit; dragging a Node outside the selection
-// selects just that Node first. Dragging never creates Relationships.
+// selects just that Node first. Dragging a Programme group's frame moves
+// and pins its Programmes with it (see moveNodes); a Programme in a group can
+// still be dragged on its own. Dragging never creates Relationships.
 //
 // Each change goes through the Scenario session, which shows it at once and
 // saves the Nodes file (conflicts and refusals are reported by the session).
 // Not wired in read-only mode.
-import { duplicateNode, pinNodes, unpinNode } from '../model/index.js';
+import { duplicateNode, moveNodes, programmesOf, unpinNode } from '../model/index.js';
 import { isReadOnly } from '../read-only.js';
 import { layoutScenario } from '../render/layout.js';
 
@@ -39,7 +41,7 @@ export function enablePinning({
 
   function onPointerDown(event) {
     if (event.button !== 0) return;
-    const element = event.target.closest?.('.node');
+    const element = event.target.closest?.('.node, .group-frame');
     if (!element) return;
     // A press on a Node never pans the canvas (the viewport skips handled
     // presses); it still reaches the editor, so a click selects as before.
@@ -52,11 +54,12 @@ export function enablePinning({
       startY: event.clientY,
       origin: { x: matrix?.e ?? 0, y: matrix?.f ?? 0 },
       onMarker: Boolean(event.target.closest('.pin-marker')),
-      duplicate: event.altKey,
+      // A Programme group's frame is moved, never copied.
+      duplicate: event.altKey && element.classList.contains('node'),
       copy: null, // the copy's id in the preview, once a duplicate drag has started
       position: null,
-      moving: null, // { [id]: { x, y } } where each moved Node started, once a drag has started
-      positions: null, // { [id]: { x, y } } where each moved Node is now
+      moving: null, // { ids, from } once a drag has started: the Nodes dragged and where every Node is drawn
+      offset: null, // { x, y } how far they have moved
     };
   }
 
@@ -76,26 +79,29 @@ export function enablePinning({
       preview(withId(scenario, node.id, drag.copy));
       svg.classList.add('duplicating');
     } else {
-      drag.positions = Object.fromEntries(
-        Object.entries(drag.moving).map(([id, { x, y }]) => [id, { x: x + dx / k, y: y + dy / k }]),
-      );
-      preview(withPositions(session.scenario, drag.positions));
+      drag.offset = { x: dx / k, y: dy / k };
+      preview(moveNodes(session.scenario, drag.moving.ids, drag.offset, drag.moving.from));
     }
-    for (const id of drag.copy ? [drag.copy] : Object.keys(drag.moving ?? {})) nodeElement(id)?.classList.add('dragging');
+    const dragged = drag.copy ? [drag.copy] : (drag.moving?.ids ?? []);
+    for (const id of dragged) {
+      for (const el of elementsMovedWith(id)) el.classList.add('dragging');
+    }
   }
 
-  /** The Nodes a drag of `id` moves, with where each starts: the selection, or `id` alone. */
+  /**
+   * The Nodes a drag of `id` moves, the selection or `id` alone, and where
+   * every Node is drawn now (moveNodes brings a group's Programmes along).
+   */
   function startMove(id) {
     const selected = selection();
     if (!selected.includes(id)) onGrab(id);
     const ids = selected.includes(id) ? selected : [id];
-    const { positions } = layoutScenario(session.scenario);
-    return Object.fromEntries(ids.filter((n) => positions.has(n)).map((n) => [n, positions.get(n)]));
+    return { ids, from: Object.fromEntries(layoutScenario(session.scenario).positions) };
   }
 
   function onPointerUp(event) {
     if (!drag || event.pointerId !== drag.pointerId) return;
-    const { id, position, positions, onMarker, duplicate } = drag;
+    const { id, position, moving, offset, onMarker, duplicate } = drag;
     drag = null;
     svg.classList.remove('duplicating');
     if (position && duplicate) {
@@ -103,7 +109,7 @@ export function enablePinning({
       if (!node) return preview(session.scenario);
       session.commit(scenario);
       onDuplicate(node.id);
-    } else if (positions) session.commit(pinNodes(session.scenario, positions));
+    } else if (offset) session.commit(moveNodes(session.scenario, moving.ids, offset, moving.from));
     else if (onMarker) session.commit(unpinNode(session.scenario, id));
   }
 
@@ -115,8 +121,10 @@ export function enablePinning({
     if (moved) preview(session.scenario);
   }
 
-  function nodeElement(id) {
-    return [...layer.querySelectorAll('.node')].find((el) => el.dataset.id === id);
+  /** The drawn Node or frame `id`, and for a group the Programmes in it. */
+  function elementsMovedWith(id) {
+    const ids = new Set([id, ...programmesOf(session.scenario, id).map((n) => n.id)]);
+    return [...layer.querySelectorAll('.node, .group-frame')].filter((el) => ids.has(el.dataset.id));
   }
 
   svg.classList.add('editable');
@@ -137,12 +145,4 @@ export function enablePinning({
 /** The Scenario with Node `from` renamed to id `to`. */
 function withId(scenario, from, to) {
   return { ...scenario, nodes: scenario.nodes.map((n) => (n.id === from ? { ...n, id: to } : n)) };
-}
-
-/** The Scenario with each Node in `positions` ({ [id]: { x, y } }) shown there, for drawing a drag in progress. */
-function withPositions(scenario, positions) {
-  return {
-    ...scenario,
-    nodes: scenario.nodes.map((n) => (Object.hasOwn(positions, n.id) ? { ...n, position: positions[n.id] } : n)),
-  };
 }

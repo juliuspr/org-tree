@@ -24,7 +24,7 @@ export function enableMarquee({ svg, viewport, session, selection, setSelection 
   }
 
   function onPointerDown(event) {
-    if (event.button !== 0 || !event.shiftKey || event.target.closest?.('.node')) return;
+    if (event.button !== 0 || !event.shiftKey || event.target.closest?.('.node, .group-frame')) return;
     // Before the viewport sees it (capture), so the canvas doesn't pan.
     event.preventDefault();
     const start = localPoint(event);
@@ -53,7 +53,10 @@ export function enableMarquee({ svg, viewport, session, selection, setSelection 
     const canvas = (px, py) => [(px - tx) / k, (py - ty) / k];
     const [x1, y1] = canvas(sx, sy);
     const [x2, y2] = canvas(x, y);
-    const caught = nodesInBox(layoutScenario(session.scenario).positions, { x1, y1, x2, y2 }, {
+    // A Programme group is a frame, not a Node box: the box catches its Programmes, not the group.
+    const groups = new Set(session.scenario.nodes.filter((n) => n.kind === 'programme_group').map((n) => n.id));
+    const positions = new Map([...layoutScenario(session.scenario).positions].filter(([id]) => !groups.has(id)));
+    const caught = nodesInBox(positions, { x1, y1, x2, y2 }, {
       width: NODE_WIDTH,
       height: NODE_HEIGHT,
     });

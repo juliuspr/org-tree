@@ -2,14 +2,17 @@
 // at the centre of the view), click a Node to select it, and a side panel to edit the selected Node's fields.
 // Shift-click adds a Node to the selection or takes it out (a Shift-drag box,
 // marquee.js, adds several); with more than one selected the panel gives way
-// to a count, and dragging any of them moves them all (pinning.js).
+// to a count, and dragging any of them moves them all (pinning.js). With two
+// or more Programmes selected, "Group Programmes" puts them in a new
+// Programme group (#23).
 // Every change goes through the Scenario session, which saves it at once.
 // Only wired when the page is not read-only.
 import { h } from '../dom.js';
-import { NODE_KINDS, TYPE_LISTS, addNode, addNodeType, pinNode, removeNode, typeListOf, updateNode } from '../model/index.js';
+import { NODE_KINDS, TYPE_LISTS, addNode, addNodeType, groupProgrammes, pinNode, removeNode, typeListOf, updateNode } from '../model/index.js';
 import { pathwaysUsingNode } from '../model/index.js';
 import { toggleInSelection } from '../selection.js';
 import { t } from '../strings.js';
+import { programmeGroupSection } from './programme-group-section.js';
 import { relationshipSection } from './relationship-editor.js';
 
 const CLICK_SLOP = 4; // px the pointer may move and still count as a click
@@ -31,18 +34,42 @@ export function createNodeEditor({ session, svg, toolbarHost, panelHost, countHo
   let selectedId = null; // the Node in the side panel: the selection's only Node
   let panel = null;
   let relationships = null; // the panel's Relationships section (#4)
+  let grouping = null; // the panel's Programme group section, for a Programme or a group (#23)
 
   toolbarHost.append(
     h(
       'div',
       { class: 'node-toolbar edit-only', role: 'toolbar', 'aria-label': t('edit.toolbar') },
-      ...NODE_KINDS.map((kind) =>
+      // A Programme group is made from selected Programmes ("Group Programmes"), not added empty.
+      ...NODE_KINDS.filter((kind) => kind !== 'programme_group').map((kind) =>
         h('button', { type: 'button', onclick: () => add(kind) }, t('edit.add', { kind: t(`kind.${kind}`) })),
       ),
     ),
   );
-  const count = h('p', { class: 'selection-count edit-only', 'aria-live': 'polite', hidden: true });
+  // With several Nodes selected: how many, and what can be done with them.
+  const countText = h('span', { 'aria-live': 'polite' });
+  const groupButton = h('button', { type: 'button', onclick: () => groupSelection(), hidden: true }, t('group.create'));
+  const count = h('div', { class: 'selection-count edit-only', hidden: true }, countText, groupButton);
   countHost.append(count);
+
+  /** The selected Nodes, if they are two or more Programmes and nothing else. */
+  function selectedProgrammes() {
+    const nodes = selection.map((id) => session.scenario.nodes.find((n) => n.id === id));
+    return nodes.length >= 2 && nodes.every((n) => n?.kind === 'programme') ? nodes : null;
+  }
+
+  /** Ask for a name and put the selected Programmes in a new Programme group. */
+  function groupSelection() {
+    const programmes = selectedProgrammes();
+    if (!programmes) return;
+    // Programmes run together often share a name (Kirkemusikk BA, MA, VU): suggest it.
+    const names = new Set(programmes.map((p) => p.name));
+    const name = prompt(t('group.namePrompt'), names.size === 1 ? programmes[0].name : '');
+    if (!name?.trim()) return;
+    const { scenario, group } = groupProgrammes(session.scenario, programmes.map((p) => p.id), name);
+    session.commit(scenario);
+    select(group.id);
+  }
 
   function add(kind) {
     let scenario = session.scenario;
@@ -74,7 +101,8 @@ export function createNodeEditor({ session, svg, toolbarHost, panelHost, countHo
     selection = next;
     showPanel(selection.length === 1 ? selection[0] : null);
     count.hidden = selection.length < 2;
-    count.textContent = t('edit.selectedCount', { count: selection.length });
+    countText.textContent = t('edit.selectedCount', { count: selection.length });
+    groupButton.hidden = !selectedProgrammes();
     onSelect();
   }
 
@@ -83,6 +111,8 @@ export function createNodeEditor({ session, svg, toolbarHost, panelHost, countHo
     selectedId = id;
     relationships?.destroy();
     relationships = null;
+    grouping?.destroy();
+    grouping = null;
     panel?.element.remove();
     panel = null;
     const node = session.scenario.nodes.find((n) => n.id === id);
@@ -100,6 +130,10 @@ export function createNodeEditor({ session, svg, toolbarHost, panelHost, countHo
       });
       relationships = relationshipSection({ session, svg, nodeId: id });
       panel.element.querySelector('.fields').after(relationships.element);
+      if (node.kind === 'programme' || node.kind === 'programme_group') {
+        grouping = programmeGroupSection({ session, svg, nodeId: id });
+        relationships.element.before(grouping.element);
+      }
       panelHost.append(panel.element);
     } else {
       selectedId = null;
@@ -149,7 +183,9 @@ export function createNodeEditor({ session, svg, toolbarHost, panelHost, countHo
       if (node) {
         panel?.update(node, scenario);
         relationships?.update(scenario);
+        grouping?.update(scenario);
       }
+      groupButton.hidden = !selectedProgrammes();
     },
     /** The selected Node's id when exactly one is selected, else null. */
     get selected() {
@@ -163,6 +199,7 @@ export function createNodeEditor({ session, svg, toolbarHost, panelHost, countHo
     setSelection,
     destroy() {
       relationships?.destroy();
+      grouping?.destroy();
       count.remove();
       svg.removeEventListener('pointerdown', onPointerDown);
       svg.removeEventListener('click', onClick);

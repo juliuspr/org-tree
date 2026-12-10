@@ -28,6 +28,7 @@ const en = {
   'kind.body': 'Body',
   'kind.stakeholder': 'Stakeholder',
   'kind.programme': 'Programme',
+  'kind.programme_group': 'Programme group',
 
   // Validation errors
   'error.duplicateId': ({ id }) => `The id "${id}" is used more than once.`,
@@ -168,6 +169,7 @@ const en = {
   'rel.noLine': 'No Line: shown as a separate root.',
   'rel.stakeholderNoLine': 'Stakeholders are outside the tree and have no Line.',
   'rel.programmeNoLine': 'Programmes are outside the tree and have no Line.',
+  'rel.programmeGroupNoLine': 'Programme groups are outside the tree and have no Line.',
   'rel.setLine': 'Set Line…',
   'rel.changeLine': 'Change Line…',
   'rel.removeLine': 'Remove Line',
@@ -209,6 +211,8 @@ const en = {
   'rel.refused.invalid-membership': () => 'A Membership goes from a Role to a Body or a Unit.',
   'rel.refused.programme-line': ({ target }) =>
     `${target} is a Programme: Programmes are outside the tree, so nothing can be put under one.`,
+  'rel.refused.programme-group-line': ({ target }) =>
+    `${target} is a Programme group: Programme groups are outside the tree, so nothing can be put under one.`,
   'rel.refused.invalid-responsibility': () => 'Responsible for goes from a Role or a Body to a Programme.',
   'pick.cancel': 'Cancel',
   'pick.done': 'Done',
@@ -282,6 +286,17 @@ const en = {
     (leaders.length > 0 ? `, led by ${leaders.join(', ')}` : ', no leader'),
   'group.leaderOf': ({ name }) => `Leader of ${name}`,
   'group.memberOf': ({ name }) => `Member of ${name}`,
+
+  // Programme groups (#23)
+  'group.create': 'Group Programmes',
+  'group.namePrompt': 'Name the Programme group (e.g. Kirkemusikk):',
+  'group.programmes': 'Programmes',
+  'group.noProgrammes': 'No Programmes in this group.',
+  'group.addProgramme': 'Add Programme…',
+  'group.pickProgramme': ({ name }) => `Click a Programme to add to ${name}.`,
+  'group.in': ({ name }) => `In ${name}`,
+  'group.none': 'Not in a Programme group.',
+  'group.remove': 'Remove from group',
 
   // Presentation mode (#5)
   'present.button': 'Present',

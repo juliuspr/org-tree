@@ -11,7 +11,7 @@ One complete, self-contained model of the organisation, e.g. "Nåsituasjon" or "
 _Avoid_: Version, snapshot, draft
 
 **Node**:
-Anything placed on the canvas: a Role, a Unit, a Body, a Stakeholder or a Programme.
+Anything placed on the canvas: a Role, a Unit, a Body, a Stakeholder, a Programme or a Programme group.
 _Avoid_: Box, item, entity
 
 **Role**:

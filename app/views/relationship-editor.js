@@ -71,6 +71,7 @@ export function relationshipSection({ session, svg, nodeId }) {
     if (kind === 'programme') {
       return [{ type: 'responsible_for', reverse: true }, { type: 'stakeholder_of', reverse: true }];
     }
+    if (kind === 'programme_group') return [{ type: 'stakeholder_of', reverse: true }];
     const options = [];
     if (kind === 'role') options.push({ type: 'membership', reverse: false });
     if (kind === 'body' || kind === 'unit') options.push({ type: 'membership', reverse: true });
@@ -194,10 +195,11 @@ export function relationshipSection({ session, svg, nodeId }) {
     const self = current.nodes.find((x) => x.id === nodeId);
     if (!self) return;
     const line = current.relationships.find((r) => r.type === 'line' && r.from === nodeId);
-    // Stakeholders and Programmes are outside the tree: they get no Line.
-    const outside = self.kind === 'stakeholder' || self.kind === 'programme';
+    // Stakeholders, Programmes and Programme groups are outside the tree: they get no Line.
+    const noLine = { stakeholder: 'rel.stakeholderNoLine', programme: 'rel.programmeNoLine', programme_group: 'rel.programmeGroupNoLine' };
+    const outside = Object.hasOwn(noLine, self.kind);
     lineInfo.textContent = outside
-      ? t(self.kind === 'stakeholder' ? 'rel.stakeholderNoLine' : 'rel.programmeNoLine')
+      ? t(noLine[self.kind])
       : line
         ? t('rel.lineTo', { name: labelOf(line.to) })
         : t('rel.noLine');

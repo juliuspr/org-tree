@@ -4,7 +4,7 @@
 import { s } from '../dom.js';
 import { t } from '../strings.js';
 import { focusGroup, groupDecorations } from './groups.js';
-import { layoutScenario, NODE_HEIGHT, NODE_WIDTH } from './layout.js';
+import { FRAME_TITLE, layoutScenario, NODE_HEIGHT, NODE_WIDTH } from './layout.js';
 import { RELATIONSHIP_TYPES, findPathway, nodeType } from '../model/index.js';
 import { drawPathways } from './pathway.js';
 
@@ -34,8 +34,10 @@ export function renderScenario(layer, scenario, view = {}) {
   const nodes = s('g', { class: 'nodes' });
   const selection = new Set(view.selection ?? (view.selected ? [view.selected] : []));
   for (const [id, { x, y }] of layout.positions) {
+    if (byId.get(id).kind === 'programme_group') continue; // drawn as a frame
     nodes.append(drawNode(byId.get(id), x, y, { selected: selection.has(id), group: groups.get(id) }));
   }
+  const frames = drawFrames(layout.frames, byId, selection);
 
   // Pathways (#10): view.pathways is [{ id, shown?, current? }], drawn over the Nodes.
   const pathways = view.pathways?.length
@@ -51,6 +53,7 @@ export function renderScenario(layer, scenario, view = {}) {
       arrowheads(),
       drawBand(layout.band, 'stakeholder-band', t('canvas.stakeholders')),
       drawBand(layout.programmeBand, 'programme-band', t('canvas.programmes')),
+      frames,
       lines,
       overlays,
       nodes,
@@ -174,6 +177,38 @@ function drawBand(band, className, label) {
     s('rect', { x: band.x, y: band.y, width: band.width, height: band.height, rx: 12 }),
     s('text', { x: band.x + 12, y: band.y - 8 }, label),
   );
+}
+
+/**
+ * Each Programme group as a labelled frame behind its Programmes (`frames`
+ * from the layout). The frame is centred on the group's position, so it can
+ * be dragged like a Node; only its edge and title strip take the pointer, so
+ * the canvas still pans and its Programmes are still clicked inside it.
+ */
+function drawFrames(frames, byId, selection) {
+  const layer = s('g', { class: 'group-frames' });
+  const filled = new Set([...byId.values()].filter((n) => n.kind === 'programme' && n.group).map((n) => n.group));
+  for (const [id, frame] of frames) {
+    const group = byId.get(id);
+    const { width: w, height: h } = frame;
+    const [left, top] = [-w / 2, -h / 2];
+    layer.append(
+      s(
+        'g',
+        {
+          class: `group-frame${filled.has(id) ? '' : ' empty'}${selection.has(id) ? ' selected' : ''}`,
+          transform: `translate(${frame.x + w / 2},${frame.y + h / 2})`,
+          'data-id': id,
+        },
+        s('title', {}, `${t('kind.programme_group')}: ${group.name}`),
+        s('rect', { class: 'frame-body', x: left, y: top, width: w, height: h, rx: 10 }),
+        s('rect', { class: 'frame-edge', x: left, y: top, width: w, height: h, rx: 10 }),
+        s('path', { class: 'frame-strip', d: `M${left},${top + FRAME_TITLE} V${top + 10} q0,-10 10,-10 H${left + w - 10} q10,0 10,10 V${top + FRAME_TITLE} Z` }),
+        s('text', { class: 'frame-name', x: left + 10, y: top + FRAME_TITLE / 2, 'dominant-baseline': 'middle' }, truncate(String(group.name ?? ''), Math.max(4, Math.floor((w - 20) / 7)))),
+      ),
+    );
+  }
+  return layer;
 }
 
 function drawNode(node, x, y, { selected = false, group } = {}) {
