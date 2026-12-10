@@ -45,6 +45,8 @@ const en = {
       : `Body "${id}" has a Body type "${bodyType}" that is not in this Scenario's list.`,
   'error.unknownRoleType': ({ id, roleType }) =>
     `Role "${id}" has a Role type ${JSON.stringify(roleType)} that is not in this Scenario's list.`,
+  'error.unknownUnitType': ({ id, unitType }) =>
+    `Unit "${id}" has a Unit type ${JSON.stringify(unitType)} that is not in this Scenario's list.`,
   'error.unknownProgrammeType': ({ id, programmeType }) =>
     `Programme "${id}" has a Programme type ${JSON.stringify(programmeType)} that is not in this Scenario's list.`,
   'error.programmeLine': ({ id }) =>
@@ -82,6 +84,7 @@ const en = {
   'field.bodyType': 'Body type',
   'field.roleType': 'Role type',
   'field.programmeType': 'Programme type',
+  'field.unitType': 'Unit type',
   'field.text': 'Text',
   'field.url': 'Link',
 
@@ -137,6 +140,7 @@ const en = {
   'edit.newType.body': 'New Body type',
   'edit.newType.role': 'New Role type',
   'edit.newType.programme': 'New Programme type',
+  'edit.newType.unit': 'New Unit type',
   'edit.addType': 'Add',
   'edit.noType': '(none)',
   'edit.openLink': 'Open link',

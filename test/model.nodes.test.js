@@ -18,6 +18,7 @@ const base = () => ({
   bodyTypes: ['Styre', 'Komité'],
   roleTypes: ['Rektor', 'Studieleder'],
   programmeTypes: ['BA', 'MA'],
+  unitTypes: ['Seksjon', 'Fagseksjon'],
   nodes: [
     { id: 'n-board', kind: 'body', name: 'Styret', bodyType: 'Styre' },
     { id: 'n-rector', kind: 'role', name: 'Rektor', fte: 1 },
@@ -135,12 +136,13 @@ test('a Role may have a Role type; clearing it removes the field', () => {
   assert.equal(nodeType(cleared.nodes[1]), null);
 });
 
-test('nodeType is the Body type of a Body, the Role type of a Role and the Programme type of a Programme, nothing else', () => {
+test('nodeType is the Body type of a Body, the Role type of a Role and the Programme type of a Programme, the Unit type of a Unit, nothing else', () => {
   assert.equal(nodeType({ kind: 'body', bodyType: 'Styre' }), 'Styre');
   assert.equal(nodeType({ kind: 'role', roleType: 'Rektor' }), 'Rektor');
   assert.equal(nodeType({ kind: 'programme', programmeType: 'MA' }), 'MA');
   assert.equal(nodeType({ kind: 'role' }), null);
-  assert.equal(nodeType({ kind: 'unit', roleType: 'Rektor', bodyType: 'Styre' }), null);
+  assert.equal(nodeType({ kind: 'unit', unitType: 'Seksjon', roleType: 'Rektor' }), 'Seksjon');
+  assert.equal(nodeType({ kind: 'stakeholder', roleType: 'Rektor', bodyType: 'Styre' }), null);
 });
 
 test('filesFromScenario splits a Scenario into its file contents and back', () => {
@@ -149,6 +151,7 @@ test('filesFromScenario splits a Scenario into its file contents and back', () =
     bodyTypes: base().bodyTypes,
     roleTypes: base().roleTypes,
     programmeTypes: base().programmeTypes,
+    unitTypes: base().unitTypes,
     nodes: base().nodes,
   });
   assert.deepEqual(files.relationships, { relationships: base().relationships });

@@ -17,6 +17,7 @@ test('assembles a Scenario from its three file contents', () => {
     bodyTypes: ['Komité'],
     roleTypes: ['Rektor'],
     programmeTypes: ['BA', 'PhD'],
+    unitTypes: ['Seksjon', 'Fagseksjon'],
     nodes: [{ id: 'n-1', kind: 'body', name: 'Styret', bodyType: 'Komité' }],
     relationships: [],
     signals: [{ id: 's-1', name: 'Complaint', pathways: [] }],
@@ -25,6 +26,6 @@ test('assembles a Scenario from its three file contents', () => {
 
 test('missing files or lists assemble to an empty, valid Scenario (Programme types get the defaults)', () => {
   const scenario = scenarioFromFiles({});
-  assert.deepEqual(scenario, { bodyTypes: [], roleTypes: [], programmeTypes: ['BA', 'MA', 'VU', 'Other'], nodes: [], relationships: [], signals: [] });
+  assert.deepEqual(scenario, { bodyTypes: [], roleTypes: [], programmeTypes: ['BA', 'MA', 'VU', 'Other'], unitTypes: ['Seksjon', 'Fagseksjon'], nodes: [], relationships: [], signals: [] });
   assert.deepEqual(validateScenario(scenario), []);
 });

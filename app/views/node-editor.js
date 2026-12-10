@@ -302,6 +302,7 @@ function nodePanel(node, scenario, actions) {
     ],
     body: () => [typeFields('body'), documentFields('mandate')],
     programme: () => [typeFields('programme')],
+    unit: () => [typeFields('unit')],
   };
 
   const heading = h('h2', {}, t(`kind.${node.kind}`));

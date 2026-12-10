@@ -99,7 +99,12 @@ export function addProgrammeType(scenario, programmeType) {
   return addNodeType(scenario, 'programme', programmeType);
 }
 
-/** Add `type` to the list of types for Nodes of `kind` (body, role, programme), unless blank or already there. */
+/** Add a Unit type to the Scenario's list, unless blank or already there. */
+export function addUnitType(scenario, unitType) {
+  return addNodeType(scenario, 'unit', unitType);
+}
+
+/** Add `type` to the list of types for Nodes of `kind` (body, role, programme, unit), unless blank or already there. */
 export function addNodeType(scenario, kind, type) {
   return addTypeTo(scenario, kind, type);
 }

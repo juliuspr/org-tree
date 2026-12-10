@@ -52,6 +52,7 @@ Lists the Scenarios in the order the picker shows them.
   "bodyTypes": ["Styre", "Ledergruppe", "Utvalg", "Komité", "Fagråd"],
   "roleTypes": ["Rektor", "Viserektor", "Studieleder", "Fagseksjonsleder", "Fagkontakt"],
   "programmeTypes": ["BA", "MA", "VU", "Other"],
+  "unitTypes": ["Seksjon", "Fagseksjon"],
   "nodes": [
     { "id": "n-styret", "kind": "body", "name": "Styret", "bodyType": "Styre",
       "mandate": { "text": "Highest authority of the college.", "url": "https://example.org/mandat.pdf" } },
@@ -71,7 +72,7 @@ Lists the Scenarios in the order the picker shows them.
 }
 ```
 
-`bodyTypes` is the Scenario's list of Body types, `roleTypes` its list of Role types and `programmeTypes` its list of Programme types. Add a value to the list before using it on a Body, Role or Programme; values can be added, not renamed or removed. A new Scenario starts with the lists above. A nodes file without `programmeTypes` reads as if it had the four values above.
+`bodyTypes` is the Scenario's list of Body types, `roleTypes` its list of Role types and `programmeTypes` its list of Programme types and `unitTypes` its list of Unit types. Add a value to the list before using it on a Body, Role, Programme or Unit; values can be added, not renamed or removed. A new Scenario starts with the lists above. A nodes file without `programmeTypes` reads as if it had the four values above, and one without `unitTypes` as if it had `Seksjon` and `Fagseksjon`.
 
 Every Node has:
 
@@ -122,7 +123,13 @@ A **Programme group** (`"kind": "programme_group"`) is a named set of Programmes
 
 In the page, selecting two or more Programmes (Shift-click or a Shift-drag box) shows "Group Programmes", which asks for a name and makes the group; a Programme already in another group moves to the new one. A group's panel lists its Programmes and adds one with "Add Programme…" (click it on the canvas); a Programme's panel shows its group and "Remove from group". Deleting a group leaves its Programmes ungrouped.
 
-A **Unit** and a **Stakeholder** have only the common fields.
+A **Unit** (`"kind": "unit"`) has:
+
+| Field      | Required | Meaning |
+| ---------- | -------- | ------- |
+| `unitType` | no       | One of the Scenario's `unitTypes`, e.g. `Fagseksjon`. Shown as a tag on the Node. Leave it out for a Unit with no type. |
+
+A **Stakeholder** has only the common fields.
 
 Leave optional fields out rather than writing them empty: the page removes a field when it is cleared, and drops a Job description or Mandate whose text and link are both empty.
 
@@ -275,7 +282,7 @@ The data is invalid, and is rejected or reported, if any of these fail:
 9. Every Node has a `name` that is not blank.
 10. A Role's `fte` is a number of 0 or more and its `headcount` a whole number of 0 or more.
 11. A Role's `jobDescription` and a Body's `mandate` are objects whose `text` and `url`, if present, are strings.
-12. Each file has the shape shown above: an object whose lists (`bodyTypes`, `roleTypes`, `programmeTypes`, `nodes`, `relationships`, `signals`) are lists. A missing list counts as empty.
+12. Each file has the shape shown above: an object whose lists (`bodyTypes`, `roleTypes`, `programmeTypes`, `unitTypes`, `nodes`, `relationships`, `signals`) are lists. A missing list counts as empty.
 13. A Membership goes from a Role to a Body or a Unit.
 14. Only a Membership has a `function`, and it is one of `leader`, `secretary`, `observer`, `member`.
 15. A Relationship's `note`, if present, is text.
@@ -287,6 +294,7 @@ The data is invalid, and is rejected or reported, if any of these fail:
 21. A Programme's `programmeType` is in the Scenario's `programmeTypes`.
 22. A Responsible for goes from a Role or a Body to a Programme.
 23. Only a Programme has a `group`, and it is the id of a Programme group in the same Scenario.
+24. A Unit's `unitType`, if present, is in the Scenario's `unitTypes`.
 
 A Node without a Line is drawn as a separate root of the tree; that is allowed.
 

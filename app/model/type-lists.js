@@ -12,6 +12,9 @@ export const DEFAULT_ROLE_TYPES = Object.freeze(['Rektor', 'Viserektor', 'Studie
 /** The Programme types a new Scenario starts with, and that a Scenario without a list has. */
 export const DEFAULT_PROGRAMME_TYPES = Object.freeze(['BA', 'MA', 'VU', 'Other']);
 
+/** The Unit types a new Scenario starts with, and that a Scenario without a list has. */
+export const DEFAULT_UNIT_TYPES = Object.freeze(['Seksjon', 'Fagseksjon']);
+
 /**
  * For each Node kind that has a type: `typeField` is the field on the Node,
  * `listField` the Scenario's list of allowed values, `defaults` the list a new
@@ -47,6 +50,15 @@ export const TYPE_LISTS = Object.freeze({
     defaultsWhenMissing: true,
     code: 'unknown-programme-type',
     message: 'error.unknownProgrammeType',
+  },
+  unit: {
+    typeField: 'unitType',
+    listField: 'unitTypes',
+    defaults: DEFAULT_UNIT_TYPES,
+    required: false,
+    defaultsWhenMissing: true,
+    code: 'unknown-unit-type',
+    message: 'error.unknownUnitType',
   },
 });
 
