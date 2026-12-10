@@ -268,6 +268,9 @@ dialog::backdrop { background: rgb(0 0 0 / 0.3); overflow: hidden; overscroll-be
 .side-panel legend { font-weight: 600; font-size: 0.85rem; padding: 0 0.3rem; }
 .side-panel .field a { font-size: 0.85rem; color: var(--accent); }
 .side-panel .inline-add { display: flex; gap: 0.4rem; margin-top: 0.4rem; }
+.side-panel .field > .inline-add { margin-top: 0; }
+.side-panel .inline-add[hidden] { display: none; }
+.side-panel .inline-add > button { flex: none; white-space: nowrap; }
 .side-panel .field .hint { color: var(--muted); font-size: 0.8rem; }
 .side-panel .collapsible > [hidden] { display: none; }
 .side-panel .add-field {

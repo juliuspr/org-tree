@@ -296,33 +296,47 @@ function nodePanel(node, scenario, actions) {
   };
 
   // The type of a Node of kind `kind` (see TYPE_LISTS): pick one from the
-  // Scenario's list, or add a new one. An optional type's list starts with "none".
+  // Scenario's list, or add a new one behind "+ New", which swaps the select
+  // for a text field on the same line. An optional type's list starts with "none".
   const typeFields = (kind) => {
     const { typeField: name, required } = TYPE_LISTS[kind];
-    const select = h('select', { name });
+    const select = h('select', { name, id: `node-${n}-${name}` });
     select.addEventListener('change', () => actions.change({ [name]: select.value }));
     fields.push({ input: select, read: (node) => node[name] ?? '', options: { kind, optional: !required } });
     const label = t(`edit.newType.${kind}`);
     const newType = h('input', { name: `new-${name}`, type: 'text', autocomplete: 'off', placeholder: label });
     newType.id = `node-${n}-new-${name}`;
-    const addType = (event) => {
+
+    const showNew = h('button', { type: 'button', title: label }, t('edit.showNewType'));
+    const pickRow = h('div', { class: 'inline-add' }, select, showNew);
+    const newForm = h(
+      'form',
+      { class: 'inline-add', hidden: true },
+      h('label', { for: newType.id, class: 'visually-hidden' }, label),
+      newType,
+      h('button', { type: 'submit' }, t('edit.addType')),
+      h('button', { type: 'button', onclick: () => adding(false) }, t('edit.cancel')),
+    );
+    const adding = (on) => {
+      pickRow.hidden = on;
+      newForm.hidden = !on;
+      newType.value = '';
+      (on ? newType : select).focus();
+    };
+    showNew.addEventListener('click', () => adding(true));
+    newType.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        event.stopPropagation(); // don't also close the panel
+        adding(false);
+      }
+    });
+    newForm.addEventListener('submit', (event) => {
       event.preventDefault();
       if (!newType.value.trim()) return;
       actions.addType(newType.value);
-      newType.value = '';
-    };
-    return h(
-      'div',
-      {},
-      field(t(`field.${name}`), select, (node) => node[name] ?? ''),
-      h(
-        'form',
-        { class: 'inline-add', onsubmit: addType },
-        h('label', { for: newType.id, class: 'visually-hidden' }, label),
-        newType,
-        h('button', { type: 'submit' }, t('edit.addType')),
-      ),
-    );
+      adding(false);
+    });
+    return h('div', { class: 'field' }, h('label', { for: select.id }, t(`field.${name}`)), pickRow, newForm);
   };
 
   const kindFields = {

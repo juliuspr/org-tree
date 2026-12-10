@@ -30,3 +30,8 @@ test('empty optional fields collapse to a "+" link', () => {
   assert.equal(t('edit.addField', { field: t('field.description') }), '+ Description');
   assert.equal(t('edit.addField', { field: t('rel.note') }), '+ Note');
 });
+
+test('a type field adds a new type behind a "+ New" button, which can be cancelled', () => {
+  assert.equal(t('edit.showNewType'), '+ New');
+  assert.equal(t('edit.cancel'), 'Cancel');
+});

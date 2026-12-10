@@ -145,6 +145,8 @@ const en = {
   'edit.newType.programme': 'New Programme type',
   'edit.newType.unit': 'New Unit type',
   'edit.addType': 'Add',
+  'edit.showNewType': '+ New',
+  'edit.cancel': 'Cancel',
   'edit.noType': '(none)',
   'edit.openLink': 'Open link',
   'edit.addField': ({ field }) => `+ ${field}`,
