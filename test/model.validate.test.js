@@ -126,3 +126,16 @@ test('a Stakeholder cannot have a Line', () => {
   assert.deepEqual(codes(s), ['stakeholder-line']);
   assert.deepEqual(validateScenario(s)[0].params, { node: 'n-students' });
 });
+
+test('a pinned position must be { x, y } with finite numbers', () => {
+  const withPosition = (position) =>
+    scenario({ nodes: [{ id: 'n-ceo', kind: 'role', name: 'Rektor', position }], relationships: [] });
+
+  assert.deepEqual(codes(withPosition({ x: 12, y: -40.5 })), []);
+  for (const bad of [{ x: 1 }, { x: '1', y: 2 }, [1, 2], null, { x: Infinity, y: 0 }, 'top']) {
+    assert.deepEqual(codes(withPosition(bad)), ['invalid-position'], JSON.stringify(bad));
+  }
+  const [error] = validateScenario(withPosition({ x: 1 }));
+  assert.deepEqual(error.params, { id: 'n-ceo' });
+  assert.match(error.message, /"n-ceo"/);
+});

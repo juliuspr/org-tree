@@ -75,6 +75,16 @@ Every Node has:
 | `description` | no       | Free text. |
 | `position`    | no       | Pinned position `{ "x": number, "y": number }` on the canvas. Leave it out to place the Node automatically. |
 
+### Pinned positions
+
+By default every Node is placed by the automatic tree layout. A Node with a `position` is **pinned**: it is drawn with its centre at that point instead, and its Lines follow it. Nodes below it in the tree keep their automatic places. Dragging a Node on the canvas pins it and writes its `position` to `nodes.json` (rounded to whole units); the pin marker on a pinned Node unpins it, which removes `position`.
+
+Coordinates are canvas units, the same units the layout uses: `x` grows to the right, `y` grows downwards, and the first root of the tree sits at about `{ "x": 0, "y": 0 }`, with each tree level about 124 units below the one above. To pin by hand, add `position`; to unpin, delete it.
+
+```json
+{ "id": "n-studieavdelingen", "kind": "unit", "name": "Studieavdelingen", "position": { "x": 420, "y": 300 } }
+```
+
 A **Role** (`"kind": "role"`) may also have:
 
 | Field            | Meaning |
@@ -150,5 +160,6 @@ The data is invalid, and is rejected or reported, if any of these fail:
 5. A Node has at most one Line.
 6. Lines never form a cycle (A's Line to B, B's Line to A).
 7. A Stakeholder has no Line: Stakeholders are outside the tree.
+8. A Node's `position`, if present, is `{ "x": number, "y": number }` with finite numbers.
 
 A Node without a Line is drawn as a separate root of the tree; that is allowed.
