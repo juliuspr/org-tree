@@ -37,6 +37,28 @@ const en = {
   'error.multipleLines': ({ node }) => `Node "${node}" has more than one Line.`,
   'error.lineCycle': ({ nodes }) => `Lines form a cycle: ${nodes.join(' → ')}.`,
   'error.stakeholderLine': ({ node }) => `Stakeholder "${node}" cannot have a Line.`,
+  'error.unknownBodyType': ({ id, bodyType }) =>
+    bodyType === undefined || bodyType === ''
+      ? `Body "${id}" has no Body type.`
+      : `Body "${id}" has a Body type "${bodyType}" that is not in this Scenario's list.`,
+  'error.missingName': ({ id }) => `Node "${id}" needs a name.`,
+  'error.invalidNumber': ({ id, field, value }) =>
+    `Role "${id}" has ${t(`field.${field}`)} ${JSON.stringify(value)}; it must be ${
+      field === 'headcount' ? 'a whole number' : 'a number'
+    } of 0 or more.`,
+  'error.invalidDocument': ({ id, field }) =>
+    `Node "${id}" has a ${t(`field.${field}`)} that is not text and/or a link.`,
+
+  // Node fields
+  'field.name': 'Name',
+  'field.description': 'Description',
+  'field.fte': 'FTE share',
+  'field.headcount': 'Headcount',
+  'field.jobDescription': 'Job description',
+  'field.mandate': 'Mandate',
+  'field.bodyType': 'Body type',
+  'field.text': 'Text',
+  'field.url': 'Link',
 };
 
 const dictionaries = { en };

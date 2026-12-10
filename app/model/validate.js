@@ -107,6 +107,51 @@ function noLineCycles(scenario, report) {
   }
 }
 
+function bodyTypesKnown({ nodes, bodyTypes }, report) {
+  for (const { id, kind, bodyType } of nodes) {
+    if (kind === 'body' && !bodyTypes.includes(bodyType)) {
+      report('unknown-body-type', 'error.unknownBodyType', { id, bodyType });
+    }
+  }
+}
+
+function nodesHaveNames({ nodes }, report) {
+  for (const { id, name } of nodes) {
+    if (typeof name !== 'string' || name.trim() === '') report('missing-name', 'error.missingName', { id });
+  }
+}
+
+function roleNumbers({ nodes }, report) {
+  const checks = {
+    fte: (v) => typeof v === 'number' && Number.isFinite(v) && v >= 0,
+    headcount: (v) => Number.isInteger(v) && v >= 0,
+  };
+  for (const node of nodes) {
+    if (node.kind !== 'role') continue;
+    for (const [field, ok] of Object.entries(checks)) {
+      if (node[field] !== undefined && !ok(node[field])) {
+        report('invalid-number', 'error.invalidNumber', { id: node.id, field, value: node[field] });
+      }
+    }
+  }
+}
+
+/** Job description (Role) and Mandate (Body): { text?, url? } with string values. */
+function documentsWellFormed({ nodes }, report) {
+  const fields = { role: 'jobDescription', body: 'mandate' };
+  for (const node of nodes) {
+    const field = fields[node.kind];
+    const value = field && node[field];
+    if (value === undefined) continue;
+    const ok =
+      value !== null &&
+      typeof value === 'object' &&
+      !Array.isArray(value) &&
+      ['text', 'url'].every((key) => value[key] === undefined || typeof value[key] === 'string');
+    if (!ok) report('invalid-document', 'error.invalidDocument', { id: node.id, field });
+  }
+}
+
 const RULES = [
   uniqueIds,
   knownKinds,
@@ -115,4 +160,8 @@ const RULES = [
   oneLinePerNode,
   noLineCycles,
   stakeholdersHaveNoLine,
+  bodyTypesKnown,
+  nodesHaveNames,
+  roleNumbers,
+  documentsWellFormed,
 ];
