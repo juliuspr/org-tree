@@ -53,7 +53,18 @@ export async function openScenarioPage(container, id, view, params) {
 
   const stopListening = isReadOnly()
     ? () => {}
-    : listenForChanges((change) => session.diskChanged(change), { onReconnect: () => session.reload() });
+    : listenForChanges(
+        (change) => {
+          session.diskChanged(change);
+          active?.handle.diskChanged?.(change); // the Tables view's baseline may be another Scenario
+        },
+        {
+          onReconnect: () => {
+            session.reload();
+            active?.handle.reconnected?.();
+          },
+        },
+      );
 
   function showDetails() {
     const { name } = session.details;

@@ -9,10 +9,13 @@
 // next field of the redrawn table (see keep-focus.js).
 import { h } from '../../dom.js';
 import { addProgramme, deleteProgramme, pathwaysUsingNode, setResponsible, studieledere, updateNode, validateScenario } from '../../model/index.js';
+import { listScenarios } from '../../api.js';
 import { isReadOnly } from '../../read-only.js';
 import { t } from '../../strings.js';
 import { showNotice, showProblems } from '../messages.js';
 import { enableUndo } from '../undo-controls.js';
+import { createBaseline } from './baseline.js';
+import { compareBar } from './compare-bar.js';
 import { gapsNote } from './gaps-note.js';
 import { captureFocus } from './keep-focus.js';
 import { askNewProgramme, confirmDeleteProgramme } from './programme-dialogs.js';
@@ -41,13 +44,14 @@ const SAVE_REFUSED = new Set(['conflict', 'invalid', 'failed']);
  * with the saved value in the cell `key` (its `data-cell`), or in every cell
  * without a key, to put back a value that was refused.
  */
-export function showTables({ session, container, topbar, params, drawnAt }) {
+export function showTables({ session, container, topbar, params, drawnAt, compare = {} }) {
   const editable = !isReadOnly();
   const problems = h('div', {}); // errors in the data itself
   const notices = h('div', {}); // the outcome of the last save, if it failed
   const messages = h('div', { class: 'messages messages-inline', 'aria-live': 'polite' }, problems, notices);
+  const compareHost = h('div', {}); // "Compare with" and the note naming the baseline
   const body = h('div', { class: 'tables-body' });
-  const page = h('section', { class: 'tables' }, messages, body);
+  const page = h('section', { class: 'tables' }, messages, compareHost, body);
   container.append(page);
 
   const undoControls = editable ? enableUndo({ session, toolbarHost: topbar, active: () => true }) : null;
@@ -92,6 +96,31 @@ export function showTables({ session, container, topbar, params, drawnAt }) {
 
   let table = tableFor(params.view);
   let timer = null;
+  let gone = false; // destroyed: a late answer draws nothing
+
+  // The baseline of the Δ overlay (read-only, kept fresh on live updates) and the Scenarios to pick it from.
+  let scenarios = [];
+  const baseline = createBaseline({
+    read: compare.read,
+    onChange() {
+      drawCompare();
+      scheduleDraw();
+    },
+  });
+  const baselineOf = (given) => (given.baseline && given.baseline !== ctx.scenarioId ? given.baseline : null);
+  function drawCompare() {
+    compareHost.replaceChildren(...[compareBar(ctx.scenarioId, scenarios, baseline.state, ctx.params)].filter(Boolean));
+  }
+  async function loadScenarioList() {
+    try {
+      const list = await (compare.list ?? listScenarios)();
+      if (gone) return;
+      scenarios = list;
+      drawCompare();
+    } catch {
+      // Without a list the select offers no Scenario; the rest of the view is unaffected.
+    }
+  }
   // What a redraw puts back instead of keeping the text typed in it: the cells named in
   // `revertKeys` (a value this view refused), or every cell (`revertAll`, after a failed save).
   const revertKeys = new Set();
@@ -108,6 +137,7 @@ export function showTables({ session, container, topbar, params, drawnAt }) {
     if (session.fileProblems) showProblems(problems, session.problems, t('live.fileProblems'), t('live.fileProblemsHint'));
     else showProblems(problems, validateScenario(scenario), t('scenario.invalid'), editable ? t('live.invalidHint') : null);
     ctx.scenario = scenario;
+    ctx.baseline = baseline.state.status === 'ready' ? baseline.state.scenario : null;
     const { view: _view, ...others } = ctx.params; // the address parameters the tabs keep
     body.replaceChildren(
       ...(studieledere(scenario).length === 0
@@ -121,6 +151,9 @@ export function showTables({ session, container, topbar, params, drawnAt }) {
     timer ??= setTimeout(draw, 0);
   }
 
+  drawCompare();
+  loadScenarioList();
+  baseline.setId(baselineOf(params));
   draw();
   return {
     onChange() {
@@ -139,9 +172,22 @@ export function showTables({ session, container, topbar, params, drawnAt }) {
     setParams(next) {
       table = tableFor(next.view);
       ctx.params = next;
+      drawCompare();
+      baseline.setId(baselineOf(next));
       scheduleDraw();
     },
+    /** A change event from the server about any Scenario (see live-updates.js): refreshes the baseline and the list. */
+    diskChanged(change) {
+      if (change.index) loadScenarioList();
+      return baseline.diskChanged(change);
+    },
+    /** The event stream is back after a drop: changes may have been missed. */
+    reconnected() {
+      loadScenarioList();
+      return baseline.reload();
+    },
     destroy() {
+      gone = true;
       clearTimeout(timer);
       undoControls?.destroy();
       page.remove();

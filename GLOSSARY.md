@@ -153,6 +153,10 @@ _Avoid_: Programme list
 The table with one row per Studieleder: its students, FTE share, share per student, how many Nodes it deals with in each category, its Studieplaner (Programmes) and Undervisere, its communication overhead (the Nodes it deals with plus its Undervisere) and its share per unit of overhead. A Studieleder deals with every Node connected, in either direction, to it or to its Programmes (through a Programme group too). Sortable by any column.
 _Avoid_: Workload table
 
+**Baseline**:
+The other Scenario the Tables view is compared with ("Compare with", kept in the address). It is read only and kept current on live updates. Beside a Role's FTE share, sum, students and communication overhead the view shows Δ, the change from the baseline, matched by Node id; a Node missing from the baseline is marked "new".
+_Avoid_: Reference Scenario
+
 **Role sheet**:
 The page of the Tables view that shows one Studieleder, Fagkontakt or Programkontakt Role: its figures, its Programmes and everyone it deals with, grouped by category with the Relationship that connects them. Removing a Programme there removes only that Role's Responsible for.
 _Avoid_: Role card

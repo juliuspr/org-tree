@@ -6,6 +6,7 @@ import { h } from '../../dom.js';
 import { nodeLabel, programmeLedger, programutvalgBodies, studieledere } from '../../model/index.js';
 import { t } from '../../strings.js';
 import { countCell, fteCell, nameCell, responsibleCell } from './cells.js';
+import { deltaMarker } from './delta.js';
 import { figure, percent } from './format.js';
 
 const COLUMNS = ['programme', 'students', 'studentsSum', 'studieleder', 'fte', 'contacts', 'total', 'perStudent', 'moveStudieleder', 'programutvalg'];
@@ -36,10 +37,10 @@ function sectionRows(ctx, section) {
   const rows = section.rows.length === 0 ? [{ kind: 'empty' }] : section.rows;
   const merged = (class_, ...content) => h('td', { class: class_, rowspan: rows.length }, ...content);
   const own = {
-    studentsSum: merged('n', h('b', {}, section.students)),
+    studentsSum: merged('n', h('b', {}, section.students), studieleder && deltaMarker(ctx, studieleder.id, 'students')),
     studieleder: merged('name', studieleder ? [nameCell(ctx, studieleder), addButton(ctx, studieleder)] : h('span', { class: 'muted' }, t('tables.ledger.noStudieleder'))),
-    fte: merged('n', studieleder && fteCell(ctx, studieleder)),
-    total: merged('n', studieleder && h('b', {}, percent(section.total))),
+    fte: merged('n', studieleder && [fteCell(ctx, studieleder), deltaMarker(ctx, studieleder.id, 'fte')].flat()),
+    total: merged('n', studieleder && [h('b', {}, percent(section.total)), deltaMarker(ctx, studieleder.id, 'total')]),
     perStudent: merged('n', studieleder && figure(section.perStudent)),
   };
   const scope = (row) => (row.kind === 'group' ? `${studieleder?.id ?? ''}/` : ''); // a Programme group row shows in each section its Programmes are in

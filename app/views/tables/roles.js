@@ -10,6 +10,7 @@ import { nodeLabel, removeResponsibleFor, resourceRoles, roleSheet, STUDIELEDER 
 import { scenarioHash } from '../../route.js';
 import { t } from '../../strings.js';
 import { countCell, fteCell, nameCell } from './cells.js';
+import { deltaMarker } from './delta.js';
 import { figure, percent } from './format.js';
 
 /**
@@ -69,11 +70,11 @@ function sheetOf(ctx, sheet) {
     h(
       'div',
       { class: 'kpis' },
-      kpi('students', figures.students),
-      kpi('fte', fteCell(ctx, role)),
+      kpi('students', [figures.students, deltaMarker(ctx, role.id, 'students')]),
+      kpi('fte', [fteCell(ctx, role), deltaMarker(ctx, role.id, 'fte')].flat()),
       kpi('perStudent', figure(figures.perStudent)),
       kpi('teachers', countCell(ctx, role, 'teachers', t('tables.undervisereOf', { name: role.name }))),
-      kpi('overhead', figures.overhead),
+      kpi('overhead', [figures.overhead, deltaMarker(ctx, role.id, 'overhead')]),
       kpi('perStakeholder', figure(figures.perStakeholder)),
       role.roleType === STUDIELEDER && kpi('contactFte', percent(figures.contactFte)),
     ),

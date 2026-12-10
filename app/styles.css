@@ -592,6 +592,14 @@ dialog::backdrop { background: rgb(0 0 0 / 0.3); overflow: hidden; overscroll-be
 .tables-empty { color: var(--muted); max-width: 40rem; }
 .table-title { font-size: 1.15rem; margin: 0 0 0.3rem; }
 .table-note { color: var(--muted); font-size: 0.85rem; margin: 0 0 1rem; max-width: 70rem; }
+.compare { margin: 0 0 1rem; font-size: 0.85rem; }
+.compare select { font: inherit; }
+.compare-note { margin: 0.3rem 0 0; }
+.compare-note.problem { color: #a33; }
+.d { margin-left: 0.35rem; font-size: 0.75rem; color: var(--muted); white-space: nowrap; }
+.d.up { color: #1a7f37; }
+.d.down { color: #b42318; }
+.d.new { font-style: italic; }
 .gaps-note { background: #fff7e0; border: 1px solid #e0c060; padding: 0.4rem 0.6rem; margin: 0 0 1rem; font-size: 0.85rem; max-width: 70rem; }
 .gaps-note p { margin: 0; }
 .gaps-note ul { margin: 0.2rem 0 0; padding-left: 1.2rem; }

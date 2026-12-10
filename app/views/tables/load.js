@@ -8,6 +8,7 @@ import { h } from '../../dom.js';
 import { studiederLoad } from '../../model/index.js';
 import { t } from '../../strings.js';
 import { countCell, fteCell, nameCell } from './cells.js';
+import { deltaMarker } from './delta.js';
 import { figure } from './format.js';
 
 // The sort is kept for as long as the page is open, across redraws and views.
@@ -74,7 +75,10 @@ function loadRow(ctx, columns, row) {
 function valueCell(ctx, role, column, value) {
   switch (column.key) {
     case 'fte':
-      return fteCell(ctx, role);
+      return [fteCell(ctx, role), deltaMarker(ctx, role.id, 'fte')].flat();
+    case 'students':
+    case 'overhead':
+      return [value, deltaMarker(ctx, role.id, column.key)];
     case 'teachers':
       return countCell(ctx, role, 'teachers', t('tables.undervisereOf', { name: role.name }));
     case 'perStudent':
