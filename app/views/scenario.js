@@ -7,6 +7,7 @@ import { h, s } from '../dom.js';
 import { listenForChanges } from '../live-updates.js';
 import { validateScenario } from '../model/index.js';
 import { isReadOnly } from '../read-only.js';
+import { followGroupHover } from '../render/groups.js';
 import { renderScenario } from '../render/renderer.js';
 import { createViewport } from '../render/viewport.js';
 import { createScenarioSession } from '../scenario-session.js';
@@ -99,7 +100,9 @@ export async function showScenario(container, id) {
 
   draw(scenario);
   viewport.fit();
+  const stopGroupHover = followGroupHover(svg, layer, () => editor?.selected ?? null);
   return () => {
+    stopGroupHover();
     stopListening();
     editor?.destroy();
     signals?.destroy();

@@ -41,3 +41,4 @@ export {
   updatePathway,
   updateSignal,
 } from './signals.js';
+export { isLeadershipGroup, LEADERSHIP_GROUP_TYPE, membersOf } from './groups.js';

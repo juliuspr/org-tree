@@ -240,6 +240,13 @@ const en = {
   'pathways.confirmDelete': ({ name }) => `Delete the Pathway "${name}"?`,
   'edit.deleteUsedByPathways': ({ name, pathways }) =>
     `${name} is used by ${pathways.length === 1 ? 'a Pathway' : `${pathways.length} Pathways`} (${pathways.join('; ')}). It will be taken out of ${pathways.length === 1 ? 'it' : 'them'}: the Hops before and after it are joined.`,
+
+  // Leadership groups (#8)
+  'group.summary': ({ count, leaders }) =>
+    `Leadership group: ${count} ${count === 1 ? 'member' : 'members'}` +
+    (leaders.length > 0 ? `, led by ${leaders.join(', ')}` : ', no leader'),
+  'group.leaderOf': ({ name }) => `Leader of ${name}`,
+  'group.memberOf': ({ name }) => `Member of ${name}`,
 };
 
 const dictionaries = { en };

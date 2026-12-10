@@ -138,6 +138,8 @@ More about each:
 - **Appoints**, **Advises** and **Stakeholder of** connect any two Nodes in the direction shown above.
 - `note` is optional text on any Relationship, e.g. `"Via the student union"`. Leave it out rather than writing it empty.
 
+A **Leadership group** needs nothing beyond this: give a Body `"bodyType": "Ledergruppe"` and link its member Roles to it with Membership, the leader with `"function": "leader"`. On the canvas a Leadership group shows its member count, and each member Role shows a marker (a star for the leader); pointing at or selecting any Body or Unit with members highlights it and its members and draws their Memberships, even when Membership is toggled off.
+
 Relationships other than Line are drawn as overlays on the tree, each type in its own colour and dash pattern, and each can be hidden with the "Relationships shown" toggles. The order of Relationships in the file does not matter.
 
 In the page, a Node's side panel shows its Line and its other Relationships. "Set Line…"/"Change Line…" and "Pick on canvas…" ask you to click the other Node on the canvas; a Line that would make a cycle, or a Line for a Stakeholder, is refused with a message and not saved. A new Line replaces the Node's old one (it gets a new id).

@@ -426,3 +426,22 @@ dialog::backdrop { background: rgb(0 0 0 / 0.3); overflow: hidden; overscroll-be
   font-size: 0.7rem; color: #fff; background: var(--hop-off); vertical-align: middle;
 }
 .hop-item .field label { font-weight: 500; font-size: 0.8rem; color: var(--muted); }
+
+/* Leadership groups (#8): member count and member markers are always shown;
+   pointing at (or selecting) a group highlights its members and draws its
+   Memberships even when that overlay is toggled off. See app/render/groups.js. */
+:root { --group: #2a7f86; --group-leader: #c48a00; }
+.group-badge circle { fill: var(--group); stroke: #fff; stroke-width: 1.5; }
+.group-badge text { font-size: 10px; font-weight: 700; fill: #fff; }
+.group-marker.group-leader circle { fill: var(--group-leader); }
+.group-marker.group-leader text { font-size: 11px; }
+
+.canvas.group-focus .node:not(.focus-group):not(.focus-member) { opacity: 0.3; }
+.canvas.group-focus .lines,
+.canvas.group-focus .overlays .rel:not(.focus-rel),
+.canvas.group-focus .overlays .rel-label:not(.focus-rel) { opacity: 0.15; }
+.canvas.group-focus .overlays .focus-rel { display: inline; }
+.canvas.group-focus .overlays .focus-rel .rel-path { stroke-width: 2.5; }
+.canvas.group-focus .node.focus-group .shape { stroke: var(--group); stroke-width: 3.5; }
+.canvas.group-focus .node.focus-member .shape { stroke: var(--group); stroke-width: 3; }
+.canvas.group-focus .node.focus-leader .shape { stroke: var(--group-leader); stroke-width: 3.5; }
