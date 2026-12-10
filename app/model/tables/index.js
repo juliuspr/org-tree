@@ -8,4 +8,5 @@ export { CONTACT_ROLE_TYPES, FAGKONTAKT, PROGRAMKONTAKT, PROGRAMUTVALG, RESOURCE
 export { isResourceRole, partiesOf, programmes, programmesOfRole, studieledere } from './parties.js';
 export { programmeLedger } from './ledger.js';
 export { tableGaps } from './gaps.js';
+export { programutvalgBodies, setResponsible } from './responsible.js';
 export { countFromText, fteFromPercentText, percentFromFte } from './values.js';

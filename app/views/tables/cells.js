@@ -76,3 +76,23 @@ function numberInput(ctx, node, field, label, scope, { value, step, read }) {
     },
   });
 }
+
+/**
+ * The Studieleder or Programutvalg (`kind`) a Programme or Programme group
+ * `target` is Responsible-for'd by, as a select of `options` (Nodes) with "—"
+ * for none. Choosing saves through `ctx.setResponsible(targetId, kind, nodeId | null)`.
+ * Without a server it is the name as plain text.
+ */
+export function responsibleCell(ctx, target, kind, options, current, label) {
+  if (!ctx.editable) return current?.name ?? '–';
+  return h(
+    'select',
+    {
+      'data-cell': keyOf(target, kind, ''),
+      'aria-label': label,
+      onchange: (event) => ctx.setResponsible(target.id, kind, event.target.value || null),
+    },
+    h('option', { value: '', selected: !current }, '—'),
+    options.map((node) => h('option', { value: node.id, selected: node.id === current?.id }, node.name)),
+  );
+}

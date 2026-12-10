@@ -37,7 +37,7 @@ import { canRedo, canUndo, dropLast, emptyHistory, record, redo, undo } from './
  * @param {string} id  the Scenario id
  * @param {{
  *   onChange: (scenario) => void,             the Scenario to show changed
- *   onError: (problem) => void,               { kind: 'conflict'|'invalid'|'failed'|'reloaded', message?, errors?, historyCleared? }
+ *   onError: (problem) => void,               { kind: 'conflict'|'invalid'|'failed'(a save)|'loadFailed'(a read)|'reloaded', message?, errors?, historyCleared? }
  * }} handlers
  */
 export function createScenarioSession(id, { onChange, onError }) {
@@ -70,20 +70,28 @@ export function createScenarioSession(id, { onChange, onError }) {
    */
   function diskChanged(change) {
     if (!change.index && change.scenario !== id) return reloads;
-    reloads = reloads.then(() => reloadIfChanged(change)).catch((error) => {
-      onError({ kind: 'failed', message: t('scenario.loadFailed', error) });
-      onChange(current); // views that wait for the Scenario after an error get it
-    });
+    reloads = reloads.then(() => reloadIfChanged(change)).catch(reportLoadFailure);
     return reloads;
   }
 
   /** Reload everything, e.g. after missing events while disconnected. */
   function reload() {
-    reloads = reloads.then(() => reloadIfChanged(null)).catch((error) => {
-      onError({ kind: 'failed', message: t('scenario.loadFailed', error) });
-      onChange(current); // views that wait for the Scenario after an error get it
-    });
+    reloads = reloads.then(() => reloadIfChanged(null)).catch(reportLoadFailure);
     return reloads;
+  }
+
+  /**
+   * A read failed: report it as `loadFailed` (not `failed`, which is a failed
+   * save), then the Scenario as held, for views that wait for it. A view that
+   * throws must not leave `reloads` rejected, or live updates would stop.
+   */
+  function reportLoadFailure(error) {
+    try {
+      onError({ kind: 'loadFailed', message: t('scenario.loadFailed', error) });
+      onChange(current);
+    } catch (viewError) {
+      console.error(viewError);
+    }
   }
 
   async function reloadIfChanged(change) {
@@ -171,7 +179,7 @@ export function createScenarioSession(id, { onChange, onError }) {
       try {
         await load();
       } catch (loadError) {
-        onError({ kind: 'failed', message: loadError.message });
+        onError({ kind: 'loadFailed', message: loadError.message });
       }
     } else {
       onError({

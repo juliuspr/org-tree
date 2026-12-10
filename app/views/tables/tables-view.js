@@ -8,7 +8,7 @@
 // event that caused it, so a Tab from one field to the next lands in the
 // next field of the redrawn table (see keep-focus.js).
 import { h } from '../../dom.js';
-import { studieledere, updateNode, validateScenario } from '../../model/index.js';
+import { setResponsible, studieledere, updateNode, validateScenario } from '../../model/index.js';
 import { isReadOnly } from '../../read-only.js';
 import { t } from '../../strings.js';
 import { showNotice, showProblems } from '../messages.js';
@@ -18,6 +18,9 @@ import { captureFocus } from './keep-focus.js';
 import { tableFor } from './registry.js';
 import { tabBar } from './tab-bar.js';
 
+// The kinds of problem (see scenario-session.js) that mean an edit was not saved.
+const SAVE_REFUSED = new Set(['conflict', 'invalid', 'failed']);
+
 /**
  * Show the Tables view in `container`, with its undo buttons in `topbar`.
  * `params` are the address parameters (`view`: the table to show;
@@ -25,7 +28,8 @@ import { tabBar } from './tab-bar.js';
  * onError(problem), setParams(params), destroy() }: see scenario-page.js.
  *
  * Each table is drawn from a `ctx` { scenario, editable, params, commit(scenario),
- * update(id, changes), refresh(key) }: `commit` saves any new Scenario through
+ * update(id, changes), setResponsible(targetId, kind, nodeId | null),
+ * refresh(key) }: `commit` saves any new Scenario through
  * the session, `update` changes fields of one Node, `refresh(key)` redraws
  * with the saved value in the cell `key` (its `data-cell`), or in every cell
  * without a key, to put back a value that was refused.
@@ -47,6 +51,11 @@ export function showTables({ session, container, topbar, params }) {
     params,
     commit,
     update: (id, changes) => commit(updateNode(session.scenario, id, changes)),
+    setResponsible(targetId, kind, nodeId) {
+      const next = setResponsible(session.scenario, targetId, kind, nodeId);
+      if (next === session.scenario) ctx.refresh(`${targetId}:${kind}`); // refused or unchanged: show what is saved
+      else commit(next);
+    },
     refresh(key) {
       if (key) revertKeys.add(key);
       else revertAll = true;
@@ -97,7 +106,8 @@ export function showTables({ session, container, topbar, params }) {
       // A refused or conflicting edit is put back: do not keep what was typed beside the error.
       // The session reports the Scenario it goes back to (after reloading, on a conflict) with
       // the next change, so wait for that one: a redraw now would still show the refused edit.
-      if (problem.kind !== 'reloaded') revertNext = true;
+      // A failed read (`loadFailed`) or a reload from disk refused nothing the user typed.
+      if (SAVE_REFUSED.has(problem.kind)) revertNext = true;
     },
     setParams(next) {
       table = tableFor(next.view);

@@ -35,8 +35,17 @@ afterEach(() => dom.restore());
 
 const cell = (root, key) => dom.find(root, (el) => el.dataset.cell === key)[0];
 const calls = () => {
-  const log = { updates: [], refreshes: 0 };
-  return { log, ctx: { scenario: scenario(), editable: true, update: (...a) => log.updates.push(a), refresh: () => log.refreshes++ } };
+  const log = { updates: [], moves: [], refreshes: 0 };
+  return {
+    log,
+    ctx: {
+      scenario: scenario(),
+      editable: true,
+      update: (...a) => log.updates.push(a),
+      setResponsible: (...a) => log.moves.push(a),
+      refresh: () => log.refreshes++,
+    },
+  };
 };
 
 test('the ledger body holds table rows, and no stray text from arrays or nothing', () => {
@@ -76,10 +85,31 @@ test('an FTE share is typed as a percentage', () => {
   assert.deepEqual(log.updates, [['sl', { fte: 0.625 }]]);
 });
 
+test('a Programme not in a Programme group has Studieleder and Programutvalg selects that move it; "—" removes', () => {
+  const { ctx, log } = calls();
+  const table = renderLedger(ctx);
+  const leader = cell(table, 'p-solo:studieleder');
+  assert.equal(leader.tag, 'select');
+  assert.deepEqual(dom.find(leader, (el) => el.tag === 'option').map((o) => o.attrs.value), ['', 'sl']);
+  leader.listeners.change({ target: { value: '' } });
+  cell(table, 'p-solo:programutvalg').listeners.change({ target: { value: 'pu' } });
+  assert.deepEqual(log.moves, [['p-solo', 'studieleder', null], ['p-solo', 'programutvalg', 'pu']]);
+});
+
+test('a grouped Programme shows who is Responsible "via" its Programme group and has no select; the group row has them', () => {
+  const { ctx, log } = calls();
+  const table = renderLedger(ctx);
+  assert.equal(cell(table, 'p-ba:studieleder'), undefined);
+  assert.equal(cell(table, 'p-ba:programutvalg'), undefined);
+  assert.match(dom.textOf(table), /Studieleder A\s+via Komposisjon/);
+  cell(table, 'g:studieleder').listeners.change({ target: { value: 'sl' } });
+  assert.deepEqual(log.moves, [['g', 'studieleder', 'sl']]);
+});
+
 test('read-only: the ledger has no inputs', () => {
   const { ctx } = calls();
   const table = renderLedger({ ...ctx, editable: false });
-  assert.deepEqual(dom.find(table, (el) => el.tag === 'input'), []);
+  assert.deepEqual(dom.find(table, (el) => el.tag === 'input' || el.tag === 'select'), []);
   assert.match(dom.textOf(table), /50 %/);
 });
 
@@ -248,12 +278,21 @@ test('a focused field nothing was typed in shows a change from disk, and leaving
   view.destroy();
 });
 
-test('after a failed reload the next change from the session puts typed values back', async () => {
+test('after a failed save the next change from the session puts typed values back', async () => {
   const { session, view, field } = await typedThenRedrawn();
-  view.onError({ kind: 'failed', message: 'Could not load Scenario' });
-  view.onChange(session.scenario); // the session follows a failed reload with the Scenario it holds
+  view.onError({ kind: 'failed', message: 'Could not save' });
+  view.onChange(session.scenario);
   await tick();
   assert.equal(field().value, '5');
+  view.destroy();
+});
+
+test('after a failed read the text being typed is kept', async () => {
+  const { session, view, field } = await typedThenRedrawn();
+  view.onError({ kind: 'loadFailed', message: 'Could not load Scenario' });
+  view.onChange(session.scenario); // the session follows a failed reload with the Scenario it holds
+  await tick();
+  assert.equal(field().value, '12');
   view.destroy();
 });
 

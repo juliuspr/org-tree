@@ -3,18 +3,18 @@
 // editable cells. A Programme group is a row of its own above its Programmes;
 // a grouped Programme shows its Programutvalg "via" the Programme group.
 import { h } from '../../dom.js';
-import { nodeLabel, programmeLedger } from '../../model/index.js';
+import { nodeLabel, programmeLedger, programutvalgBodies, studieledere } from '../../model/index.js';
 import { t } from '../../strings.js';
-import { countCell, fteCell, nameCell } from './cells.js';
+import { countCell, fteCell, nameCell, responsibleCell } from './cells.js';
 import { figure, percent } from './format.js';
 
-const COLUMNS = ['programme', 'students', 'studentsSum', 'studieleder', 'fte', 'contacts', 'total', 'perStudent', 'programutvalg'];
+const COLUMNS = ['programme', 'students', 'studentsSum', 'studieleder', 'fte', 'contacts', 'total', 'perStudent', 'moveStudieleder', 'programutvalg'];
 const NUMERIC = new Set(['students', 'studentsSum', 'fte', 'contacts', 'total', 'perStudent']);
 
 /** The ledger of `ctx.scenario`; `ctx` is { scenario, editable, update, refresh } (see cells.js). */
 export function renderLedger(ctx) {
   const { sections, totals } = programmeLedger(ctx.scenario);
-  const sums = [t('tables.ledger.sums'), totals.students, null, null, percent(totals.fte), percent(totals.contactFte), percent(totals.total), null, null];
+  const sums = [t('tables.ledger.sums'), totals.students, null, null, percent(totals.fte), percent(totals.contactFte), percent(totals.total), null, null, null];
   return h(
     'div',
     {},
@@ -56,7 +56,8 @@ function sectionRows(ctx, section) {
       cell('contacts', row.kind === 'programme' && row.contacts.map((c) => h('div', { class: 'contact' }, h('span', { class: 'muted' }, c.name), ' ', fteCell(ctx, c, `${row.programme.id}/`)))),
       i === 0 && own.total,
       i === 0 && own.perStudent,
-      cell('programutvalg', row.kind !== 'empty' && programutvalgCell(row)),
+      cell('moveStudieleder', row.kind !== 'empty' && partyCell(ctx, row, 'studieleder', studieledere(ctx.scenario))),
+      cell('programutvalg', row.kind !== 'empty' && partyCell(ctx, row, 'programutvalg', programutvalgBodies(ctx.scenario))),
     );
   });
 }
@@ -74,7 +75,20 @@ function studentsCell(ctx, row) {
   return countCell(ctx, row.programme, 'students', t('tables.studentsOf', { name: row.programme.name }));
 }
 
-function programutvalgCell(row) {
-  if (!row.programutvalg) return h('span', { class: 'muted' }, '–');
-  return [row.programutvalg.name, row.programutvalgVia && h('span', { class: 'via' }, ` ${t('tables.via', { name: row.programutvalgVia.name })}`)];
+/**
+ * Who is Responsible for the row (`kind`: 'studieleder' | 'programutvalg'). A
+ * Programme not in a Programme group has a select; one in a group shows who
+ * the group's Responsible for gives it, "via" the group, and is changed on
+ * the group's row, so a row edit never breaks up a group.
+ */
+function partyCell(ctx, row, kind, options) {
+  const current = row[kind];
+  if (row.kind === 'programme' && row.group) {
+    if (!current) return h('span', { class: 'muted' }, '–');
+    const via = row[`${kind}Via`];
+    return [current.name, via && h('span', { class: 'via' }, ` ${t('tables.via', { name: via.name })}`)];
+  }
+  const target = row.kind === 'group' ? row.group : row.programme;
+  const label = t(`tables.responsibleOf.${kind}`, { name: nodeLabel(ctx.scenario, target) });
+  return responsibleCell(ctx, target, kind, options, current, label);
 }
