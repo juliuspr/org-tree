@@ -184,6 +184,11 @@ const en = {
   'live.fileProblemsHint':
     'Fix the files on disk (see docs/data-format.md); this page updates as soon as they are fixed. Until then nothing can be saved here.',
   'live.saveBlocked': 'Not saved: this Scenario’s data files must be fixed first.',
+  'group.summary': ({ count, leaders }) =>
+    `Leadership group: ${count} ${count === 1 ? 'member' : 'members'}` +
+    (leaders.length > 0 ? `, led by ${leaders.join(', ')}` : ', no leader'),
+  'group.leaderOf': ({ name }) => `Leader of ${name}`,
+  'group.memberOf': ({ name }) => `Member of ${name}`,
 };
 
 const dictionaries = { en };

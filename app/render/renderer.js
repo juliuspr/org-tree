@@ -3,6 +3,7 @@
 // heavier diagram library later without touching data or model.
 import { s } from '../dom.js';
 import { t } from '../strings.js';
+import { focusGroup, groupDecorations } from './groups.js';
 import { layoutScenario, NODE_HEIGHT, NODE_WIDTH } from './layout.js';
 
 const W = NODE_WIDTH;
@@ -23,12 +24,14 @@ export function renderScenario(layer, scenario, view = {}) {
   }
   const { overlays, labels } = drawOverlays(scenario, layout.positions, byId);
 
+  const groups = groupDecorations(scenario, { width: W, height: H });
   const nodes = s('g', { class: 'nodes' });
   for (const [id, { x, y }] of layout.positions) {
-    nodes.append(drawNode(byId.get(id), x, y, { selected: id === view.selected }));
+    nodes.append(drawNode(byId.get(id), x, y, { selected: id === view.selected, group: groups.get(id) }));
   }
 
   layer.replaceChildren(...[arrowheads(), stakeholderBand(layout.band), lines, overlays, nodes, labels].filter(Boolean));
+  focusGroup(layer, view.selected ?? null);
   return layout;
 }
 
@@ -64,7 +67,7 @@ function drawOverlays(scenario, positions, byId) {
     group.append(
       s(
         'g',
-        { class: `rel rel-${r.type}`, 'data-relationship': r.id },
+        { class: `rel rel-${r.type}`, 'data-relationship': r.id, 'data-to': r.to },
         s('title', {}, describe(r, byId)),
         s('path', { class: 'rel-hit', d }),
         s('path', { class: 'rel-path', d, 'marker-end': `url(#arrow-${r.type})` }),
@@ -72,7 +75,7 @@ function drawOverlays(scenario, positions, byId) {
     );
     if (label) {
       labels.append(
-        s('text', { class: `rel-label rel-${r.type}`, x: mid.x, y: mid.y, 'dominant-baseline': 'middle' }, label),
+        s('text', { class: `rel-label rel-${r.type}`, 'data-to': r.to, x: mid.x, y: mid.y, 'dominant-baseline': 'middle' }, label),
       );
     }
   }
@@ -146,21 +149,24 @@ function stakeholderBand(band) {
   );
 }
 
-function drawNode(node, x, y, { selected = false } = {}) {
+function drawNode(node, x, y, { selected = false, group } = {}) {
   const kindLabel = t(`kind.${node.kind}`);
   const tag = node.kind === 'body' && node.bodyType;
+  const title = tag ? `${kindLabel} (${node.bodyType}): ${node.name}` : `${kindLabel}: ${node.name}`;
   return s(
     'g',
     {
       class: `node node-${node.kind}${selected ? ' selected' : ''}`,
       transform: `translate(${x},${y})`,
       'data-id': node.id,
+      ...group?.attrs,
     },
-    s('title', {}, tag ? `${kindLabel} (${node.bodyType}): ${node.name}` : `${kindLabel}: ${node.name}`),
+    s('title', {}, [title, ...(group?.title ?? [])].join('\n')),
     SHAPES[node.kind]?.() ?? SHAPES.role(),
     s('text', { class: 'node-name', y: tag ? 6 : 0, 'dominant-baseline': 'middle' }, truncate(String(node.name ?? ''), 22)),
     s('text', { class: 'node-kind', y: H / 2 - 9, 'dominant-baseline': 'middle' }, kindLabel),
     tag && bodyTypeTag(node.bodyType),
+    ...(group?.badges ?? []),
   );
 }
 
