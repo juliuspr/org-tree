@@ -99,12 +99,21 @@ test('a Studieleder cell of a grouped Programme changes the group and every Prog
   assert.equal(partiesOf(next, 'p-ma').studieleder.id, 'sl-b');
 });
 
-test('a Studieleder cell of a grouped Programme overrides the members\' direct links of that kind', () => {
+test('removing the group\'s Studieleder from a grouped Programme clears the group and the members\' links to that party only', () => {
+  const s = scenario();
+  s.relationships.push({ id: 'r9', type: 'responsible_for', from: 'sl-b', to: 'p-ba' }, { id: 'r10', type: 'responsible_for', from: 'sl-a', to: 'p-ma' });
+  const next = toggleResponsible(s, 'p-ma', 'sl-a');
+  assert.deepEqual(links(next, 'g'), ['pu']);
+  assert.deepEqual(links(next, 'p-ma'), []);
+  assert.deepEqual(links(next, 'p-ba'), ['fk', 'sl-b']); // another party's direct link stays
+});
+
+test('removing a direct-only Studieleder of a grouped Programme keeps the group\'s Studieleder', () => {
   const s = scenario();
   s.relationships.push({ id: 'r9', type: 'responsible_for', from: 'sl-b', to: 'p-ba' });
-  const next = toggleResponsible(s, 'p-ma', 'sl-a'); // already the group's Studieleder: clearing it
+  const next = toggleResponsible(s, 'p-ba', 'sl-b');
   assert.deepEqual(links(next, 'p-ba'), ['fk']);
-  assert.deepEqual(links(next, 'g'), ['pu']);
+  assert.deepEqual(links(next, 'g'), ['pu', 'sl-a']);
 });
 
 test('a contact cell of a grouped Programme adds the link to the group, and the other Programmes follow', () => {

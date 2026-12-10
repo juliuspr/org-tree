@@ -81,7 +81,10 @@ export function showTables({ session, container, topbar, params, drawnAt }) {
       const next = deleteProgramme(current, id, { drawnAt: drawnAt?.(current) });
       if (next !== current) commit(next);
     },
-    edit: (change) => commit(change(session.scenario)),
+    edit(change) {
+      const next = change(session.scenario);
+      if (next !== session.scenario) commit(next); // an edit that changes nothing saves nothing
+    },
     redraw: scheduleDraw,
     refresh(key) {
       if (key) revertKeys.add(key);

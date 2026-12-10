@@ -403,6 +403,7 @@ const en = {
   'tables.matrix.note': 'A filled cell is a Responsible for; a Role\'s cell shows its FTE share. Click a cell to add or remove it, saved at once. A Studieleder or Programutvalg is one per Programme, so clicking another moves the Programme; a Fagkontakt or Programkontakt can be added beside others. A Programme in a Programme group acts through its group, so the group\'s other Programmes follow.',
   'tables.matrix.none': 'This Scenario has no Programmes.',
   'tables.matrix.programme': 'Programme',
+  'tables.matrix.students': 'Stud.',
   'tables.matrix.count': 'Count',
   'tables.matrix.add': ({ party, name }) => `Make ${party} Responsible for ${name}`,
   'tables.matrix.remove': ({ party, name }) => `Remove ${party} as Responsible for ${name}`,

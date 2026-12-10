@@ -61,8 +61,9 @@ export function dependencyMatrix(scenario) {
  * A Programme in a Programme group is changed through the group, so the
  * group's other Programmes follow, and the party's direct links to the
  * group's Programmes are dropped (a group edit wins, as in `setResponsible`).
- * Removing a contact whose only link is to the Programme itself removes that
- * link and leaves the group alone.
+ * Removing a party whose only link is to the Programme itself removes that
+ * link and leaves the group (and a Studieleder it has) alone; removing one is
+ * never more than that party's own links.
  *
  * Returns `scenario` itself when `programmeId` is not a Programme or
  * `nodeId` is not a party of the matrix.
@@ -77,7 +78,9 @@ export function toggleResponsible(scenario, programmeId, nodeId) {
   const target = group ?? programmeId;
   const filled = responsibleFor(scenario, programmeId).some((entry) => entry.node.id === nodeId);
 
-  if (kind === 'studieleder' || kind === 'programutvalg') return setResponsible(scenario, target, kind, filled ? null : nodeId);
+  const single = kind === 'studieleder' || kind === 'programutvalg';
+  // Setting one replaces the Studieleder or Programutvalg the Programme has (`setResponsible`).
+  if (single && !filled) return setResponsible(scenario, target, kind, nodeId);
 
   const relationships = scenario.relationships ?? [];
   const isLink = (r, to) => r.type === 'responsible_for' && r.from === nodeId && r.to === to;

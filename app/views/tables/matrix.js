@@ -5,9 +5,12 @@
 // model/tables/matrix.js). A grouped Programme's cell acts on its Programme
 // group. Without a server (`ctx.editable` false) the cells are plain text.
 import { h } from '../../dom.js';
-import { dependencyMatrix, nodeLabel, toggleResponsible } from '../../model/index.js';
+import { dependencyMatrix, FAGKONTAKT, nodeLabel, PROGRAMKONTAKT, PROGRAMUTVALG, STUDIELEDER, toggleResponsible } from '../../model/index.js';
 import { t } from '../../strings.js';
 import { percent } from './format.js';
+
+const BANDS = [['studieleder', STUDIELEDER], ['programutvalg', PROGRAMUTVALG], ['fagkontakt', FAGKONTAKT], ['programkontakt', PROGRAMKONTAKT]];
+const PREFIX = new RegExp(`^(${STUDIELEDER}|${PROGRAMKONTAKT}|${FAGKONTAKT}) `);
 
 /** The matrix of `ctx.scenario`; `ctx` is { scenario, editable, edit } (see tables-view.js). */
 export function renderMatrix(ctx) {
@@ -29,16 +32,18 @@ export function renderMatrix(ctx) {
             h(
               'tr',
               {},
-              h('th', {}, t('tables.matrix.programme')),
-              columns.map(({ node, kind }) => h('th', { class: `n col-${kind}`, title: `${node.roleType ?? node.bodyType}` }, node.name)),
-              h('th', { class: 'n' }, t('tables.matrix.count')),
+              h('th', { rowspan: 2 }, t('tables.matrix.programme')),
+              h('th', { rowspan: 2, class: 'n' }, t('tables.matrix.students')),
+              BANDS.map(([kind, label]) => [kind, label, columns.filter((c) => c.kind === kind).length]).filter(([, , span]) => span > 0).map(([, label, span]) => h('th', { colspan: span, class: 'band' }, label)),
+              h('th', { rowspan: 2, class: 'n' }, t('tables.matrix.count')),
             ),
+            h('tr', {}, columns.map(({ node }) => h('th', { class: 'rot', title: node.name }, h('div', {}, node.name.replace(PREFIX, ''))))),
           ),
           h('tbody', {}, sections.filter((section) => section.rows.length > 0).flatMap((section) => sectionRows(ctx, section, columns))),
           h(
             'tfoot',
             {},
-            h('tr', {}, h('td', {}, t('tables.matrix.count')), columns.map((column) => h('td', { class: 'n' }, column.count)), h('td', { class: 'n' }, rows.reduce((sum, row) => sum + row.count, 0))),
+            h('tr', {}, h('td', {}, t('tables.matrix.count')), h('td', {}), columns.map((column) => h('td', { class: 'n' }, column.count)), h('td', { class: 'n' }, rows.reduce((sum, row) => sum + row.count, 0))),
           ),
         ),
   );
@@ -46,12 +51,13 @@ export function renderMatrix(ctx) {
 
 function sectionRows(ctx, { studieleder, rows }, columns) {
   return [
-    h('tr', { class: 'sub' }, h('td', { colspan: columns.length + 2 }, h('b', {}, studieleder ? studieleder.name : t('tables.ledger.noStudieleder')))),
+    h('tr', { class: 'sub' }, h('td', { colspan: columns.length + 3 }, h('b', {}, studieleder ? studieleder.name : t('tables.ledger.noStudieleder')))),
     ...rows.map((row) =>
       h(
         'tr',
         {},
         h('td', {}, h('div', { class: `tagrow${row.group ? ' in-group' : ''}` }, h('span', { class: 'tag' }, row.programme.programmeType), nodeLabel(ctx.scenario, row.programme))),
+        h('td', { class: 'n' }, row.programme.students ?? 0),
         columns.map((column) => matrixCell(ctx, row, column)),
         h('td', { class: 'n' }, row.count),
       ),
@@ -61,12 +67,12 @@ function sectionRows(ctx, { studieleder, rows }, columns) {
 
 function matrixCell(ctx, { programme, filled }, { node, kind }) {
   const entry = filled[node.id];
-  const mark = !entry ? '' : kind === 'studieleder' || kind === 'programutvalg' || node.fte == null ? '●' : percent(node.fte);
+  const mark = !entry ? '' : node.kind === 'role' && node.fte != null ? percent(node.fte) : '●';
   const via = entry?.via ? ` ${t('tables.via', { name: entry.via.name })}` : '';
-  if (!ctx.editable) return h('td', { class: `n${entry ? ' on' : ''}`, title: via.trim() || null }, mark);
+  if (!ctx.editable) return h('td', { class: `n${entry ? ' on' : ''}${kind === 'programutvalg' ? ' body' : ''}`, title: via.trim() || null }, mark);
   return h(
     'td',
-    { class: `n${entry ? ' on' : ''}` },
+    { class: `n${entry ? ' on' : ''}${kind === 'programutvalg' ? ' body' : ''}` },
     h(
       'button',
       {
