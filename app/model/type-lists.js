@@ -1,7 +1,7 @@
-// The per-Scenario type lists: Body types, Role types and Programme types. All
+// The per-Scenario type lists: Body, Role, Programme and Unit types. All
 // kinds are handled from this one table (defaults, adding to the list,
-// validation, the editor's selector), so a new kind of list (Unit types) is
-// one more entry here, plus its default list and strings.
+// validation, the editor's selector), so a new kind of list is one more
+// entry here, plus its default list and strings.
 
 /** The Body types a new Scenario starts with; each Scenario can change its list. */
 export const DEFAULT_BODY_TYPES = Object.freeze(['Styre', 'Ledergruppe', 'Utvalg', 'Komité', 'Fagråd']);

@@ -36,7 +36,7 @@ export function renderScenario(layer, scenario, view = {}) {
   const selection = new Set(view.selection ?? (view.selected ? [view.selected] : []));
   for (const [id, { x, y }] of layout.positions) {
     if (byId.get(id).kind === 'programme_group') continue; // drawn as a frame
-    nodes.append(drawNode(byId.get(id), x, y, { selected: selection.has(id), group: groups.get(id) }));
+    nodes.append(drawNode(scenario, byId.get(id), x, y, { selected: selection.has(id), group: groups.get(id) }));
   }
   const frames = drawFrames(layout.frames, byId, selection);
 
@@ -201,9 +201,9 @@ function drawFrames(frames, byId, selection) {
   return layer;
 }
 
-function drawNode(node, x, y, { selected = false, group } = {}) {
+function drawNode(scenario, node, x, y, { selected = false, group } = {}) {
   const kindLabel = t(`kind.${node.kind}`);
-  const tag = nodeType(node);
+  const tag = nodeType(scenario, node);
   const title = tag ? `${kindLabel} (${tag}): ${node.name}` : `${kindLabel}: ${node.name}`;
   return s(
     'g',

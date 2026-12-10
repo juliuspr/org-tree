@@ -12,7 +12,7 @@ export { DEFAULT_BODY_TYPES, DEFAULT_PROGRAMME_TYPES, DEFAULT_ROLE_TYPES, DEFAUL
 export { duplicateScenario, emptyScenario, newScenarioId } from './scenarios.js';
 export { filesFromScenario } from './files.js';
 export { newId } from './ids.js';
-export { addNode, duplicateNode, updateNode, removeNode, addBodyType, addRoleType, addProgrammeType, addUnitType, addNodeType, nodeType, nodeLabel, programmeGroupTypes } from './nodes.js';
+export { addNode, duplicateNode, updateNode, removeNode, addBodyType, addRoleType, addProgrammeType, addUnitType, addNodeType, nodeType, nodeLabel } from './nodes.js';
 export { validateFileContent } from './file-shape.js';
 export {
   addRelationship,
@@ -39,4 +39,4 @@ export {
 } from './signals.js';
 export { isLeadershipGroup, LEADERSHIP_GROUP_TYPE, membersOf } from './groups.js';
 export { moveNodes, pinNode, pinNodes, unpinNode } from './positions.js';
-export { groupProgrammes, isGroupAndOwnProgramme, pinEmptiedGroups, programmesOf, responsibleFor } from './programme-groups.js';
+export { groupProgrammes, isGroupAndOwnProgramme, isProgrammeOrGroup, pinEmptiedGroups, programmeGroupIds, programmeGroupTypes, programmesOf, responsibleFor } from './programme-groups.js';

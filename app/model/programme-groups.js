@@ -1,7 +1,46 @@
 // Programme groups: a named set of Programmes run together. Membership lives
 // on the Programme (its `group` field), so a Programme is in at most one
-// group. Every function is pure: it takes a Scenario and returns a new one.
+// Programme group. Every function is pure: it takes a Scenario and returns a new one.
 import { idsInScenario, newId } from './ids.js';
+import { TYPE_LISTS, typeListOf } from './type-lists.js';
+
+/** The ids of the Programme groups among `nodes`. */
+export function programmeGroupIds(nodes = []) {
+  return new Set(nodes.filter((n) => n.kind === 'programme_group').map((n) => n.id));
+}
+
+/** Whether a Node `kind` is a Programme or a Programme group: the two kinds a Responsible for can point to. */
+export function isProgrammeOrGroup(kind) {
+  return kind === 'programme' || kind === 'programme_group';
+}
+
+/** The Programme types of the Programme group `groupId`'s Programmes, distinct and in the order of the Scenario's list. */
+export function programmeGroupTypes(scenario, groupId) {
+  const field = TYPE_LISTS.programme.typeField;
+  const present = new Set(programmesOf(scenario, groupId).map((p) => p[field]));
+  return typeListOf(scenario, 'programme').filter((type) => present.has(type));
+}
+
+/**
+ * The Responsible for Relationships that copy each Responsible for to the
+ * Programme group `groupId` onto every Programme in it, skipping any the
+ * Programme already has (from the same Role or Body).
+ */
+export function responsibleForCopies(scenario, groupId) {
+  const relationships = scenario.relationships ?? [];
+  const taken = idsInScenario(scenario);
+  const copies = [];
+  for (const source of relationships.filter((r) => r.type === 'responsible_for' && r.to === groupId)) {
+    for (const programme of programmesOf(scenario, groupId)) {
+      if ([...relationships, ...copies].some((r) => r.type === 'responsible_for' && r.from === source.from && r.to === programme.id)) continue;
+      const { id: _id, ...rest } = source;
+      const copy = { ...rest, id: newId('r', taken), to: programme.id };
+      taken.add(copy.id);
+      copies.push(copy);
+    }
+  }
+  return copies;
+}
 
 /** The Programmes in the Programme group `groupId`, in file order. */
 export function programmesOf(scenario, groupId) {
@@ -23,9 +62,9 @@ export function isGroupAndOwnProgramme(byId, a, b) {
  * Pin each Programme group that had Programmes in `before` and has none in
  * `after` at where it was drawn (`drawnAt`, the layout's Map of centres for
  * `before`), so its empty frame stays put instead of jumping to a stale or
- * automatic position. A group's stored position goes stale when its Programmes
- * are dragged on their own, so it is replaced even when the group is pinned.
- * A group that is gone is left alone.
+ * automatic position. A Programme group's stored position goes stale when its Programmes
+ * are dragged on their own, so it is replaced even when the Programme group is pinned.
+ * A Programme group that is gone is left alone.
  */
 export function pinEmptiedGroups(before, after, drawnAt) {
   const emptied = (after.nodes ?? []).filter(

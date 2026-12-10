@@ -282,7 +282,7 @@ The data is invalid, and is rejected or reported, if any of these fail:
 9. Every Node has a `name` that is not blank.
 10. A Role's `fte` is a number of 0 or more and its `headcount` a whole number of 0 or more.
 11. A Role's `jobDescription` and a Body's `mandate` are objects whose `text` and `url`, if present, are strings.
-12. Each file has the shape shown above: an object whose lists (`bodyTypes`, `roleTypes`, `programmeTypes`, `unitTypes`, `nodes`, `relationships`, `signals`) are lists. A missing list counts as empty.
+12. Each file has the shape shown above: an object whose lists (`bodyTypes`, `roleTypes`, `programmeTypes`, `unitTypes`, `nodes`, `relationships`, `signals`) are lists. A missing list counts as empty, except `programmeTypes` and `unitTypes`, which get their default lists when missing.
 13. A Membership goes from a Role to a Body or a Unit.
 14. Only a Membership has a `function`, and it is one of `leader`, `secretary`, `observer`, `member`.
 15. A Relationship's `note`, if present, is text.

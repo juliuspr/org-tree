@@ -1,8 +1,8 @@
-// Editing Nodes and the type lists (Body, Role and Programme types). Every function is pure: it takes a
+// Editing Nodes and the type lists (Body, Role, Programme and Unit types). Every function is pure: it takes a
 // Scenario and returns a new one, leaving the original untouched.
 import { TYPE_LISTS, addTypeTo, typeListOf } from './type-lists.js';
 import { newId } from './ids.js';
-import { programmesOf } from './programme-groups.js';
+import { programmeGroupTypes, responsibleForCopies } from './programme-groups.js';
 import { removeNodeFromPathways } from './signals.js';
 
 /** Every id in use in a Scenario (Nodes, Relationships, Signals, Pathways). */
@@ -36,7 +36,7 @@ export function duplicateNode(scenario, id, position) {
   const index = nodes.findIndex((n) => n.id === id);
   if (index === -1) return { scenario, node: null };
   const node = { ...structuredClone(nodes[index]), id: newId('n', idsIn(scenario)) };
-  delete node.group; // A copy of a grouped Programme stays out of the group.
+  delete node.group; // A copy of a grouped Programme stays out of the Programme group.
   node.position = { x: Math.round(position.x), y: Math.round(position.y) };
   return { scenario: { ...scenario, nodes: nodes.toSpliced(index + 1, 0, node) }, node };
 }
@@ -66,10 +66,10 @@ export function updateNode(scenario, id, changes) {
  * Remove the Node `id` and every Relationship from or to it, and take it out
  * of every Pathway (which stays connected; see removeNodeFromPathways). The
  * Programmes of a removed Programme group are left ungrouped; with
- * `copyResponsibleFor`, each Responsible for to the group is first copied onto
+ * `copyResponsibleFor`, each Responsible for to the Programme group is first copied onto
  * every Programme in it that does not already have one from the same Role or Body.
  * With `drawnAt` (the layout's Map of centres), its unpinned Programmes are pinned where
- * they are drawn, since leaving the group would move them.
+ * they are drawn, since leaving the Programme group would move them.
  */
 export function removeNode(scenario, id, { copyResponsibleFor = false, drawnAt } = {}) {
   const node = scenario.nodes.find((n) => n.id === id);
@@ -83,28 +83,13 @@ export function removeNode(scenario, id, { copyResponsibleFor = false, drawnAt }
 }
 
 /**
- * The Responsible for Relationships that copy each Responsible for to the
- * Programme group `groupId` onto every Programme in it, skipping any the
- * Programme already has (from the same Role or Body).
+ * A Node's type: a Body's Body type, a Role's Role type, a Programme's Programme
+ * type or a Unit's Unit type, or null if it has none. A Programme group's is its
+ * Programmes' types, distinct and in the order of the Scenario's Programme type
+ * list, joined with ", ": "BA, MA, VU".
  */
-function responsibleForCopies(scenario, groupId) {
-  const relationships = scenario.relationships ?? [];
-  const taken = idsIn(scenario);
-  const copies = [];
-  for (const source of relationships.filter((r) => r.type === 'responsible_for' && r.to === groupId)) {
-    for (const programme of programmesOf(scenario, groupId)) {
-      if ([...relationships, ...copies].some((r) => r.type === 'responsible_for' && r.from === source.from && r.to === programme.id)) continue;
-      const { id: _id, ...rest } = source;
-      const copy = { ...rest, id: newId('r', taken), to: programme.id };
-      taken.add(copy.id);
-      copies.push(copy);
-    }
-  }
-  return copies;
-}
-
-/** A Body's Body type, a Role's Role type or a Programme's Programme type, or null if it has none. */
-export function nodeType(node) {
+export function nodeType(scenario, node) {
+  if (node.kind === 'programme_group') return programmeGroupTypes(scenario, node.id).join(', ') || null;
   return node[TYPE_LISTS[node.kind]?.typeField] || null;
 }
 
@@ -114,14 +99,8 @@ export function nodeType(node) {
  * order of the Scenario's Programme type list: "Kirkemusikk (BA, MA, VU)".
  */
 export function nodeLabel(scenario, node) {
-  const type = node.kind === 'programme_group' ? programmeGroupTypes(scenario, node.id).join(', ') : nodeType(node);
+  const type = nodeType(scenario, node);
   return type ? `${node.name} (${type})` : node.name;
-}
-
-/** The Programme types of the Programme group `groupId`'s Programmes, distinct and in the order of the Scenario's list. */
-export function programmeGroupTypes(scenario, groupId) {
-  const present = new Set(programmesOf(scenario, groupId).map(nodeType));
-  return typeListOf(scenario, 'programme').filter((type) => present.has(type));
 }
 
 /** Add a Body type to the Scenario's list, unless blank or already there. */

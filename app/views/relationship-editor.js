@@ -6,6 +6,7 @@ import { h } from '../dom.js';
 import {
   MEMBERSHIP_FUNCTIONS,
   addRelationship,
+  isProgrammeOrGroup,
   nodeLabel,
   relationshipsOf,
   removeRelationship,
@@ -68,7 +69,7 @@ export function relationshipSection({ session, svg, nodeId }) {
 
   /** The kinds of Relationship this Node can start, with which end it is. */
   function addOptions(kind) {
-    if (kind === 'programme' || kind === 'programme_group') {
+    if (isProgrammeOrGroup(kind)) {
       return [{ type: 'responsible_for', reverse: true }, { type: 'stakeholder_of', reverse: true }];
     }
     const options = [];

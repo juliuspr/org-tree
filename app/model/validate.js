@@ -2,6 +2,7 @@ import { t } from '../strings.js';
 import { MEMBERSHIP_FUNCTIONS, NODE_KINDS, RELATIONSHIP_TYPES } from './constants.js';
 import { TYPE_LISTS, typeListOf, typeListsFrom } from './type-lists.js';
 import { findLineCycles } from './tree.js';
+import { isProgrammeOrGroup, programmeGroupIds } from './programme-groups.js';
 import { SIGNAL_RULES, listOf } from './validate-signals.js';
 
 /**
@@ -113,7 +114,7 @@ function programmesHaveNoLine({ nodes, relationships }, report) {
 
 /** Programme groups are outside the tree, like Programmes: no Line from or to one. */
 function programmeGroupsHaveNoLine({ nodes, relationships }, report) {
-  const groups = new Set(nodes.filter((n) => n.kind === 'programme_group').map((n) => n.id));
+  const groups = programmeGroupIds(nodes);
   for (const { id, from, to } of lines(relationships)) {
     if (groups.has(from) || groups.has(to)) report('programme-group-line', 'error.programmeGroupLine', { id });
   }
@@ -121,7 +122,7 @@ function programmeGroupsHaveNoLine({ nodes, relationships }, report) {
 
 /** Only a Programme has a `group`, and it names a Programme group of the Scenario. */
 function programmeGroupsExist({ nodes }, report) {
-  const groups = new Set(nodes.filter((n) => n.kind === 'programme_group').map((n) => n.id));
+  const groups = programmeGroupIds(nodes);
   for (const { id, kind, group } of nodes) {
     if (group === undefined) continue;
     if (kind !== 'programme') report('group-not-programme', 'error.groupNotProgramme', { id });
@@ -137,7 +138,7 @@ function noLineCycles(scenario, report) {
 
 /**
  * A Node's type must be in the Scenario's list for its kind. A required type
- * (Body, Programme) must be there; an optional one (Role) may be left out.
+ * (Body, Programme) must be there; an optional one (Role, Unit) may be left out.
  */
 function nodeTypesKnown(scenario, report) {
   for (const { id, kind, ...fields } of scenario.nodes) {
@@ -202,7 +203,7 @@ function responsibilityEnds({ nodes, relationships }, report) {
   const kinds = new Map(nodes.map((n) => [n.id, n.kind]));
   for (const { id, type, from, to } of relationships) {
     if (type !== 'responsible_for' || !kinds.has(from) || !kinds.has(to)) continue;
-    if (!['role', 'body'].includes(kinds.get(from)) || !['programme', 'programme_group'].includes(kinds.get(to))) {
+    if (!['role', 'body'].includes(kinds.get(from)) || !isProgrammeOrGroup(kinds.get(to))) {
       report('invalid-responsibility', 'error.invalidResponsibility', { id });
     }
   }

@@ -10,7 +10,7 @@
 // Which Pathways and Hops are shown is kept in app/presentation-state.js;
 // drawing them is the renderer's job (view.pathways).
 import { h } from '../dom.js';
-import { membersOf, nodeType, programmeGroupTypes, programmesOf, responsibleFor } from '../model/index.js';
+import { isProgrammeOrGroup, membersOf, nodeType, programmesOf, responsibleFor } from '../model/index.js';
 import {
   chooseSignal,
   comparePathway,
@@ -317,10 +317,9 @@ export function createPresentation({ svg, scenario, toolbarHost, panelHost, card
     // Responsible for: a Programme lists who is in charge of it, directly and through its group;
     // a Programme group who is in charge of it; a Role or Body the Programmes and groups it is in charge of.
     const byId = new Map(current.nodes.map((n) => [n.id, n]));
-    const programme = node.kind === 'programme' || node.kind === 'programme_group';
+    const programme = isProgrammeOrGroup(node.kind);
     // "Name · Type", and for a Programme group "Name · BA, MA, VU".
-    const typed = (n) =>
-      [n.name, n.kind === 'programme_group' ? programmeGroupTypes(current, n.id).join(', ') : nodeType(n)].filter(Boolean).join(' · ');
+    const typed = (n) => [n.name, nodeType(current, n)].filter(Boolean).join(' · ');
     const responsibilities =
       node.kind === 'programme'
         ? responsibleFor(current, node.id).map(({ node: by, group }) =>
@@ -340,7 +339,7 @@ export function createPresentation({ svg, scenario, toolbarHost, panelHost, card
         h(
           'span',
           { class: `card-kind node-kind-${node.kind}` },
-          [t(`kind.${node.kind}`), nodeType(node)].filter(Boolean).join(' · '),
+          [t(`kind.${node.kind}`), nodeType(current, node)].filter(Boolean).join(' · '),
         ),
         h('button', { type: 'button', class: 'close', onclick: closeCard, 'aria-label': t('edit.close'), title: t('edit.close') }, '×'),
       ),

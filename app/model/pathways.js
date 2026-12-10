@@ -1,6 +1,6 @@
 // Reading Pathways: Entry point and End point (derived, never stored) and
 // which Hops follow a Relationship and which are Off-structure.
-import { isGroupAndOwnProgramme } from './programme-groups.js';
+import { isGroupAndOwnProgramme, programmeGroupIds } from './programme-groups.js';
 
 /** The Node where the Pathway begins: the first Hop's `from`, or null without Hops. */
 export function entryPoint(pathway) {
@@ -19,15 +19,15 @@ export function endPoint(pathway) {
  * where `relationships` lists the ids of the Relationships (of any type, in
  * either direction) between the Hop's two Nodes, and `offStructure` is true
  * when there are none. A Responsible for to a Programme group also connects
- * its Role or Body to each Programme in the group. A Hop between a Programme
- * group and one of its own Programmes follows the group membership itself, so
+ * its Role or Body to each Programme in the Programme group. A Hop between a Programme
+ * group and one of its own Programmes follows the Programme group membership itself, so
  * it is not Off-structure either (its `relationships` may be empty). A Hop
  * that stays at one Node is not Off-structure.
  */
 export function classifyHops(scenario, pathway) {
   const nodes = scenario?.nodes ?? [];
   const byId = new Map(nodes.map((n) => [n.id, n]));
-  const groups = new Set(nodes.filter((n) => n.kind === 'programme_group').map((n) => n.id));
+  const groups = programmeGroupIds(nodes);
   const between = new Map(); // "a b" (sorted) → Relationship ids
   const connect = (a, b, id) => {
     const key = pairKey(a, b);

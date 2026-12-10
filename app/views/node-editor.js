@@ -8,7 +8,7 @@
 // Every change goes through the Scenario session, which saves it at once.
 // Only wired when the page is not read-only.
 import { h } from '../dom.js';
-import { NODE_KINDS, TYPE_LISTS, addNode, addNodeType, groupProgrammes, pinNode, removeNode, typeListOf, updateNode } from '../model/index.js';
+import { NODE_KINDS, TYPE_LISTS, addNode, addNodeType, groupProgrammes, isProgrammeOrGroup, pinNode, removeNode, typeListOf, updateNode } from '../model/index.js';
 import { pathwaysUsingNode } from '../model/index.js';
 import { toggleInSelection } from '../selection.js';
 import { t } from '../strings.js';
@@ -133,7 +133,7 @@ export function createNodeEditor({ session, svg, toolbarHost, panelHost, countHo
       });
       relationships = relationshipSection({ session, svg, nodeId: id });
       panel.element.querySelector('.fields').after(relationships.element);
-      if (node.kind === 'programme' || node.kind === 'programme_group') {
+      if (isProgrammeOrGroup(node.kind)) {
         grouping = programmeGroupSection({ session, svg, nodeId: id });
         relationships.element.before(grouping.element);
       }

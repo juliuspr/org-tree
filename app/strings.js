@@ -217,7 +217,7 @@ const en = {
     `${target} is a Programme: Programmes are outside the tree, so nothing can be put under one.`,
   'rel.refused.programme-group-line': ({ target }) =>
     `${target} is a Programme group: Programme groups are outside the tree, so nothing can be put under one.`,
-  'rel.refused.invalid-responsibility': () => 'Responsible for goes from a Role or a Body to a Programme.',
+  'rel.refused.invalid-responsibility': () => 'Responsible for goes from a Role or a Body to a Programme or a Programme group.',
   'pick.cancel': 'Cancel',
   'pick.done': 'Done',
 

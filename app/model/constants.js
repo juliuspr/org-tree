@@ -1,5 +1,5 @@
 // Fixed vocabularies. Relationship types are fixed in code on purpose:
-// adding one is a deliberate change. Body, Role and Programme types are data, per Scenario (type-lists.js).
+// adding one is a deliberate change. Body, Role, Programme and Unit types are data, per Scenario (type-lists.js).
 
 export const NODE_KINDS = Object.freeze(['role', 'unit', 'body', 'stakeholder', 'programme', 'programme_group']);
 

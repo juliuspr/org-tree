@@ -129,20 +129,20 @@ test('addRoleType extends the Role type list once, ignoring blanks and repeats',
 
 test('a Role may have a Role type; clearing it removes the field', () => {
   const typed = updateNode(base(), 'n-rector', { roleType: 'Rektor' });
-  assert.equal(nodeType(typed.nodes[1]), 'Rektor');
+  assert.equal(nodeType(typed, typed.nodes[1]), 'Rektor');
   assert.deepEqual(validateScenario(typed), []);
   const cleared = updateNode(typed, 'n-rector', { roleType: '' });
   assert.ok(!('roleType' in cleared.nodes[1]));
-  assert.equal(nodeType(cleared.nodes[1]), null);
+  assert.equal(nodeType(cleared, cleared.nodes[1]), null);
 });
 
 test('nodeType is the Body type of a Body, the Role type of a Role and the Programme type of a Programme, the Unit type of a Unit, nothing else', () => {
-  assert.equal(nodeType({ kind: 'body', bodyType: 'Styre' }), 'Styre');
-  assert.equal(nodeType({ kind: 'role', roleType: 'Rektor' }), 'Rektor');
-  assert.equal(nodeType({ kind: 'programme', programmeType: 'MA' }), 'MA');
-  assert.equal(nodeType({ kind: 'role' }), null);
-  assert.equal(nodeType({ kind: 'unit', unitType: 'Seksjon', roleType: 'Rektor' }), 'Seksjon');
-  assert.equal(nodeType({ kind: 'stakeholder', roleType: 'Rektor', bodyType: 'Styre' }), null);
+  assert.equal(nodeType({}, { kind: 'body', bodyType: 'Styre' }), 'Styre');
+  assert.equal(nodeType({}, { kind: 'role', roleType: 'Rektor' }), 'Rektor');
+  assert.equal(nodeType({}, { kind: 'programme', programmeType: 'MA' }), 'MA');
+  assert.equal(nodeType({}, { kind: 'role' }), null);
+  assert.equal(nodeType({}, { kind: 'unit', unitType: 'Seksjon', roleType: 'Rektor' }), 'Seksjon');
+  assert.equal(nodeType({}, { kind: 'stakeholder', roleType: 'Rektor', bodyType: 'Styre' }), null);
 });
 
 test('filesFromScenario splits a Scenario into its file contents and back', () => {
