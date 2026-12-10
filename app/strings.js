@@ -37,6 +37,13 @@ const en = {
   'error.multipleLines': ({ node }) => `Node "${node}" has more than one Line.`,
   'error.lineCycle': ({ nodes }) => `Lines form a cycle: ${nodes.join(' → ')}.`,
   'error.stakeholderLine': ({ node }) => `Stakeholder "${node}" cannot have a Line.`,
+
+  // Managing Scenarios (picker actions and their API errors)
+  'api.invalidJson': 'The request body is not valid JSON.',
+  'api.bodyTooLarge': 'The request body is too large.',
+  'api.scenarioNotFound': ({ id }) => `No Scenario with id "${id}".`,
+  'api.scenarioNameRequired': 'A Scenario needs a name.',
+  'api.scenarioDescriptionInvalid': 'A Scenario description must be text.',
 };
 
 const dictionaries = { en };

@@ -1,9 +1,16 @@
 // The data folder: reading the Scenario index and Scenario files.
 // Layout and file contents are described in docs/data-format.md.
 import { createHash } from 'node:crypto';
-import { readFile, stat } from 'node:fs/promises';
+import { mkdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { SCENARIO_FILES } from '../app/model/index.js';
+import {
+  SCENARIO_FILES,
+  duplicateScenario,
+  emptyScenario,
+  filesFromScenario,
+  newScenarioId,
+  scenarioFromFiles,
+} from '../app/model/index.js';
 
 export const INDEX_FILE = 'scenarios.json';
 export const SCENARIOS_DIR = 'scenarios';
@@ -65,7 +72,37 @@ export function createStore(dataDir) {
       }
       return { id, name: entry.name, description: entry.description ?? '', files };
     },
+
+    /**
+     * Create a new, empty Scenario at the end of the index. Its id is derived
+     * from its name. Returns the index entry { id, name, description }.
+     */
+    async createScenario({ name, description = '' }) {
+      const index = await readIndex();
+      const entry = { id: newScenarioId(name, index.map((s) => s.id)), name, description };
+      await writeScenarioFiles(entry.id, emptyScenario());
+      await writeIndex([...index, entry]);
+      return entry;
+    },
   };
+
+  async function writeScenarioFiles(id, scenario) {
+    await mkdir(scenarioFolder(id), { recursive: true });
+    for (const [file, content] of Object.entries(filesFromScenario(scenario))) {
+      await writeJson(filePath(id, file), content);
+    }
+  }
+
+  function writeIndex(entries) {
+    return writeJson(join(dataDir, INDEX_FILE), { scenarios: entries });
+  }
+}
+
+/** Write JSON readably, replacing the file in one step so readers never see half of it. */
+async function writeJson(path, value) {
+  const temp = `${path}.${process.pid}.tmp`;
+  await writeFile(temp, `${JSON.stringify(value, null, 2)}\n`);
+  await rename(temp, path);
 }
 
 function missingAs(value) {

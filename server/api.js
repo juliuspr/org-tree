@@ -1,6 +1,7 @@
 // The JSON HTTP API over the data folder. Each route is
 // { method, path, handler } where `path` may contain `:param` segments and
 // the handler receives ({ params, req }) and returns { status, body }.
+import { scenarioManagementRoutes } from './api-scenarios.js';
 
 export function apiRoutes(store) {
   return [
@@ -20,6 +21,7 @@ export function apiRoutes(store) {
         return { status: 200, body: scenario };
       },
     },
+    ...scenarioManagementRoutes(store),
   ];
 }
 

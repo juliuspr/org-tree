@@ -1,5 +1,13 @@
 // Whole-Scenario operations: duplicating, and choosing ids for new Scenarios.
 
+/** The Body types a new Scenario starts with; each Scenario can change its list. */
+export const DEFAULT_BODY_TYPES = Object.freeze(['Styre', 'Ledergruppe', 'Utvalg', 'Komité', 'Fagråd']);
+
+/** A new, empty Scenario: no Nodes, Relationships or Signals yet. */
+export function emptyScenario() {
+  return { bodyTypes: [...DEFAULT_BODY_TYPES], nodes: [], relationships: [], signals: [] };
+}
+
 /**
  * An independent copy of a Scenario. Every id is kept, so Nodes in the copy
  * can be matched with Nodes in the original when Scenarios are compared.

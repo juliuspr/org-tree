@@ -13,3 +13,15 @@ export function scenarioFromFiles({ nodes, relationships, signals } = {}) {
     signals: signals?.signals ?? [],
   };
 }
+
+/**
+ * Split a Scenario into the contents of its files { nodes, relationships,
+ * signals }: the inverse of scenarioFromFiles.
+ */
+export function filesFromScenario({ bodyTypes, nodes, relationships, signals }) {
+  return {
+    nodes: { bodyTypes, nodes },
+    relationships: { relationships },
+    signals: { signals },
+  };
+}

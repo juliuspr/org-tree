@@ -33,6 +33,13 @@ export async function startTestServer(data) {
     url,
     dataDir,
     get: (path) => fetch(url + path),
+    /** Send a request with an optional JSON body. */
+    send: (method, path, body) =>
+      fetch(url + path, {
+        method,
+        headers: body === undefined ? {} : { 'content-type': 'application/json' },
+        body: body === undefined ? undefined : JSON.stringify(body),
+      }),
     async close() {
       server.closeAllConnections?.();
       await new Promise((resolve) => server.close(resolve));
