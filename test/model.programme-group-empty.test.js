@@ -33,14 +33,14 @@ test('removing the last Programme leaves a valid empty group with its Relationsh
   assert.deepEqual(validateScenario(after), []);
 });
 
-test('only a group that has just lost its last Programme is pinned, and a pinned one keeps its position', () => {
+test('only a group that has just lost its last Programme is pinned, and a stale pinned position is replaced by the frame centre', () => {
   const before = scenario();
   const oneLeft = pinEmptiedGroups(before, removeNode(before, 'n-ba'), drawnAt);
   assert.equal(oneLeft.nodes.find((n) => n.id === 'n-group').position, undefined);
 
   const pinned = { ...before, nodes: before.nodes.map((n) => (n.id === 'n-group' ? { ...n, position: { x: 5, y: 6 } } : n)) };
   const both = removeNode(removeNode(pinned, 'n-ba'), 'n-ma');
-  assert.deepEqual(pinEmptiedGroups(pinned, both, drawnAt).nodes.find((n) => n.id === 'n-group').position, { x: 5, y: 6 });
+  assert.deepEqual(pinEmptiedGroups(pinned, both, drawnAt).nodes.find((n) => n.id === 'n-group').position, { x: 100, y: -11 });
 
   const removedAlready = pinEmptiedGroups(before, removeNode(before, 'n-group'), drawnAt);
   assert.equal(removedAlready.nodes.some((n) => n.id === 'n-group'), false);

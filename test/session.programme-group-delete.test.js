@@ -41,6 +41,19 @@ afterEach(async () => {
 
 const saved = async () => (await (await server.get('/api/scenarios/now')).json()).files;
 
+test('deleting a Programme group without the copy option is saved and can be undone', async () => {
+  const { scenario: grouped, group } = groupProgrammes(session.scenario, ['n-ba', 'n-ma'], 'Kirkemusikk');
+  await session.commit({ ...grouped, relationships: [{ id: 'r1', type: 'responsible_for', from: 'n-pu', to: group.id }] });
+  const before = await saved();
+
+  await session.commit(removeNode(session.scenario, group.id));
+  assert.deepEqual((await saved()).relationships.content.relationships, []);
+
+  await session.undo();
+  assert.deepEqual((await saved()).relationships.content, before.relationships.content);
+  assert.deepEqual((await saved()).nodes.content, before.nodes.content);
+});
+
 test('deleting a Programme group with the copy option is saved and can be undone', async () => {
   const { scenario: grouped, group } = groupProgrammes(session.scenario, ['n-ba', 'n-ma'], 'Kirkemusikk');
   const withRelationship = { ...grouped, relationships: [{ id: 'r1', type: 'responsible_for', from: 'n-pu', to: group.id }] };

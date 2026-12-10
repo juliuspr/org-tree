@@ -12,11 +12,13 @@ export function programmesOf(scenario, groupId) {
  * Pin each Programme group that had Programmes in `before` and has none in
  * `after` at where it was drawn (`drawnAt`, the layout's Map of centres for
  * `before`), so its empty frame stays put instead of jumping to a stale or
- * automatic position. A group that is gone or already pinned is left alone.
+ * automatic position. A group's stored position goes stale when its Programmes
+ * are dragged on their own, so it is replaced even when the group is pinned.
+ * A group that is gone is left alone.
  */
 export function pinEmptiedGroups(before, after, drawnAt) {
   const emptied = (after.nodes ?? []).filter(
-    (n) => n.kind === 'programme_group' && !n.position && programmesOf(before, n.id).length > 0 && programmesOf(after, n.id).length === 0 && drawnAt.has(n.id),
+    (n) => n.kind === 'programme_group' && programmesOf(before, n.id).length > 0 && programmesOf(after, n.id).length === 0 && drawnAt.has(n.id),
   );
   if (emptied.length === 0) return after;
   const ids = new Set(emptied.map((n) => n.id));

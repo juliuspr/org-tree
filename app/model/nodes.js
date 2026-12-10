@@ -67,14 +67,16 @@ export function updateNode(scenario, id, changes) {
  * Programmes of a removed Programme group are left ungrouped; with
  * `copyResponsibleFor`, each Responsible for to the group is first copied onto
  * every Programme in it that does not already have one from the same Role or Body.
+ * With `drawnAt` (the layout's Map of centres), its unpinned Programmes are pinned where
+ * they are drawn, since leaving the group would move them.
  */
-export function removeNode(scenario, id, { copyResponsibleFor = false } = {}) {
+export function removeNode(scenario, id, { copyResponsibleFor = false, drawnAt } = {}) {
   const node = scenario.nodes.find((n) => n.id === id);
   const relationships = scenario.relationships ?? [];
   const copies = copyResponsibleFor && node?.kind === 'programme_group' ? responsibleForCopies(scenario, id) : [];
   return {
     ...removeNodeFromPathways(scenario, id),
-    nodes: scenario.nodes.filter((n) => n.id !== id).map((n) => (n.group === id ? ungrouped(n) : n)),
+    nodes: scenario.nodes.filter((n) => n.id !== id).map((n) => (n.group === id ? ungrouped(pinnedWhereDrawn(n, drawnAt)) : n)),
     relationships: [...relationships.filter((r) => r.from !== id && r.to !== id), ...copies],
   };
 }
@@ -90,7 +92,7 @@ function responsibleForCopies(scenario, groupId) {
   const copies = [];
   for (const source of relationships.filter((r) => r.type === 'responsible_for' && r.to === groupId)) {
     for (const programme of programmesOf(scenario, groupId)) {
-      if (relationships.some((r) => r.type === 'responsible_for' && r.from === source.from && r.to === programme.id)) continue;
+      if ([...relationships, ...copies].some((r) => r.type === 'responsible_for' && r.from === source.from && r.to === programme.id)) continue;
       const { id: _id, ...rest } = source;
       const copy = { ...rest, id: newId('r', taken), to: programme.id };
       taken.add(copy.id);
@@ -143,6 +145,12 @@ export function addUnitType(scenario, unitType) {
 /** Add `type` to the list of types for Nodes of `kind` (body, role, programme, unit), unless blank or already there. */
 export function addNodeType(scenario, kind, type) {
   return addTypeTo(scenario, kind, type);
+}
+
+function pinnedWhereDrawn(node, drawnAt) {
+  const at = drawnAt?.get(node.id);
+  if (node.position || !at) return node;
+  return { ...node, position: { x: Math.round(at.x), y: Math.round(at.y) } };
 }
 
 function ungrouped({ group, ...node }) {

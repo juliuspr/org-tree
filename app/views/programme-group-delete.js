@@ -4,6 +4,7 @@
 import { h } from '../dom.js';
 import { programmesOf } from '../model/index.js';
 import { t } from '../strings.js';
+import { open } from './scenario-dialogs.js';
 
 let nextId = 0;
 
@@ -12,7 +13,7 @@ let nextId = 0;
  * lines of text for its Relationships, `pathways` for the Pathways using it.
  * Resolves to { copyResponsibleFor } to delete, or null if cancelled.
  */
-export function confirmDeleteProgrammeGroup(scenario, group, { relationships, pathways }) {
+export async function confirmDeleteProgrammeGroup(scenario, group, { relationships, pathways }) {
   const n = ++nextId;
   const programmes = programmesOf(scenario, group.id).length;
   const copyable = programmes > 0 && scenario.relationships.some((r) => r.type === 'responsible_for' && r.to === group.id);
@@ -38,14 +39,6 @@ export function confirmDeleteProgrammeGroup(scenario, group, { relationships, pa
       ),
     ),
   );
-  document.body.append(dialog);
-  return new Promise((resolve) => {
-    dialog.addEventListener('close', () => {
-      const deleted = dialog.returnValue === 'delete';
-      const copyResponsibleFor = copy.checked;
-      dialog.remove();
-      resolve(deleted ? { copyResponsibleFor } : null);
-    });
-    dialog.showModal();
-  });
+  const returned = await open(dialog);
+  return returned === 'delete' ? { copyResponsibleFor: copy.checked } : null;
 }

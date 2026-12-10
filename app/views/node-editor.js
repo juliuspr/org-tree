@@ -12,6 +12,7 @@ import { NODE_KINDS, TYPE_LISTS, addNode, addNodeType, groupProgrammes, pinNode,
 import { pathwaysUsingNode } from '../model/index.js';
 import { toggleInSelection } from '../selection.js';
 import { t } from '../strings.js';
+import { layoutScenario } from '../render/layout.js';
 import { commitKeepingFrames } from './empty-frames.js';
 import { confirmDeleteProgrammeGroup } from './programme-group-delete.js';
 import { programmeGroupSection } from './programme-group-section.js';
@@ -155,8 +156,11 @@ export function createNodeEditor({ session, svg, toolbarHost, panelHost, countHo
       );
       const answer = await confirmDeleteProgrammeGroup(scenario, node, { relationships, pathways: used });
       if (!answer) return;
+      // The Scenario may have changed under the open dialog (live reload): delete from the current one.
+      const current = session.scenario;
+      if (!current.nodes.some((n) => n.id === id)) return;
       select(null);
-      session.commit(removeNode(scenario, id, answer));
+      session.commit(removeNode(current, id, { ...answer, drawnAt: layoutScenario(current).positions }));
       return;
     }
     let question = t('edit.confirmDelete', { name: node.name, count });

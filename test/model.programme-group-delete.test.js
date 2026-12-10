@@ -57,6 +57,30 @@ test('copying skips a Responsible for the Programme already has from the same Ro
   );
 });
 
+test('two Responsible for from the same Role or Body to the group give each Programme one copy', () => {
+  const { scenario: s0, group } = scenario();
+  const s = {
+    ...s0,
+    relationships: [
+      { id: 'r1', type: 'responsible_for', from: 'n-pu', to: group.id },
+      { id: 'r2', type: 'responsible_for', from: 'n-pu', to: group.id },
+    ],
+  };
+  const after = removeNode(s, group.id, { copyResponsibleFor: true });
+  assert.deepEqual(after.relationships.map((r) => [r.from, r.to]), [['n-pu', 'n-ba'], ['n-pu', 'n-ma']]);
+});
+
+test('deleting with drawn positions pins the unpinned Programmes where they are drawn and leaves pinned ones', () => {
+  const { scenario: s0, group } = scenario();
+  const s = { ...s0, nodes: s0.nodes.map((n) => (n.id === 'n-ma' ? { ...n, position: { x: 7, y: 8 } } : n)) };
+  const drawnAt = new Map([['n-ba', { x: 10.4, y: 20 }], ['n-ma', { x: 99, y: 99 }], [group.id, { x: 0, y: 0 }]]);
+  const after = removeNode(s, group.id, { drawnAt });
+  const pos = Object.fromEntries(after.nodes.map((n) => [n.id, n.position]));
+  assert.deepEqual(pos['n-ba'], { x: 10, y: 20 });
+  assert.deepEqual(pos['n-ma'], { x: 7, y: 8 });
+  assert.equal(pos['n-pu'], undefined);
+});
+
 test('without the copy option, deleting a Programme group removes its Responsible for and copies nothing', () => {
   const { scenario: s0, group } = scenario();
   const s = { ...s0, relationships: [{ id: 'r1', type: 'responsible_for', from: 'n-pu', to: group.id }] };
