@@ -19,6 +19,10 @@
   --stakeholder-stroke: #6d4a8a;
   --programme: #fbeef0;
   --programme-stroke: #9a3b55;
+  --course: #e9f4f6;
+  --course-stroke: #23707e;
+  --course-part: #fdf6dc;
+  --course-part-stroke: #7d7418;
 
   font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
   color: var(--ink);
@@ -124,6 +128,9 @@ html, body { margin: 0; height: 100%; }
 .node-stakeholder .shape { fill: var(--stakeholder); stroke: var(--stakeholder-stroke); stroke-dasharray: 5 3; }
 .node-programme .shape { fill: var(--programme); stroke: var(--programme-stroke); }
 .node-programme .shape-inner { fill: none; stroke: var(--programme-stroke); }
+.node-course .shape { fill: var(--course); stroke: var(--course-stroke); }
+.node-course .shape-inner { fill: none; stroke: var(--course-stroke); stroke-width: 0.75; }
+.node-course_part .shape { fill: var(--course-part); stroke: var(--course-part-stroke); }
 
 /* Pinned positions */
 .canvas.editable .node { cursor: grab; }
@@ -138,6 +145,7 @@ html, body { margin: 0; height: 100%; }
 .node-type rect { fill: var(--body-stroke); }
 .node-role .node-type rect { fill: var(--role-stroke); }
 .node-programme .node-type rect { fill: var(--programme-stroke); }
+.node-course .node-type rect { fill: var(--course-stroke); }
 .node-type text { font-size: 10px; font-weight: 600; fill: #fff; }
 
 /* Read-only mode (#11): no server, no saving. Editing controls carry the
@@ -305,12 +313,14 @@ dialog::backdrop { background: rgb(0 0 0 / 0.3); overflow: hidden; overscroll-be
   --rel-advises: #5a7a1e;
   --rel-stakeholder_of: #8a4a8a;
   --rel-responsible_for: #9a3b55;
+  --rel-part_of: #7d7418;
 }
 .rel-membership { --rel-colour: var(--rel-membership); --rel-dash: 2 4; }
 .rel-appoints { --rel-colour: var(--rel-appoints); --rel-dash: 9 4; }
 .rel-advises { --rel-colour: var(--rel-advises); --rel-dash: 10 3 2 3; }
 .rel-stakeholder_of { --rel-colour: var(--rel-stakeholder_of); --rel-dash: 4 4; }
 .rel-responsible_for { --rel-colour: var(--rel-responsible_for); --rel-dash: none; }
+.rel-part_of { --rel-colour: var(--rel-part_of); --rel-dash: 1 3 6 3; }
 .rel-line { --rel-colour: #8a939c; --rel-dash: none; }
 
 .overlays .rel-path,
@@ -334,12 +344,17 @@ dialog::backdrop { background: rgb(0 0 0 / 0.3); overflow: hidden; overscroll-be
 .canvas.hide-appoints .overlays .rel-appoints,
 .canvas.hide-advises .overlays .rel-advises,
 .canvas.hide-stakeholder_of .overlays .rel-stakeholder_of,
-.canvas.hide-responsible_for .overlays .rel-responsible_for { display: none; }
+.canvas.hide-responsible_for .overlays .rel-responsible_for,
+.canvas.hide-part_of .overlays .rel-part_of { display: none; }
 
 .stakeholder-band rect { fill: var(--stakeholder); fill-opacity: 0.45; stroke: var(--stakeholder-stroke); stroke-opacity: 0.4; stroke-dasharray: 6 4; }
 .stakeholder-band text { font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; fill: var(--stakeholder-stroke); }
 .programme-band rect { fill: var(--programme); fill-opacity: 0.45; stroke: var(--programme-stroke); stroke-opacity: 0.4; stroke-dasharray: 6 4; }
 .programme-band text { font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; fill: var(--programme-stroke); }
+.course-band rect { fill: var(--course); fill-opacity: 0.45; stroke: var(--course-stroke); stroke-opacity: 0.4; stroke-dasharray: 6 4; }
+.course-band text { font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; fill: var(--course-stroke); }
+.course-part-band rect { fill: var(--course-part); fill-opacity: 0.45; stroke: var(--course-part-stroke); stroke-opacity: 0.4; stroke-dasharray: 6 4; }
+.course-part-band text { font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; fill: var(--course-part-stroke); }
 
 /* Programme groups (#23): a labelled frame behind the group's Programmes.
    Only the title strip and the edge take the pointer (an empty frame takes

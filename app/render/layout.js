@@ -1,8 +1,9 @@
 // Positions every Node from the Line tree using d3-hierarchy.
 // Loose Nodes (no Line) are extra roots, laid out side by side.
-// Stakeholders, Programmes and Programme groups are outside the tree:
+// Nodes of the kinds outside the tree (OUTSIDE_TREE_KINDS) are not in it:
 // Stakeholders sit in their own band above it, Programmes in their own band
-// below it. A Programme group is a frame around its Programmes.
+// below it, and below that Courses, then Course parts, each in a row of their
+// own. A Programme group is a frame around its Programmes.
 import { hierarchy, tree } from 'd3-hierarchy';
 import { buildLineTree, isOutsideTree } from '../model/index.js';
 
@@ -26,11 +27,13 @@ export function boxSize(layout, id) {
 
 /**
  * Lay out a Scenario. Returns
- *   { positions: Map<nodeId, { x, y }>, links: [{ from, to }], band, programmeBand, frames }
+ *   { positions: Map<nodeId, { x, y }>, links: [{ from, to }], band, programmeBand, rows, frames }
  * where x, y is the centre of the Node and each link is a Line
  * (from the lower Node to the Node above it). `band` is the Stakeholder
  * band's box { x, y, width, height } and `programmeBand` the Programme
- * band's; each is null when it has no Nodes. `frames` is a
+ * band's; each is null when it has no Nodes. `rows` lists the rows below the
+ * Programme band that have Nodes, top to bottom, as [{ kind, band }]: unpinned
+ * Courses, then unpinned Course parts, each in file order. `frames` is a
  * Map<groupId, { x, y, width, height }> with each Programme group's frame;
  * a group's position is its frame's centre.
  */
@@ -56,10 +59,21 @@ export function layoutScenario(scenario) {
   for (const node of inBand) {
     if (node.kind === 'programme_group') positions.get(node.id).y -= FRAME_TITLE / 2;
   }
+  const rows = [];
+  let above = programmeBand;
+  for (const kind of ROWS_BELOW) {
+    const y = above ? above.y + above.height + BAND_GAP + BAND_PADDING + NODE_HEIGHT / 2 : treeBottom + NODE_HEIGHT + BAND_GAP + 2 * BAND_PADDING;
+    const row = layoutBand(banded(kind), positions, y);
+    if (row) rows.push({ kind, band: row });
+    above = row ?? above;
+  }
   applyPins(nodes, positions);
   const frames = layoutFrames(nodes, positions);
-  return { positions, links, band, programmeBand, frames };
+  return { positions, links, band, programmeBand, rows, frames };
 }
+
+/** The kinds that get a row of their own below the Programme band, top to bottom. */
+const ROWS_BELOW = ['course', 'course_part'];
 
 /** The group a Node of the Programme band belongs to: a Programme's group, or a group itself. */
 function groupOf(node) {

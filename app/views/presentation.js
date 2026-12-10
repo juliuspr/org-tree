@@ -351,6 +351,15 @@ export function createPresentation({ svg, scenario, toolbarHost, panelHost, card
       listSection(t('present.members'), members.map(memberLabel)),
       node.kind === 'programme_group' && listSection(t('programmeGroup.programmes'), programmesOf(current, node.id).map(typed)),
       node.group && byId.has(node.group) && listSection(t('kind.programme_group'), [byId.get(node.group).name]),
+      // Part of: a Course part lists the Courses it is Part of; a Course its Course parts.
+      listSection(
+        t(`present.partOf.${node.kind === 'course' ? 'in' : 'out'}`),
+        current.relationships
+          .filter((r) => r.type === 'part_of' && (r.from === node.id || r.to === node.id))
+          .map((r) => byId.get(r.from === node.id ? r.to : r.from))
+          .filter(Boolean)
+          .map(typed),
+      ),
       listSection(
         t(programme ? 'present.inChargeOf' : 'present.responsibleFor'),
         responsibilities,

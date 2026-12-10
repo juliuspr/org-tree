@@ -30,6 +30,8 @@ const en = {
   'kind.stakeholder': 'Stakeholder',
   'kind.programme': 'Programme',
   'kind.programme_group': 'Programme group',
+  'kind.course': 'Course',
+  'kind.course_part': 'Course part',
 
   // Validation errors
   'error.duplicateId': ({ id }) => `The id "${id}" is used more than once.`,
@@ -54,6 +56,14 @@ const en = {
     `Line "${id}" starts or ends at a Programme: Programmes are outside the tree and have no Line.`,
   'error.programmeGroupLine': ({ id }) =>
     `Line "${id}" starts or ends at a Programme group: Programme groups are outside the tree and have no Line.`,
+  'error.courseLine': ({ id }) =>
+    `Line "${id}" starts or ends at a Course: Courses are outside the tree and have no Line.`,
+  'error.coursePartLine': ({ id }) =>
+    `Line "${id}" starts or ends at a Course part: Course parts are outside the tree and have no Line.`,
+  'error.invalidCode': ({ id }) => `Node "${id}" has a code: only a Course has one, and it is text.`,
+  'error.invalid.part_of': ({ id }) => `Part of "${id}" must go from a Course part to a Course.`,
+  'error.duplicate.part_of': ({ id, from, to }) =>
+    `Part of "${id}" repeats a Part of from "${from}" to "${to}": a Course part is Part of each Course once.`,
   'error.unknownProgrammeGroup': ({ id, group }) =>
     `Programme "${id}" names ${JSON.stringify(group)} as its Programme group, but that is not a Programme group of this Scenario.`,
   'error.groupNotProgramme': ({ id }) => `Node "${id}" names a Programme group, but only a Programme can be in a Programme group.`,
@@ -92,6 +102,8 @@ const en = {
   'field.roleType': 'Role type',
   'field.programmeType': 'Programme type',
   'field.unitType': 'Unit type',
+  'field.code': 'Code',
+  'field.code.hint': 'The Course code in the catalogue, e.g. UTHO11. Shown on the Node.',
   'field.text': 'Text',
   'field.url': 'Link',
 
@@ -170,19 +182,24 @@ const en = {
   'relationship.advises': 'Advises',
   'relationship.stakeholder_of': 'Stakeholder of',
   'relationship.responsible_for': 'Responsible for',
+  'relationship.part_of': 'Part of',
   'function.leader': 'leader',
   'function.secretary': 'secretary',
   'function.observer': 'observer',
   'function.member': 'member',
   'canvas.stakeholders': 'Stakeholders',
   'canvas.programmes': 'Programmes',
+  'canvas.rows.course': 'Courses',
+  'canvas.rows.course_part': 'Course parts',
   'canvas.relationshipTypes': 'Relationships shown',
   'rel.heading': 'Relationships',
   'rel.lineTo': ({ name }) => `Under ${name}`,
   'rel.noLine': 'No Line: shown as a separate root.',
-  'rel.stakeholderNoLine': 'Stakeholders are outside the tree and have no Line.',
-  'rel.programmeNoLine': 'Programmes are outside the tree and have no Line.',
-  'rel.programmeGroupNoLine': 'Programme groups are outside the tree and have no Line.',
+  'rel.noLine.stakeholder': 'Stakeholders are outside the tree and have no Line.',
+  'rel.noLine.programme': 'Programmes are outside the tree and have no Line.',
+  'rel.noLine.programme_group': 'Programme groups are outside the tree and have no Line.',
+  'rel.noLine.course': 'Courses are outside the tree and have no Line.',
+  'rel.noLine.course_part': 'Course parts are outside the tree and have no Line.',
   'rel.setLine': 'Set Line…',
   'rel.changeLine': 'Change Line…',
   'rel.changeLineShort': 'Change…',
@@ -200,6 +217,8 @@ const en = {
   'rel.in.stakeholder_of': ({ name }) => `Has Stakeholder ${name}`,
   'rel.out.responsible_for': ({ name }) => `Responsible for ${name}`,
   'rel.in.responsible_for': ({ name }) => `${name} is Responsible for it`,
+  'rel.out.part_of': ({ name }) => `Part of ${name}`,
+  'rel.in.part_of': ({ name }) => `Has Course part ${name}`,
   'rel.add': 'Add a Relationship',
   'rel.addType': 'Type',
   'rel.pick': 'Pick on canvas…',
@@ -211,6 +230,8 @@ const en = {
   'rel.option.stakeholder_of.reverse': 'Add Stakeholder…',
   'rel.option.responsible_for': 'Responsible for… (a Programme)',
   'rel.option.responsible_for.reverse': 'Add who is Responsible… (a Role or Body)',
+  'rel.option.part_of': 'Part of… (a Course)',
+  'rel.option.part_of.reverse': 'Add Course part…',
   'rel.function': 'Function',
   'rel.noFunction': '(none)',
   'rel.note': 'Note',
@@ -227,6 +248,12 @@ const en = {
     `${target} is a Programme: Programmes are outside the tree, so nothing can be put under one.`,
   'rel.refused.programme-group-line': ({ target }) =>
     `${target} is a Programme group: Programme groups are outside the tree, so nothing can be put under one.`,
+  'rel.refused.course-line': ({ target }) =>
+    `${target} is a Course: Courses are outside the tree, so nothing can be put under one.`,
+  'rel.refused.course-part-line': ({ target }) =>
+    `${target} is a Course part: Course parts are outside the tree, so nothing can be put under one.`,
+  'rel.refused.invalid-part-of': () => 'Part of goes from a Course part to a Course.',
+  'rel.refused.duplicate-part-of': () => 'That Part of is already there: a Course part is Part of each Course once.',
   'rel.refused.invalid-responsibility': () => 'Responsible for goes from a Role or a Body to a Programme or a Programme group.',
   'pick.cancel': 'Cancel',
   'pick.done': 'Done',
@@ -342,6 +369,8 @@ const en = {
   'present.members': 'Members',
   'present.responsibleFor': 'Responsible for',
   'present.inChargeOf': 'Who is Responsible',
+  'present.partOf.out': 'Part of',
+  'present.partOf.in': 'Course parts',
   'present.throughGroup': ({ name, group }) => `${name}, through the Programme group ${group}`,
   'present.noHops': 'This Pathway has no Hops yet.',
 

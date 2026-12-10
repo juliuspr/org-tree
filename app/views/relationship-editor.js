@@ -5,6 +5,7 @@
 // Every change goes through the Scenario session, which saves it at once.
 import { h } from '../dom.js';
 import {
+  COURSE_RELATIONSHIP_ENDS,
   MEMBERSHIP_FUNCTIONS,
   addRelationship,
   RESPONSIBLE_FROM_KINDS,
@@ -82,8 +83,18 @@ export function relationshipSection({ session, svg, nodeId }) {
 
   /** The kinds of Relationship this Node can start, with which end it is. */
   function addOptions(kind) {
-    if (RESPONSIBLE_TO_KINDS.includes(kind)) {
-      return [{ type: 'responsible_for', reverse: true }, { type: 'stakeholder_of', reverse: true }];
+    // Part of, from whichever end this Node can be.
+    const courseOptions = Object.entries(COURSE_RELATIONSHIP_ENDS).flatMap(([type, ends]) => [
+      ...(ends.from.includes(kind) ? [{ type, reverse: false }] : []),
+      ...(ends.to.includes(kind) ? [{ type, reverse: true }] : []),
+    ]);
+    const responsibleTo = RESPONSIBLE_TO_KINDS.includes(kind);
+    if (responsibleTo || courseOptions.length > 0) {
+      return [
+        ...courseOptions,
+        ...(responsibleTo ? [{ type: 'responsible_for', reverse: true }] : []),
+        { type: 'stakeholder_of', reverse: true },
+      ];
     }
     const options = [];
     if (kind === 'role') options.push({ type: 'membership', reverse: false });
@@ -211,11 +222,10 @@ export function relationshipSection({ session, svg, nodeId }) {
     const self = current.nodes.find((x) => x.id === nodeId);
     if (!self) return;
     const line = current.relationships.find((r) => r.type === 'line' && r.from === nodeId);
-    // Stakeholders, Programmes and Programme groups are outside the tree: they get no Line.
-    const noLine = { stakeholder: 'rel.stakeholderNoLine', programme: 'rel.programmeNoLine', programme_group: 'rel.programmeGroupNoLine' };
+    // Stakeholders, Programmes, Programme groups, Courses and Course parts are outside the tree: they get no Line.
     const outside = isOutsideTree(self.kind);
     lineText.textContent = outside
-      ? t(noLine[self.kind])
+      ? t(`rel.noLine.${self.kind}`)
       : line
         ? t('rel.lineTo', { name: labelOf(line.to) })
         : t('rel.noLine');

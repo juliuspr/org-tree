@@ -1,5 +1,5 @@
 import { t } from '../strings.js';
-import { MEMBERSHIP_FUNCTIONS, NODE_KINDS, RELATIONSHIP_TYPES, OUTSIDE_TREE_KINDS, RESPONSIBLE_FROM_KINDS, RESPONSIBLE_TO_KINDS } from './constants.js';
+import { COURSE_RELATIONSHIP_ENDS, MEMBERSHIP_FUNCTIONS, NODE_KINDS, RELATIONSHIP_TYPES, OUTSIDE_TREE_KINDS, RESPONSIBLE_FROM_KINDS, RESPONSIBLE_TO_KINDS } from './constants.js';
 import { TYPE_LISTS, typeListOf, typeListsFrom } from './type-lists.js';
 import { findLineCycles } from './tree.js';
 import { programmeGroupIds } from './programme-groups.js';
@@ -98,6 +98,8 @@ const OUTSIDE_TREE_LINE = {
   stakeholder: { code: 'stakeholder-line', key: 'error.stakeholderLine', target: false, once: true },
   programme: { code: 'programme-line', key: 'error.programmeLine', target: true },
   programme_group: { code: 'programme-group-line', key: 'error.programmeGroupLine', target: true },
+  course: { code: 'course-line', key: 'error.courseLine', target: true },
+  course_part: { code: 'course-part-line', key: 'error.coursePartLine', target: true },
 };
 
 /**
@@ -127,6 +129,13 @@ function programmeGroupsExist({ nodes }, report) {
     if (group === undefined) continue;
     if (kind !== 'programme') report('group-not-programme', 'error.groupNotProgramme', { id });
     else if (!groups.has(group)) report('unknown-programme-group', 'error.unknownProgrammeGroup', { id, group });
+  }
+}
+
+/** Only a Course has a `code`, and it is text. */
+function courseCodes({ nodes }, report) {
+  for (const { id, kind, code } of nodes) {
+    if (code !== undefined && (kind !== 'course' || typeof code !== 'string')) report('invalid-code', 'error.invalidCode', { id });
   }
 }
 
@@ -215,6 +224,28 @@ function responsibilityEnds({ nodes, relationships }, report) {
   }
 }
 
+/**
+ * Part of (COURSE_RELATIONSHIP_ENDS) goes between the kinds listed for it, and
+ * at most once from the same Node to the same Node. Codes are
+ * `invalid-<type>` and `duplicate-<type>`, with `_` written `-`.
+ */
+function courseRelationshipEnds({ nodes, relationships }, report) {
+  const kinds = new Map(nodes.map((n) => [n.id, n.kind]));
+  const seen = new Set();
+  for (const { id, type, from, to } of relationships) {
+    const ends = COURSE_RELATIONSHIP_ENDS[type];
+    if (!ends || !kinds.has(from) || !kinds.has(to)) continue;
+    const code = type.replaceAll('_', '-');
+    if (!ends.from.includes(kinds.get(from)) || !ends.to.includes(kinds.get(to))) {
+      report(`invalid-${code}`, `error.invalid.${type}`, { id });
+      continue;
+    }
+    const pair = `${type} ${from} ${to}`;
+    if (seen.has(pair)) report(`duplicate-${code}`, `error.duplicate.${type}`, { id, from, to });
+    seen.add(pair);
+  }
+}
+
 /** Only a Membership has a function, and it comes from the fixed set. */
 function membershipFunctions({ relationships }, report) {
   for (const r of relationships) {
@@ -250,6 +281,7 @@ const RULES = [
   noLineCycles,
   outsideTreeHaveNoLine,
   programmeGroupsExist,
+  courseCodes,
   nodeTypesKnown,
   nodesHaveNames,
   nodeNumbers,
@@ -257,6 +289,7 @@ const RULES = [
   membershipEnds,
   membershipFunctions,
   responsibilityEnds,
+  courseRelationshipEnds,
   relationshipNotes,
   ...SIGNAL_RULES,
   positionsAreValid,

@@ -1,5 +1,5 @@
-// Editing Nodes: a toolbar to add a Role, Unit, Body, Stakeholder or Programme (pinned
-// at the centre of the view), click a Node to select it, and a side panel to edit the selected Node's fields.
+// Editing Nodes: a toolbar to add a Role, Unit, Body, Stakeholder, Programme, Course or
+// Course part (pinned at the centre of the view), click a Node to select it, and a side panel to edit the selected Node's fields.
 // Shift-click adds a Node to the selection or takes it out (a Shift-drag box,
 // marquee.js, adds several); with more than one selected the panel gives way
 // to a count, and dragging any of them moves them all (pinning.js). With two
@@ -268,6 +268,14 @@ function nodePanel(node, scenario, actions) {
     return wrapper;
   };
 
+  // An optional one-line text field with a hint, e.g. a Course's code.
+  const hintedText = (name) => {
+    const hint = h('small', { class: 'hint', id: `node-${n}-${name}-hint` }, t(`field.${name}.hint`));
+    const input = h('input', { name, type: 'text', autocomplete: 'off', 'aria-describedby': hint.id });
+    input.addEventListener('change', () => actions.change({ [name]: input.value.trim() }));
+    return field(t(`field.${name}`), input, (node) => node[name] ?? '', hint);
+  };
+
   // Job description or Mandate: text and/or link, saved together.
   const documentFields = (name) => {
     const textInput = h('textarea', { name: `${name}-text`, rows: 4 });
@@ -353,6 +361,7 @@ function nodePanel(node, scenario, actions) {
     body: () => [typeFields('body'), documentFields('mandate')],
     programme: () => [typeFields('programme'), number('students', 1)],
     unit: () => [typeFields('unit')],
+    course: () => [hintedText('code')],
   };
 
   const heading = h('h2', {}, t(`kind.${node.kind}`));

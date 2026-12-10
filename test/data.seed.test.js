@@ -25,13 +25,16 @@ for (const { id } of scenarios) {
 test('the seed Scenario covers every Node kind', async () => {
   const { nodes } = await readJson(`scenarios/${scenarios[0].id}/nodes.json`);
   // Programme groups are in NMH v1 (#27), not in this seed; its own test is below.
-  const kinds = NODE_KINDS.filter((kind) => kind !== 'programme_group');
+  // Courses and Course parts (#38) are entered by the human in the running app.
+  const kinds = NODE_KINDS.filter((kind) => !['programme_group', 'course', 'course_part'].includes(kind));
   assert.deepEqual([...new Set(nodes.map((n) => n.kind))].sort(), [...kinds].sort());
 });
 
 test('the seed Scenario has an example of every Relationship type, a note and a Membership function', async () => {
   const { relationships } = await readJson(`scenarios/${scenarios[0].id}/relationships.json`);
-  assert.deepEqual([...new Set(relationships.map((r) => r.type))].sort(), [...RELATIONSHIP_TYPES].sort());
+  // Part of (#38) joins Courses and Course parts, which the seed does not have.
+  const types = RELATIONSHIP_TYPES.filter((type) => type !== 'part_of');
+  assert.deepEqual([...new Set(relationships.map((r) => r.type))].sort(), [...types].sort());
   assert.ok(relationships.some((r) => r.note));
   assert.ok(relationships.some((r) => r.type === 'membership' && r.function));
 });

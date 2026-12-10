@@ -67,7 +67,9 @@ Lists the Scenarios in the order the picker shows them.
       "group": "n-kirkemusikk" },
     { "id": "n-ma-kirkemusikk", "kind": "programme", "name": "Kirkemusikk", "programmeType": "MA",
       "group": "n-kirkemusikk" },
-    { "id": "n-kirkemusikk", "kind": "programme_group", "name": "Kirkemusikk" }
+    { "id": "n-kirkemusikk", "kind": "programme_group", "name": "Kirkemusikk" },
+    { "id": "n-utho11", "kind": "course", "name": "Hovedinstrument I", "code": "UTHO11" },
+    { "id": "n-forum", "kind": "course_part", "name": "Forum og interpretasjon" }
   ]
 }
 ```
@@ -79,7 +81,7 @@ Every Node has:
 | Field         | Required | Meaning |
 | ------------- | -------- | ------- |
 | `id`          | yes      | Unique id. |
-| `kind`        | yes      | One of `role`, `unit`, `body`, `stakeholder`, `programme`, `programme_group`. |
+| `kind`        | yes      | One of `role`, `unit`, `body`, `stakeholder`, `programme`, `programme_group`, `course`, `course_part`. |
 | `name`        | yes      | Shown on the canvas. Not blank. |
 | `description` | no       | Free text. |
 | `position`    | no       | Pinned position `{ "x": number, "y": number }` on the canvas. Leave it out to place the Node automatically. |
@@ -131,6 +133,16 @@ A **Unit** (`"kind": "unit"`) has:
 | ---------- | -------- | ------- |
 | `unitType` | no       | One of the Scenario's `unitTypes`, e.g. `Fagseksjon`. Shown as a tag on the Node. Leave it out for a Unit with no type. |
 
+A **Course** (`"kind": "course"`) is a course with its own code in the catalogue. Courses with the same name (e.g. "Hovedinstrument I" in two Variants) are separate Courses, told apart by their codes. It has:
+
+| Field  | Required | Meaning |
+| ------ | -------- | ------- |
+| `code` | no       | The Course code, free text, e.g. `UTHO11`. Shown as a tag on the Node and after the name in lists: "Hovedinstrument I (UTHO11)". Only a Course has a `code`. |
+
+A **Course part** (`"kind": "course_part"`) is a named part of a Course's teaching, e.g. "Orkester" or "Forum og interpretasjon". It has only the common fields. One Course part is one Node however many Courses share it: each Course that contains it gets its own Part of (see Relationships), so the arrows fan out from it to every Course.
+
+Courses and Course parts are outside the tree: they have no Line, and no Node has a Line to them. Unpinned, they sit in rows below the Programme band: Courses in one row, Course parts in a row below that, each in file order. Pinned ones stay where they are pinned, and can be dragged like any Node.
+
 A **Stakeholder** has only the common fields.
 
 Leave optional fields out rather than writing them empty: the page removes a field when it is cleared, and drops a Job description or Mandate whose text and link are both empty.
@@ -150,7 +162,8 @@ Never put named people in the data: a Role is a position, not a person.
       "note": "Once per semester" },
     { "id": "r-sh-studenter", "type": "stakeholder_of", "from": "n-studenter", "to": "n-studieavdelingen",
       "note": "Via the student union" },
-    { "id": "r-resp-studieleder-ba", "type": "responsible_for", "from": "n-studieleder", "to": "n-ba-utoving" }
+    { "id": "r-resp-studieleder-ba", "type": "responsible_for", "from": "n-studieleder", "to": "n-ba-utoving" },
+    { "id": "r-part-forum-utho11", "type": "part_of", "from": "n-forum", "to": "n-utho11" }
   ]
 }
 ```
@@ -173,12 +186,14 @@ Types:
 | `advises`        | Advises: one Node gives advice to another. | From the adviser to the advised. |
 | `stakeholder_of` | Stakeholder of: connects a Stakeholder to a Node it relates to. | From the Stakeholder to the Node. |
 | `responsible_for` | Responsible for: a Role or Body is in charge of a Programme, or of each Programme in a Programme group. | From the Role or Body to the Programme or Programme group. |
+| `part_of`        | Part of: a Course part belongs to a Course that contains it. | From the Course part to the Course. |
 
 More about each:
 
 - **Line** places a Node in the tree under another Node. A Node has at most one Line, Lines never form a cycle, and a Stakeholder never has one. A Node without a Line is a separate root. Stakeholders are drawn in their own band above the tree, not in it.
 - **Membership** always goes from a **Role** to a **Body** or a **Unit** (a Role leading a Unit is a Membership with `"function": "leader"`). `function` is optional and is one of `leader`, `secretary`, `observer`, `member`; no other Relationship type has a `function`. A Leadership group is a Body of type `Ledergruppe` whose member Roles are linked to it by Membership.
 - **Responsible for** always goes from a **Role** or a **Body** to a **Programme** or a **Programme group**, e.g. a Studieleder or a Programutvalg to each Programme it covers, or to the Programme group that holds them; Responsible for a Programme group means Responsible for each Programme in it. A Programme may have several (a Studieleder and a Programutvalg), and one Role or Body may be Responsible for several Programmes.
+- **Part of** always goes from a **Course part** to a **Course**. A Course part shared by many Courses has one Part of to each, and at most one to the same Course. In the page, a Course part's panel lists the Courses it is Part of ("Part of…") and a Course's panel its Course parts ("Has Course part…"); add one with "Part of… (a Course)" or "Add Course part…".
 - **Appoints**, **Advises** and **Stakeholder of** connect any two Nodes in the direction shown above.
 - `note` is optional text on any Relationship, e.g. `"Via the student union"`. Leave it out rather than writing it empty.
 
@@ -260,7 +275,7 @@ More about Pathways:
 
 - **Hops connect.** Each Hop starts at the Node where the previous Hop ended: `hops[i].from` equals `hops[i-1].to`.
 - **Entry point and End point are not stored.** The Entry point is the first Hop's `from`, the End point the last Hop's `to`. Don't add fields for them.
-- **Any two Nodes may be connected by a Hop.** A Hop between two Nodes that no Relationship connects (of any type, in either direction) is an **Off-structure Hop**: information bypassing the structure. A Responsible for to a Programme group also connects its Role or Body to each Programme in the Programme group, so a Hop between them is not Off-structure. Being in a Programme group is part of the structure too: a Hop between a Programme group and one of its own Programmes, either way, is not Off-structure. Off-structure Hops are allowed; they are drawn in red and dashed so they stand out.
+- **Any two Nodes may be connected by a Hop.** A Hop between two Nodes that no Relationship connects (of any type, in either direction) is an **Off-structure Hop**: information bypassing the structure. A Responsible for to a Programme group also connects its Role or Body to each Programme in the Programme group, so a Hop between them is not Off-structure. A Part of connects like any Relationship: a Hop between a Course part and a Course it is Part of is not Off-structure. Being in a Programme group is part of the structure too: a Hop between a Programme group and one of its own Programmes, either way, is not Off-structure. Off-structure Hops are allowed; they are drawn in red and dashed so they stand out.
 - **Hops are the least settled part of the format.** Keep to the fields above; the shape may be refined once real Signals are entered.
 
 In the page, the "Signals" button opens a panel listing the Signals. Choose a Signal to edit it and its Pathways; the chosen Pathway is drawn on the canvas with numbered Hops, its Entry point marked and its outcome shown at its End point. "Record Pathway" adds Hops by clicking Nodes in order: on a Pathway without Hops the first click is the Entry point, and each later click adds a Hop from the End point to the clicked Node. Each Hop's channel and note are edited in the list. Hops stay connected when they are changed:
@@ -274,12 +289,12 @@ In the page, the "Signals" button opens a panel listing the Signals. Choose a Si
 The data is invalid, and is rejected or reported, if any of these fail:
 
 1. Ids are unique within a Scenario (across Nodes, Relationships, Signals and Pathways).
-2. Every Node `kind` is one of `role`, `unit`, `body`, `stakeholder`, `programme`, `programme_group`.
+2. Every Node `kind` is one of `role`, `unit`, `body`, `stakeholder`, `programme`, `programme_group`, `course`, `course_part`.
 3. Every Relationship `type` is one of the fixed types above.
 4. Every `from` and `to`, in Relationships and Hops, is the id of a Node in the same Scenario.
 5. A Node has at most one Line.
 6. Lines never form a cycle (A's Line to B, B's Line to A).
-7. A Stakeholder has no Line, and a Programme or Programme group has none and is no Node's Line target: they are outside the tree (`OUTSIDE_TREE_KINDS` in `app/model/constants.js`, the one list that validation, layout and the editors read).
+7. A Stakeholder has no Line, and a Programme, Programme group, Course or Course part has none and is no Node's Line target: they are outside the tree (`OUTSIDE_TREE_KINDS` in `app/model/constants.js`, the one list that validation, layout and the editors read).
 8. A Body's `bodyType` is in the Scenario's `bodyTypes`, and a Role's `roleType`, if present, is in its `roleTypes`.
 9. Every Node has a `name` that is not blank.
 10. A Role's `fte` is a number of 0 or more; its `headcount` and `teachers`, and a Programme's `students`, are whole numbers of 0 or more.
@@ -297,6 +312,8 @@ The data is invalid, and is rejected or reported, if any of these fail:
 22. A Responsible for goes from a Role or a Body to a Programme or a Programme group.
 23. Only a Programme has a `group`, and it is the id of a Programme group in the same Scenario.
 24. A Unit's `unitType`, if present, is in the Scenario's `unitTypes`.
+25. A Part of goes from a Course part to a Course, and there is at most one Part of from the same Course part to the same Course.
+26. Only a Course has a `code`, and it is text.
 
 A Node without a Line is drawn as a separate root of the tree; that is allowed.
 

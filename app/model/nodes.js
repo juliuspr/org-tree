@@ -86,10 +86,12 @@ export function removeNode(scenario, id, { copyResponsibleFor = false, drawnAt }
  * A Node's type: a Body's Body type, a Role's Role type, a Programme's Programme
  * type or a Unit's Unit type, or null if it has none. A Programme group's is its
  * Programmes' types, distinct and in the order of the Scenario's Programme type
- * list, joined with ", ": "BA, MA, VU".
+ * list, joined with ", ": "BA, MA, VU". A Course has no type: its code stands
+ * in for one, so same-named Courses read apart: "UTHO11".
  */
 export function nodeType(scenario, node) {
   if (node.kind === 'programme_group') return programmeGroupTypes(scenario, node.id).join(', ') || null;
+  if (node.kind === 'course') return node.code || null;
   return node[TYPE_LISTS[node.kind]?.typeField] || null;
 }
 

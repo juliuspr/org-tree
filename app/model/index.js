@@ -4,7 +4,7 @@
 //
 // Each concern lives in its own file; this file is the public interface.
 
-export { MEMBERSHIP_FUNCTIONS, NODE_KINDS, OUTSIDE_TREE_KINDS, RELATIONSHIP_TYPES, RESPONSIBLE_FROM_KINDS, RESPONSIBLE_TO_KINDS, SCENARIO_FILES, isOutsideTree } from './constants.js';
+export { COURSE_RELATIONSHIP_ENDS, MEMBERSHIP_FUNCTIONS, NODE_KINDS, OUTSIDE_TREE_KINDS, RELATIONSHIP_TYPES, RESPONSIBLE_FROM_KINDS, RESPONSIBLE_TO_KINDS, SCENARIO_FILES, isOutsideTree } from './constants.js';
 export { validateScenario } from './validate.js';
 export { buildLineTree, findLineCycles } from './tree.js';
 export { scenarioFromFiles } from './files.js';

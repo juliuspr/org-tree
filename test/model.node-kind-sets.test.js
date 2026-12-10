@@ -2,9 +2,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { OUTSIDE_TREE_KINDS, RESPONSIBLE_FROM_KINDS, RESPONSIBLE_TO_KINDS, isOutsideTree } from '../app/model/index.js';
 
-test('the kinds outside the tree are Stakeholder, Programme and Programme group', () => {
-  assert.deepEqual([...OUTSIDE_TREE_KINDS], ['stakeholder', 'programme', 'programme_group']);
+test('the kinds outside the tree are Stakeholder, Programme, Programme group, Course and Course part', () => {
+  assert.deepEqual([...OUTSIDE_TREE_KINDS], ['stakeholder', 'programme', 'programme_group', 'course', 'course_part']);
   assert.equal(isOutsideTree('programme'), true);
+  assert.equal(isOutsideTree('course_part'), true);
   assert.equal(isOutsideTree('role'), false);
 });
 
