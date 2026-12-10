@@ -152,3 +152,7 @@ The data is invalid, and is rejected or reported, if any of these fail:
 7. A Stakeholder has no Line: Stakeholders are outside the tree.
 
 A Node without a Line is drawn as a separate root of the tree; that is allowed.
+
+## Viewing without the server (read-only)
+
+The page also works on a generic static file server, with no Org Tree server running: it finds no API, reads `scenarios.json` and the Scenario files directly, and becomes read-only (a "Read-only" badge shows and editing is hidden). Serve the whole repo and open `/app/`, e.g. `python3 -m http.server` in the repo root, then `http://localhost:8000/app/`. The page looks for the data folder at `../data/` relative to the page; a page served elsewhere can point to it with `<meta name="org-tree-data" content="<url of the data folder>/">`. "Last changed" comes from the host's `Last-Modified` headers, if any.
