@@ -253,6 +253,7 @@ dialog::backdrop { background: rgb(0 0 0 / 0.3); overflow: hidden; overscroll-be
 .side-panel .close { border: none; font-size: 1.3rem; line-height: 1; padding: 0.2rem 0.5rem; }
 .side-panel .fields { display: grid; gap: 0.7rem; margin: 0.8rem 0 1.2rem; }
 .side-panel .field { display: grid; gap: 0.25rem; }
+.side-panel .field[hidden] { display: none; }
 .side-panel label { font-weight: 600; font-size: 0.85rem; }
 .side-panel input,
 .side-panel select,

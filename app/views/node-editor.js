@@ -8,7 +8,7 @@
 // Every change goes through the Scenario session, which saves it at once.
 // Only wired when the page is not read-only.
 import { h } from '../dom.js';
-import { NODE_KINDS, TYPE_LISTS, addNode, addNodeType, groupProgrammes, isProgrammeOrGroup, pinNode, removeNode, typeListOf, updateNode } from '../model/index.js';
+import { NODE_KINDS, TYPE_LISTS, addNode, hasTeachers, addNodeType, groupProgrammes, isProgrammeOrGroup, pinNode, removeNode, typeListOf, updateNode } from '../model/index.js';
 import { pathwaysUsingNode } from '../model/index.js';
 import { toggleInSelection } from '../selection.js';
 import { t } from '../strings.js';
@@ -237,8 +237,9 @@ function nodePanel(node, scenario, actions) {
   const fields = []; // { input, read: (node) => value }
   const field = (label, input, read, hint) => {
     input.id = `node-${n}-${fields.length}`;
-    fields.push({ input, read });
-    return h('div', { class: 'field' }, h('label', { for: input.id }, label), input, hint);
+    const wrapper = h('div', { class: 'field' }, h('label', { for: input.id }, label), input, hint);
+    fields.push({ input, read, wrapper });
+    return wrapper;
   };
 
   const text = (name, read, { multiline = false, type = 'text' } = {}) => {
@@ -247,12 +248,14 @@ function nodePanel(node, scenario, actions) {
     return field(t(`field.${name}`), input, read);
   };
 
-  const number = (name, step) => {
+  const number = (name, step, { when } = {}) => {
     const input = h('input', { name, type: 'number', min: 0, step, inputmode: 'decimal' });
     input.addEventListener('change', () =>
       actions.change({ [name]: input.value === '' ? undefined : Number(input.value) }),
     );
-    return field(t(`field.${name}`), input, (node) => node[name] ?? '');
+    const wrapper = field(t(`field.${name}`), input, (node) => node[name] ?? '');
+    if (when) fields.at(-1).when = when;
+    return wrapper;
   };
 
   // Job description or Mandate: text and/or link, saved together.
@@ -316,10 +319,11 @@ function nodePanel(node, scenario, actions) {
       typeFields('role'),
       number('fte', 'any'),
       number('headcount', 1),
+      number('teachers', 1, { when: hasTeachers }),
       documentFields('jobDescription'),
     ],
     body: () => [typeFields('body'), documentFields('mandate')],
-    programme: () => [typeFields('programme')],
+    programme: () => [typeFields('programme'), number('students', 1)],
     unit: () => [typeFields('unit')],
   };
 
@@ -344,7 +348,8 @@ function nodePanel(node, scenario, actions) {
   );
 
   function update(node, scenario) {
-    for (const { input, read, options, link } of fields) {
+    for (const { input, read, options, link, when, wrapper } of fields) {
+      if (when) wrapper.hidden = !when(node);
       const value = read(node);
       if (link) {
         input.hidden = value === '';

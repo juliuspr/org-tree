@@ -156,14 +156,20 @@ function nodesHaveNames({ nodes }, report) {
   }
 }
 
-function roleNumbers({ nodes }, report) {
-  const checks = {
+const wholeNumber = (v) => Number.isInteger(v) && v >= 0;
+const NUMBER_CHECKS = {
+  role: {
     fte: (v) => typeof v === 'number' && Number.isFinite(v) && v >= 0,
-    headcount: (v) => Number.isInteger(v) && v >= 0,
-  };
+    headcount: wholeNumber,
+    teachers: wholeNumber,
+  },
+  programme: { students: wholeNumber },
+};
+
+/** The numeric fields of a Role (FTE share, Headcount, Undervisere) and a Programme (Students). */
+function nodeNumbers({ nodes }, report) {
   for (const node of nodes) {
-    if (node.kind !== 'role') continue;
-    for (const [field, ok] of Object.entries(checks)) {
+    for (const [field, ok] of Object.entries(NUMBER_CHECKS[node.kind] ?? {})) {
       if (node[field] !== undefined && !ok(node[field])) {
         report('invalid-number', 'error.invalidNumber', { id: node.id, field, value: node[field] });
       }
@@ -248,7 +254,7 @@ const RULES = [
   programmeGroupsExist,
   nodeTypesKnown,
   nodesHaveNames,
-  roleNumbers,
+  nodeNumbers,
   documentsWellFormed,
   membershipEnds,
   membershipFunctions,

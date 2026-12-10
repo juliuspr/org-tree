@@ -64,8 +64,8 @@ const en = {
   'error.unreadableFile': ({ file }) => `The ${file} file is not valid JSON.`,
   'error.missingName': ({ id }) => `Node "${id}" needs a name.`,
   'error.invalidNumber': ({ id, field, value }) =>
-    `Role "${id}" has ${t(`field.${field}`)} ${JSON.stringify(value)}; it must be ${
-      field === 'headcount' ? 'a whole number' : 'a number'
+    `Node "${id}" has ${t(`field.${field}`)} ${JSON.stringify(value)}; it must be ${
+      field === 'fte' ? 'a number' : 'a whole number'
     } of 0 or more.`,
   'error.invalidDocument': ({ id, field }) =>
     `Node "${id}" has a ${t(`field.${field}`)} that is not text and/or a link.`,
@@ -80,6 +80,8 @@ const en = {
   'field.description': 'Description',
   'field.fte': 'FTE share',
   'field.headcount': 'Headcount',
+  'field.students': 'Students',
+  'field.teachers': 'Undervisere',
   'field.jobDescription': 'Job description',
   'field.mandate': 'Mandate',
   'field.bodyType': 'Body type',
