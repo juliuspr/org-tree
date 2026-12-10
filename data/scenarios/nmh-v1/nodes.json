@@ -8,6 +8,13 @@
     "Hovedutvalg",
     "Programutvalg"
   ],
+  "roleTypes": [
+    "Rektor",
+    "Viserektor",
+    "Studieleder",
+    "Fagseksjonsleder",
+    "Fagkontakt"
+  ],
   "nodes": [
     {
       "id": "n-fdotgc",

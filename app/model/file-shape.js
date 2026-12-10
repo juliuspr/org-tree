@@ -4,7 +4,7 @@ import { t } from '../strings.js';
 
 // For each file, its list fields. A missing list reads as empty.
 const LISTS = {
-  nodes: { bodyTypes: 'string', nodes: 'object' },
+  nodes: { bodyTypes: 'string', roleTypes: 'string', nodes: 'object' },
   relationships: { relationships: 'object' },
   signals: { signals: 'object' },
 };

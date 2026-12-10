@@ -3,7 +3,7 @@
 // Every change goes through the Scenario session, which saves it at once.
 // Only wired when the page is not read-only.
 import { h } from '../dom.js';
-import { NODE_KINDS, addBodyType, addNode, pinNode, removeNode, updateNode } from '../model/index.js';
+import { NODE_KINDS, addBodyType, addNode, addRoleType, pinNode, removeNode, updateNode } from '../model/index.js';
 import { pathwaysUsingNode } from '../model/index.js';
 import { t } from '../strings.js';
 import { relationshipSection } from './relationship-editor.js';
@@ -63,9 +63,11 @@ export function createNodeEditor({ session, svg, toolbarHost, panelHost, onSelec
     if (node) {
       panel = nodePanel(node, session.scenario, {
         change: (changes) => session.commit(updateNode(session.scenario, selectedId, changes)),
-        addBodyType: (bodyType) => {
-          const value = bodyType.trim();
-          session.commit(updateNode(addBodyType(session.scenario, value), selectedId, { bodyType: value }));
+        // Add a Body or Role type to the Scenario's list and give it to this Node.
+        addType: (field, type) => {
+          const value = type.trim();
+          const withType = (field === 'roleType' ? addRoleType : addBodyType)(session.scenario, value);
+          session.commit(updateNode(withType, selectedId, { [field]: value }));
         },
         remove: () => remove(selectedId),
         close: () => select(null),
@@ -189,35 +191,43 @@ function nodePanel(node, scenario, actions) {
     );
   };
 
-  const bodyTypeFields = () => {
-    const select = h('select', { name: 'bodyType' });
-    select.addEventListener('change', () => actions.change({ bodyType: select.value }));
-    fields.push({ input: select, read: (node) => node.bodyType ?? '', options: true });
-    const newType = h('input', { name: 'newBodyType', type: 'text', autocomplete: 'off', placeholder: t('edit.newBodyType') });
-    newType.id = `node-${n}-new-body-type`;
+  // A Body type or Role type: pick one from the Scenario's list (`list`), or
+  // add a new one. A Role's type is optional, so its list starts with "none".
+  const typeFields = (name, list, { optional = false } = {}) => {
+    const select = h('select', { name });
+    select.addEventListener('change', () => actions.change({ [name]: select.value }));
+    fields.push({ input: select, read: (node) => node[name] ?? '', options: { list, optional } });
+    const label = name === 'roleType' ? t('edit.newRoleType') : t('edit.newBodyType');
+    const newType = h('input', { name: `new-${name}`, type: 'text', autocomplete: 'off', placeholder: label });
+    newType.id = `node-${n}-new-${name}`;
     const addType = (event) => {
       event.preventDefault();
       if (!newType.value.trim()) return;
-      actions.addBodyType(newType.value);
+      actions.addType(name, newType.value);
       newType.value = '';
     };
     return h(
       'div',
       {},
-      field(t('field.bodyType'), select, (node) => node.bodyType ?? ''),
+      field(t(`field.${name}`), select, (node) => node[name] ?? ''),
       h(
         'form',
         { class: 'inline-add', onsubmit: addType },
-        h('label', { for: newType.id, class: 'visually-hidden' }, t('edit.newBodyType')),
+        h('label', { for: newType.id, class: 'visually-hidden' }, label),
         newType,
-        h('button', { type: 'submit' }, t('edit.addBodyType')),
+        h('button', { type: 'submit' }, t('edit.addType')),
       ),
     );
   };
 
   const kindFields = {
-    role: () => [number('fte', 'any'), number('headcount', 1), documentFields('jobDescription')],
-    body: () => [bodyTypeFields(), documentFields('mandate')],
+    role: () => [
+      typeFields('roleType', 'roleTypes', { optional: true }),
+      number('fte', 'any'),
+      number('headcount', 1),
+      documentFields('jobDescription'),
+    ],
+    body: () => [typeFields('bodyType', 'bodyTypes'), documentFields('mandate')],
   };
 
   const heading = h('h2', {}, t(`kind.${node.kind}`));
@@ -249,8 +259,13 @@ function nodePanel(node, scenario, actions) {
         continue;
       }
       if (options) {
-        const values = scenario.bodyTypes.includes(value) || value === '' ? scenario.bodyTypes : [value, ...scenario.bodyTypes];
-        input.replaceChildren(...values.map((v) => h('option', { value: v }, v)));
+        // A value missing from the list (invalid data) is still shown, so it isn't lost.
+        const types = scenario[options.list] ?? [];
+        const values = types.includes(value) || value === '' ? types : [value, ...types];
+        input.replaceChildren(
+          ...(options.optional ? [h('option', { value: '' }, t('edit.noType'))] : []),
+          ...values.map((v) => h('option', { value: v }, v)),
+        );
       }
       if (input !== document.activeElement) input.value = value;
     }

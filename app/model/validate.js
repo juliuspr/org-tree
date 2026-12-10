@@ -20,6 +20,7 @@ export function validateScenario(scenario) {
 function normalise(scenario) {
   return {
     bodyTypes: scenario?.bodyTypes ?? [],
+    roleTypes: scenario?.roleTypes ?? [],
     nodes: scenario?.nodes ?? [],
     relationships: scenario?.relationships ?? [],
     signals: scenario?.signals ?? [],
@@ -116,6 +117,15 @@ function bodyTypesKnown({ nodes, bodyTypes }, report) {
   }
 }
 
+/** A Role's type is optional, but if it has one it must be in the list. */
+function roleTypesKnown({ nodes, roleTypes }, report) {
+  for (const { id, kind, roleType } of nodes) {
+    if (kind === 'role' && roleType !== undefined && !roleTypes.includes(roleType)) {
+      report('unknown-role-type', 'error.unknownRoleType', { id, roleType });
+    }
+  }
+}
+
 function nodesHaveNames({ nodes }, report) {
   for (const { id, name } of nodes) {
     if (typeof name !== 'string' || name.trim() === '') report('missing-name', 'error.missingName', { id });
@@ -199,6 +209,7 @@ const RULES = [
   noLineCycles,
   stakeholdersHaveNoLine,
   bodyTypesKnown,
+  roleTypesKnown,
   nodesHaveNames,
   roleNumbers,
   documentsWellFormed,

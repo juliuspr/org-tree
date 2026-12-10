@@ -1,6 +1,6 @@
 // All user-facing strings. English only for now; a Norwegian dictionary can
-// be added later with the same keys. Node names and Body type values are
-// user data and never live here.
+// be added later with the same keys. Node names and Body and Role type
+// values are user data and never live here.
 //
 // Values are plain strings or functions taking a params object.
 
@@ -41,6 +41,8 @@ const en = {
     bodyType === undefined || bodyType === ''
       ? `Body "${id}" has no Body type.`
       : `Body "${id}" has a Body type "${bodyType}" that is not in this Scenario's list.`,
+  'error.unknownRoleType': ({ id, roleType }) =>
+    `Role "${id}" has a Role type ${JSON.stringify(roleType)} that is not in this Scenario's list.`,
   'error.invalidFile': ({ file }) =>
     `The ${file} file does not have the expected shape (see docs/data-format.md).`,
   'error.unreadableFile': ({ file }) => `The ${file} file is not valid JSON.`,
@@ -65,6 +67,7 @@ const en = {
   'field.jobDescription': 'Job description',
   'field.mandate': 'Mandate',
   'field.bodyType': 'Body type',
+  'field.roleType': 'Role type',
   'field.text': 'Text',
   'field.url': 'Link',
 
@@ -117,7 +120,9 @@ const en = {
       ? `Delete "${name}"?`
       : `Delete "${name}" and its ${count} Relationship${count === 1 ? '' : 's'}?`,
   'edit.newBodyType': 'New Body type',
-  'edit.addBodyType': 'Add',
+  'edit.newRoleType': 'New Role type',
+  'edit.addType': 'Add',
+  'edit.noType': '(none)',
   'edit.openLink': 'Open link',
   'edit.dismiss': 'Dismiss',
   'edit.conflict':

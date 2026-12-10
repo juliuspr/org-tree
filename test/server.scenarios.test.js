@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { startTestServer } from './helpers/server.js';
-import { scenarioFromFiles, validateScenario } from '../app/model/index.js';
+import { DEFAULT_BODY_TYPES, DEFAULT_ROLE_TYPES, scenarioFromFiles, validateScenario } from '../app/model/index.js';
 
 const nodesFile = {
   bodyTypes: ['Styre'],
@@ -62,6 +62,8 @@ test('creates a new empty Scenario that can be listed and opened', async () => {
   assert.deepEqual(scenario.nodes, []);
   assert.deepEqual(scenario.relationships, []);
   assert.deepEqual(scenario.signals, []);
+  assert.deepEqual(scenario.bodyTypes, [...DEFAULT_BODY_TYPES]);
+  assert.deepEqual(scenario.roleTypes, [...DEFAULT_ROLE_TYPES]);
   assert.deepEqual(validateScenario(scenario), []);
   for (const file of Object.values(opened.files)) assert.equal(typeof file.version, 'string');
 });

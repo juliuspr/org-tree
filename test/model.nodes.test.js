@@ -2,9 +2,11 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   addBodyType,
+  addRoleType,
   addNode,
   duplicateNode,
   newId,
+  nodeType,
   removeNode,
   scenarioFromFiles,
   filesFromScenario,
@@ -14,6 +16,7 @@ import {
 
 const base = () => ({
   bodyTypes: ['Styre', 'Komité'],
+  roleTypes: ['Rektor', 'Studieleder'],
   nodes: [
     { id: 'n-board', kind: 'body', name: 'Styret', bodyType: 'Styre' },
     { id: 'n-rector', kind: 'role', name: 'Rektor', fte: 1 },
@@ -113,9 +116,31 @@ test('addBodyType extends the list once, ignoring blanks and repeats', () => {
   assert.deepEqual(addBodyType(base(), '  ').bodyTypes, ['Styre', 'Komité']);
 });
 
+test('addRoleType extends the Role type list once, ignoring blanks and repeats', () => {
+  assert.deepEqual(addRoleType(base(), ' Fagkontakt ').roleTypes, ['Rektor', 'Studieleder', 'Fagkontakt']);
+  assert.deepEqual(addRoleType(base(), 'Rektor').roleTypes, ['Rektor', 'Studieleder']);
+  assert.deepEqual(addRoleType(base(), '').roleTypes, ['Rektor', 'Studieleder']);
+  assert.deepEqual(addRoleType({ nodes: [] }, 'Rektor').roleTypes, ['Rektor'], 'a Scenario without the list gets one');
+});
+
+test('a Role may have a Role type; clearing it removes the field', () => {
+  const typed = updateNode(base(), 'n-rector', { roleType: 'Rektor' });
+  assert.equal(nodeType(typed.nodes[1]), 'Rektor');
+  assert.deepEqual(validateScenario(typed), []);
+  const cleared = updateNode(typed, 'n-rector', { roleType: '' });
+  assert.ok(!('roleType' in cleared.nodes[1]));
+  assert.equal(nodeType(cleared.nodes[1]), null);
+});
+
+test('nodeType is the Body type of a Body and the Role type of a Role, nothing else', () => {
+  assert.equal(nodeType({ kind: 'body', bodyType: 'Styre' }), 'Styre');
+  assert.equal(nodeType({ kind: 'role', roleType: 'Rektor' }), 'Rektor');
+  assert.equal(nodeType({ kind: 'unit', roleType: 'Rektor', bodyType: 'Styre' }), null);
+});
+
 test('filesFromScenario splits a Scenario into its file contents and back', () => {
   const files = filesFromScenario(base());
-  assert.deepEqual(files.nodes, { bodyTypes: base().bodyTypes, nodes: base().nodes });
+  assert.deepEqual(files.nodes, { bodyTypes: base().bodyTypes, roleTypes: base().roleTypes, nodes: base().nodes });
   assert.deepEqual(files.relationships, { relationships: base().relationships });
   assert.deepEqual(files.signals, { signals: [] });
   assert.deepEqual(scenarioFromFiles(files), base());

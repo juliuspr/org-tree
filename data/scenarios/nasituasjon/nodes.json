@@ -6,6 +6,13 @@
     "Komité",
     "Fagråd"
   ],
+  "roleTypes": [
+    "Rektor",
+    "Viserektor",
+    "Studieleder",
+    "Fagseksjonsleder",
+    "Fagkontakt"
+  ],
   "nodes": [
     {
       "id": "n-styret",

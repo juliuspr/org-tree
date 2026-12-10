@@ -2,7 +2,7 @@
 
 A tool for communicating how an organisation is structured and how information (Signals) travels through it.
 
-Naming rule: all terms are English. Norwegian words are listed under _Avoid_ because they have proven confusing. Body type values (Komité, Utvalg, Fagråd, Ledergruppe, Styre…) are the organisation's own names and stay Norwegian as data.
+Naming rule: all terms are English. Norwegian words are listed under _Avoid_ because they have proven confusing. Body type and Role type values (Komité, Utvalg, Fagråd, Ledergruppe, Styre…; Rektor, Studieleder…) are the organisation's own names and stay Norwegian as data.
 
 ## Structure
 
@@ -29,6 +29,10 @@ _Avoid_: Organ, entity, committee (as the general term)
 **Body type**:
 The kind of a Body, e.g. Komité or Ledergruppe. The list of Body types is editable per Scenario.
 _Avoid_: Organtype
+
+**Role type**:
+The kind of a Role, e.g. Rektor, Studieleder or Fagkontakt. Optional; the list of Role types is editable per Scenario. It says what position a Role is, not which Bodies it leads: that is a Membership with function leader.
+_Avoid_: Stillingstype
 
 **Leadership group**:
 A Body of type Ledergruppe whose members are Roles.

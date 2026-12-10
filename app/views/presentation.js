@@ -10,7 +10,7 @@
 // Which Pathways and Hops are shown is kept in app/presentation-state.js;
 // drawing them is the renderer's job (view.pathways).
 import { h } from '../dom.js';
-import { membersOf } from '../model/index.js';
+import { membersOf, nodeType } from '../model/index.js';
 import {
   chooseSignal,
   comparePathway,
@@ -321,7 +321,7 @@ export function createPresentation({ svg, scenario, toolbarHost, panelHost, card
         h(
           'span',
           { class: `card-kind node-kind-${node.kind}` },
-          node.kind === 'body' && node.bodyType ? `${t(`kind.${node.kind}`)} · ${node.bodyType}` : t(`kind.${node.kind}`),
+          [t(`kind.${node.kind}`), nodeType(node)].filter(Boolean).join(' · '),
         ),
         h('button', { type: 'button', class: 'close', onclick: closeCard, 'aria-label': t('edit.close'), title: t('edit.close') }, '×'),
       ),

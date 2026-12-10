@@ -23,6 +23,20 @@ test("a Body's Body type must be in the Scenario's Body type list", () => {
   assert.deepEqual(codes(scenario([{ id: 'b', kind: 'body', name: 'KN' }])), ['unknown-body-type']);
 });
 
+test("a Role's Role type is optional, but must be in the Scenario's Role type list", () => {
+  const withRoleTypes = (nodes) => ({ ...scenario(nodes), roleTypes: ['Rektor'] });
+  assert.deepEqual(codes(withRoleTypes([{ id: 'r', kind: 'role', name: 'R' }])), []);
+  assert.deepEqual(codes(withRoleTypes([{ id: 'r', kind: 'role', name: 'R', roleType: 'Rektor' }])), []);
+
+  const [error] = validateScenario(withRoleTypes([{ id: 'r', kind: 'role', name: 'R', roleType: 'Dekan' }]));
+  assert.equal(error.code, 'unknown-role-type');
+  assert.deepEqual(error.params, { id: 'r', roleType: 'Dekan' });
+  assert.match(error.message, /"Dekan"/);
+
+  assert.deepEqual(codes(scenario([{ id: 'r', kind: 'role', name: 'R', roleType: 'Rektor' }])), ['unknown-role-type'],
+    'a Scenario without a Role type list has no Role types');
+});
+
 test('every Node needs a non-empty name', () => {
   for (const name of [undefined, '', '   ', 42]) {
     const [error, ...rest] = validateScenario(scenario([{ id: 'r', kind: 'role', name }]));

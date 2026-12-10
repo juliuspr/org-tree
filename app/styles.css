@@ -130,8 +130,9 @@ html, body { margin: 0; height: 100%; }
 .canvas.editable .pin-marker { cursor: pointer; }
 .canvas.editable .pin-marker:hover circle:first-child { fill: var(--error-ink); }
 
-.body-type rect { fill: var(--body-stroke); }
-.body-type text { font-size: 10px; font-weight: 600; fill: #fff; }
+.node-type rect { fill: var(--body-stroke); }
+.node-role .node-type rect { fill: var(--role-stroke); }
+.node-type text { font-size: 10px; font-weight: 600; fill: #fff; }
 
 /* Read-only mode (#11): no server, no saving. Editing controls carry the
    class `edit-only` and disappear; see app/read-only.js. */

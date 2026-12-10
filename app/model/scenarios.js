@@ -3,9 +3,12 @@
 /** The Body types a new Scenario starts with; each Scenario can change its list. */
 export const DEFAULT_BODY_TYPES = Object.freeze(['Styre', 'Ledergruppe', 'Utvalg', 'Komité', 'Fagråd']);
 
+/** The Role types a new Scenario starts with; each Scenario can change its list. */
+export const DEFAULT_ROLE_TYPES = Object.freeze(['Rektor', 'Viserektor', 'Studieleder', 'Fagseksjonsleder', 'Fagkontakt']);
+
 /** A new, empty Scenario: no Nodes, Relationships or Signals yet. */
 export function emptyScenario() {
-  return { bodyTypes: [...DEFAULT_BODY_TYPES], nodes: [], relationships: [], signals: [] };
+  return { bodyTypes: [...DEFAULT_BODY_TYPES], roleTypes: [...DEFAULT_ROLE_TYPES], nodes: [], relationships: [], signals: [] };
 }
 
 /**

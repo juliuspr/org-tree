@@ -1,4 +1,4 @@
-// Editing Nodes and the Body type list. Every function is pure: it takes a
+// Editing Nodes and the Body and Role type lists. Every function is pure: it takes a
 // Scenario and returns a new one, leaving the original untouched.
 import { newId } from './ids.js';
 import { removeNodeFromPathways } from './signals.js';
@@ -70,12 +70,26 @@ export function removeNode(scenario, id) {
   };
 }
 
+/** A Body's Body type or a Role's Role type, or null if it has none. */
+export function nodeType(node) {
+  return (node.kind === 'body' && node.bodyType) || (node.kind === 'role' && node.roleType) || null;
+}
+
 /** Add a Body type to the Scenario's list, unless blank or already there. */
 export function addBodyType(scenario, bodyType) {
-  const value = String(bodyType ?? '').trim();
-  const bodyTypes = scenario.bodyTypes ?? [];
-  if (value === '' || bodyTypes.includes(value)) return scenario;
-  return { ...scenario, bodyTypes: [...bodyTypes, value] };
+  return addToList(scenario, 'bodyTypes', bodyType);
+}
+
+/** Add a Role type to the Scenario's list, unless blank or already there. */
+export function addRoleType(scenario, roleType) {
+  return addToList(scenario, 'roleTypes', roleType);
+}
+
+function addToList(scenario, list, item) {
+  const value = String(item ?? '').trim();
+  const values = scenario[list] ?? [];
+  if (value === '' || values.includes(value)) return scenario;
+  return { ...scenario, [list]: [...values, value] };
 }
 
 function isBlank(value) {

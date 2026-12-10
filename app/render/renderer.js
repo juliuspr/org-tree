@@ -5,7 +5,7 @@ import { s } from '../dom.js';
 import { t } from '../strings.js';
 import { focusGroup, groupDecorations } from './groups.js';
 import { layoutScenario, NODE_HEIGHT, NODE_WIDTH } from './layout.js';
-import { findPathway } from '../model/index.js';
+import { findPathway, nodeType } from '../model/index.js';
 import { drawPathways } from './pathway.js';
 
 const W = NODE_WIDTH;
@@ -166,8 +166,8 @@ function stakeholderBand(band) {
 
 function drawNode(node, x, y, { selected = false, group } = {}) {
   const kindLabel = t(`kind.${node.kind}`);
-  const tag = node.kind === 'body' && node.bodyType;
-  const title = tag ? `${kindLabel} (${node.bodyType}): ${node.name}` : `${kindLabel}: ${node.name}`;
+  const tag = nodeType(node);
+  const title = tag ? `${kindLabel} (${tag}): ${node.name}` : `${kindLabel}: ${node.name}`;
   return s(
     'g',
     {
@@ -180,7 +180,7 @@ function drawNode(node, x, y, { selected = false, group } = {}) {
     SHAPES[node.kind]?.() ?? SHAPES.role(),
     s('text', { class: 'node-name', y: tag ? 6 : 0, 'dominant-baseline': 'middle' }, truncate(String(node.name ?? ''), 22)),
     s('text', { class: 'node-kind', y: H / 2 - 9, 'dominant-baseline': 'middle' }, kindLabel),
-    tag && bodyTypeTag(node.bodyType),
+    tag && typeTag(tag),
     ...(group?.badges ?? []),
     node.position && pinMarker(),
   );
@@ -218,12 +218,12 @@ const SHAPES = {
   },
 };
 
-function bodyTypeTag(bodyType) {
-  const label = truncate(String(bodyType), 16);
+function typeTag(type) {
+  const label = truncate(String(type), 16);
   const width = label.length * 6.4 + 14;
   return s(
     'g',
-    { class: 'body-type', transform: `translate(0,${-H / 2 + 12})` },
+    { class: 'node-type', transform: `translate(0,${-H / 2 + 12})` },
     s('rect', { x: -width / 2, y: -8, width, height: 16, rx: 8 }),
     s('text', { 'dominant-baseline': 'middle' }, label),
   );

@@ -1,6 +1,6 @@
 // The model module: pure domain rules shared by the server and the page.
 // No DOM, no filesystem. A Scenario here is the plain object
-// { bodyTypes, nodes, relationships, signals } (see docs/data-format.md).
+// { bodyTypes, roleTypes, nodes, relationships, signals } (see docs/data-format.md).
 //
 // Each concern lives in its own file; this file is the public interface.
 
@@ -10,13 +10,14 @@ export { buildLineTree, findLineCycles } from './tree.js';
 export { scenarioFromFiles } from './files.js';
 export {
   DEFAULT_BODY_TYPES,
+  DEFAULT_ROLE_TYPES,
   duplicateScenario,
   emptyScenario,
   newScenarioId,
 } from './scenarios.js';
 export { filesFromScenario } from './files.js';
 export { newId } from './ids.js';
-export { addNode, duplicateNode, updateNode, removeNode, addBodyType } from './nodes.js';
+export { addNode, duplicateNode, updateNode, removeNode, addBodyType, addRoleType, nodeType } from './nodes.js';
 export { validateFileContent } from './file-shape.js';
 export {
   addRelationship,
