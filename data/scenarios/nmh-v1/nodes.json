@@ -16,7 +16,8 @@
     "Fagseksjonsleder",
     "Fagkontakt",
     "Direktør",
-    "Leder"
+    "Leder",
+    "Emneansvarlig"
   ],
   "nodes": [
     {
@@ -336,6 +337,16 @@
         "y": 1441
       },
       "roleType": "Fagkontakt"
+    },
+    {
+      "id": "n-kcueqk",
+      "kind": "role",
+      "name": "Messingforum (Hovedinstrument)",
+      "position": {
+        "x": -1961,
+        "y": 1765
+      },
+      "roleType": "Emneansvarlig"
     },
     {
       "id": "n-s56f45",
