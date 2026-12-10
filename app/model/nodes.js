@@ -1,6 +1,6 @@
-// Editing Nodes and the Body and Role type lists. Every function is pure: it takes a
+// Editing Nodes and the type lists (Body, Role and Programme types). Every function is pure: it takes a
 // Scenario and returns a new one, leaving the original untouched.
-import { PROGRAMME_TYPES } from './constants.js';
+import { TYPE_LISTS, addTypeTo, typeListOf } from './type-lists.js';
 import { newId } from './ids.js';
 import { removeNodeFromPathways } from './signals.js';
 
@@ -14,14 +14,13 @@ function idsIn({ nodes = [], relationships = [], signals = [] }) {
 }
 
 /**
- * Add a Node of `kind` named `name` at the end of the Node list. A new Body
- * gets the Scenario's first Body type, a new Programme the first Programme
- * type. Returns { scenario, node }.
+ * Add a Node of `kind` named `name` at the end of the Node list. A new Body or
+ * Programme gets the first type of the Scenario's list. Returns { scenario, node }.
  */
 export function addNode(scenario, { kind, name }) {
   const node = { id: newId('n', idsIn(scenario)), kind, name };
-  if (kind === 'body') node.bodyType = scenario.bodyTypes?.[0];
-  if (kind === 'programme') node.programmeType = PROGRAMME_TYPES[0];
+  // A Node whose type is required starts with the first type of its list.
+  if (TYPE_LISTS[kind]?.required) node[TYPE_LISTS[kind].typeField] = typeListOf(scenario, kind)[0];
   return { scenario: { ...scenario, nodes: [...(scenario.nodes ?? []), node] }, node };
 }
 
@@ -73,11 +72,9 @@ export function removeNode(scenario, id) {
   };
 }
 
-const TYPE_FIELDS = { body: 'bodyType', role: 'roleType', programme: 'programmeType' };
-
 /** A Body's Body type, a Role's Role type or a Programme's Programme type, or null if it has none. */
 export function nodeType(node) {
-  return node[TYPE_FIELDS[node.kind]] || null;
+  return node[TYPE_LISTS[node.kind]?.typeField] || null;
 }
 
 /** A Node's name, followed by its type in brackets when it has one: "Kirkemusikk (Studieleder)". */
@@ -88,19 +85,22 @@ export function nodeLabel(scenario, node) {
 
 /** Add a Body type to the Scenario's list, unless blank or already there. */
 export function addBodyType(scenario, bodyType) {
-  return addToList(scenario, 'bodyTypes', bodyType);
+  return addNodeType(scenario, 'body', bodyType);
 }
 
 /** Add a Role type to the Scenario's list, unless blank or already there. */
 export function addRoleType(scenario, roleType) {
-  return addToList(scenario, 'roleTypes', roleType);
+  return addNodeType(scenario, 'role', roleType);
 }
 
-function addToList(scenario, list, item) {
-  const value = String(item ?? '').trim();
-  const values = scenario[list] ?? [];
-  if (value === '' || values.includes(value)) return scenario;
-  return { ...scenario, [list]: [...values, value] };
+/** Add a Programme type to the Scenario's list, unless blank or already there. */
+export function addProgrammeType(scenario, programmeType) {
+  return addNodeType(scenario, 'programme', programmeType);
+}
+
+/** Add `type` to the list of types for Nodes of `kind` (body, role, programme), unless blank or already there. */
+export function addNodeType(scenario, kind, type) {
+  return addTypeTo(scenario, kind, type);
 }
 
 function isBlank(value) {

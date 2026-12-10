@@ -17,6 +17,7 @@ import {
 const base = () => ({
   bodyTypes: ['Styre', 'Komité'],
   roleTypes: ['Rektor', 'Studieleder'],
+  programmeTypes: ['BA', 'MA'],
   nodes: [
     { id: 'n-board', kind: 'body', name: 'Styret', bodyType: 'Styre' },
     { id: 'n-rector', kind: 'role', name: 'Rektor', fte: 1 },
@@ -144,7 +145,12 @@ test('nodeType is the Body type of a Body, the Role type of a Role and the Progr
 
 test('filesFromScenario splits a Scenario into its file contents and back', () => {
   const files = filesFromScenario(base());
-  assert.deepEqual(files.nodes, { bodyTypes: base().bodyTypes, roleTypes: base().roleTypes, nodes: base().nodes });
+  assert.deepEqual(files.nodes, {
+    bodyTypes: base().bodyTypes,
+    roleTypes: base().roleTypes,
+    programmeTypes: base().programmeTypes,
+    nodes: base().nodes,
+  });
   assert.deepEqual(files.relationships, { relationships: base().relationships });
   assert.deepEqual(files.signals, { signals: [] });
   assert.deepEqual(scenarioFromFiles(files), base());

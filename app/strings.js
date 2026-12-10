@@ -45,7 +45,7 @@ const en = {
   'error.unknownRoleType': ({ id, roleType }) =>
     `Role "${id}" has a Role type ${JSON.stringify(roleType)} that is not in this Scenario's list.`,
   'error.unknownProgrammeType': ({ id, programmeType }) =>
-    `Programme "${id}" has a Programme type ${JSON.stringify(programmeType)}; it must be BA, MA, VU or Other.`,
+    `Programme "${id}" has a Programme type ${JSON.stringify(programmeType)} that is not in this Scenario's list.`,
   'error.programmeLine': ({ id }) =>
     `Line "${id}" starts or ends at a Programme: Programmes are outside the tree and have no Line.`,
   'error.invalidResponsibility': ({ id }) =>
@@ -119,7 +119,8 @@ const en = {
   'edit.toolbar': 'Add a Node',
   'edit.add': ({ kind }) => `+ ${kind}`,
   'edit.newName': ({ kind }) => `New ${kind}`,
-  'edit.firstBodyType': 'This Scenario has no Body types yet. Name the first one (e.g. Komité):',
+  'edit.firstType.body': 'This Scenario has no Body types yet. Name the first one (e.g. Komité):',
+  'edit.firstType.programme': 'This Scenario has no Programme types yet. Name the first one (e.g. BA):',
   'edit.panel': 'Node details',
   'edit.close': 'Close',
   'edit.delete': 'Delete Node',
@@ -127,8 +128,9 @@ const en = {
     count === 0
       ? `Delete "${name}"?`
       : `Delete "${name}" and its ${count} Relationship${count === 1 ? '' : 's'}?`,
-  'edit.newBodyType': 'New Body type',
-  'edit.newRoleType': 'New Role type',
+  'edit.newType.body': 'New Body type',
+  'edit.newType.role': 'New Role type',
+  'edit.newType.programme': 'New Programme type',
   'edit.addType': 'Add',
   'edit.noType': '(none)',
   'edit.openLink': 'Open link',

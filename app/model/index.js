@@ -1,23 +1,18 @@
 // The model module: pure domain rules shared by the server and the page.
 // No DOM, no filesystem. A Scenario here is the plain object
-// { bodyTypes, roleTypes, nodes, relationships, signals } (see docs/data-format.md).
+// { bodyTypes, roleTypes, programmeTypes, nodes, relationships, signals } (see docs/data-format.md).
 //
 // Each concern lives in its own file; this file is the public interface.
 
-export { MEMBERSHIP_FUNCTIONS, NODE_KINDS, PROGRAMME_TYPES, RELATIONSHIP_TYPES, SCENARIO_FILES } from './constants.js';
+export { MEMBERSHIP_FUNCTIONS, NODE_KINDS, RELATIONSHIP_TYPES, SCENARIO_FILES } from './constants.js';
 export { validateScenario } from './validate.js';
 export { buildLineTree, findLineCycles } from './tree.js';
 export { scenarioFromFiles } from './files.js';
-export {
-  DEFAULT_BODY_TYPES,
-  DEFAULT_ROLE_TYPES,
-  duplicateScenario,
-  emptyScenario,
-  newScenarioId,
-} from './scenarios.js';
+export { DEFAULT_BODY_TYPES, DEFAULT_PROGRAMME_TYPES, DEFAULT_ROLE_TYPES, TYPE_LISTS, typeListOf } from './type-lists.js';
+export { duplicateScenario, emptyScenario, newScenarioId } from './scenarios.js';
 export { filesFromScenario } from './files.js';
 export { newId } from './ids.js';
-export { addNode, duplicateNode, updateNode, removeNode, addBodyType, addRoleType, nodeType, nodeLabel } from './nodes.js';
+export { addNode, duplicateNode, updateNode, removeNode, addBodyType, addRoleType, addProgrammeType, addNodeType, nodeType, nodeLabel } from './nodes.js';
 export { validateFileContent } from './file-shape.js';
 export {
   addRelationship,

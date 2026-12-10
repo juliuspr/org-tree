@@ -1,10 +1,11 @@
 // The outer shape of each Scenario file (docs/data-format.md): checked before
 // the file's content is assembled into a Scenario and validated.
 import { t } from '../strings.js';
+import { TYPE_LIST_FIELDS } from './type-lists.js';
 
 // For each file, its list fields. A missing list reads as empty.
 const LISTS = {
-  nodes: { bodyTypes: 'string', roleTypes: 'string', nodes: 'object' },
+  nodes: { ...Object.fromEntries(TYPE_LIST_FIELDS.map((field) => [field, 'string'])), nodes: 'object' },
   relationships: { relationships: 'object' },
   signals: { signals: 'object' },
 };

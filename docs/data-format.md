@@ -51,6 +51,7 @@ Lists the Scenarios in the order the picker shows them.
 {
   "bodyTypes": ["Styre", "Ledergruppe", "Utvalg", "Komité", "Fagråd"],
   "roleTypes": ["Rektor", "Viserektor", "Studieleder", "Fagseksjonsleder", "Fagkontakt"],
+  "programmeTypes": ["BA", "MA", "VU", "Other"],
   "nodes": [
     { "id": "n-styret", "kind": "body", "name": "Styret", "bodyType": "Styre",
       "mandate": { "text": "Highest authority of the college.", "url": "https://example.org/mandat.pdf" } },
@@ -65,7 +66,7 @@ Lists the Scenarios in the order the picker shows them.
 }
 ```
 
-`bodyTypes` is the Scenario's list of Body types, and `roleTypes` its list of Role types. Add a value to the list before using it on a Body or Role. A new Scenario starts with the lists above.
+`bodyTypes` is the Scenario's list of Body types, `roleTypes` its list of Role types and `programmeTypes` its list of Programme types. Add a value to the list before using it on a Body, Role or Programme; values can be added, not renamed or removed. A new Scenario starts with the lists above. A nodes file without `programmeTypes` reads as if it had the four values above.
 
 Every Node has:
 
@@ -107,7 +108,7 @@ A **Programme** (`"kind": "programme"`) has:
 
 | Field           | Required | Meaning |
 | --------------- | -------- | ------- |
-| `programmeType` | yes      | `BA`, `MA`, `VU` or `Other`. A fixed list, not per Scenario. Shown as a tag on the Node. |
+| `programmeType` | yes      | One of the Scenario's `programmeTypes`, e.g. `BA`. Shown as a tag on the Node. |
 
 A Programme is outside the tree: it has no Line, and no Node has a Line to it. Unpinned Programmes are drawn in their own band below the tree. Who is in charge of a Programme is shown with Responsible for.
 
@@ -264,7 +265,7 @@ The data is invalid, and is rejected or reported, if any of these fail:
 9. Every Node has a `name` that is not blank.
 10. A Role's `fte` is a number of 0 or more and its `headcount` a whole number of 0 or more.
 11. A Role's `jobDescription` and a Body's `mandate` are objects whose `text` and `url`, if present, are strings.
-12. Each file has the shape shown above: an object whose lists (`bodyTypes`, `roleTypes`, `nodes`, `relationships`, `signals`) are lists. A missing list counts as empty.
+12. Each file has the shape shown above: an object whose lists (`bodyTypes`, `roleTypes`, `programmeTypes`, `nodes`, `relationships`, `signals`) are lists. A missing list counts as empty.
 13. A Membership goes from a Role to a Body or a Unit.
 14. Only a Membership has a `function`, and it is one of `leader`, `secretary`, `observer`, `member`.
 15. A Relationship's `note`, if present, is text.
@@ -273,7 +274,7 @@ The data is invalid, and is rejected or reported, if any of these fail:
 18. A Hop's `channel` is text (may be `""`), and its `note`, if present, is text.
 19. In each Pathway, consecutive Hops connect: each Hop starts where the previous one ended.
 20. A Node's `position`, if present, is `{ "x": number, "y": number }` with finite numbers.
-21. A Programme's `programmeType` is one of `BA`, `MA`, `VU`, `Other`.
+21. A Programme's `programmeType` is in the Scenario's `programmeTypes`.
 22. A Responsible for goes from a Role or a Body to a Programme.
 
 A Node without a Line is drawn as a separate root of the tree; that is allowed.

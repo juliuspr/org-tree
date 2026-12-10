@@ -1,5 +1,6 @@
 import { t } from '../strings.js';
-import { MEMBERSHIP_FUNCTIONS, NODE_KINDS, PROGRAMME_TYPES, RELATIONSHIP_TYPES } from './constants.js';
+import { MEMBERSHIP_FUNCTIONS, NODE_KINDS, RELATIONSHIP_TYPES } from './constants.js';
+import { TYPE_LISTS, typeListOf, typeListsFrom } from './type-lists.js';
 import { findLineCycles } from './tree.js';
 import { SIGNAL_RULES, listOf } from './validate-signals.js';
 
@@ -19,8 +20,7 @@ export function validateScenario(scenario) {
 
 function normalise(scenario) {
   return {
-    bodyTypes: scenario?.bodyTypes ?? [],
-    roleTypes: scenario?.roleTypes ?? [],
+    ...typeListsFrom(scenario),
     nodes: scenario?.nodes ?? [],
     relationships: scenario?.relationships ?? [],
     signals: scenario?.signals ?? [],
@@ -117,28 +117,17 @@ function noLineCycles(scenario, report) {
   }
 }
 
-function bodyTypesKnown({ nodes, bodyTypes }, report) {
-  for (const { id, kind, bodyType } of nodes) {
-    if (kind === 'body' && !bodyTypes.includes(bodyType)) {
-      report('unknown-body-type', 'error.unknownBodyType', { id, bodyType });
-    }
-  }
-}
-
-/** A Role's type is optional, but if it has one it must be in the list. */
-function roleTypesKnown({ nodes, roleTypes }, report) {
-  for (const { id, kind, roleType } of nodes) {
-    if (kind === 'role' && roleType !== undefined && !roleTypes.includes(roleType)) {
-      report('unknown-role-type', 'error.unknownRoleType', { id, roleType });
-    }
-  }
-}
-
-function programmeTypesKnown({ nodes }, report) {
-  for (const { id, kind, programmeType } of nodes) {
-    if (kind === 'programme' && !PROGRAMME_TYPES.includes(programmeType)) {
-      report('unknown-programme-type', 'error.unknownProgrammeType', { id, programmeType });
-    }
+/**
+ * A Node's type must be in the Scenario's list for its kind. A required type
+ * (Body, Programme) must be there; an optional one (Role) may be left out.
+ */
+function nodeTypesKnown(scenario, report) {
+  for (const { id, kind, ...fields } of scenario.nodes) {
+    const spec = TYPE_LISTS[kind];
+    if (!spec) continue;
+    const type = fields[spec.typeField];
+    if (type === undefined && !spec.required) continue;
+    if (!typeListOf(scenario, kind).includes(type)) report(spec.code, spec.message, { id, [spec.typeField]: type });
   }
 }
 
@@ -236,9 +225,7 @@ const RULES = [
   noLineCycles,
   stakeholdersHaveNoLine,
   programmesHaveNoLine,
-  bodyTypesKnown,
-  roleTypesKnown,
-  programmeTypesKnown,
+  nodeTypesKnown,
   nodesHaveNames,
   roleNumbers,
   documentsWellFormed,

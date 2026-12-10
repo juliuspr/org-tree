@@ -6,7 +6,7 @@
 // Every change goes through the Scenario session, which saves it at once.
 // Only wired when the page is not read-only.
 import { h } from '../dom.js';
-import { NODE_KINDS, PROGRAMME_TYPES, addBodyType, addNode, addRoleType, pinNode, removeNode, updateNode } from '../model/index.js';
+import { NODE_KINDS, TYPE_LISTS, addNode, addNodeType, pinNode, removeNode, typeListOf, updateNode } from '../model/index.js';
 import { pathwaysUsingNode } from '../model/index.js';
 import { toggleInSelection } from '../selection.js';
 import { t } from '../strings.js';
@@ -46,10 +46,11 @@ export function createNodeEditor({ session, svg, toolbarHost, panelHost, countHo
 
   function add(kind) {
     let scenario = session.scenario;
-    if (kind === 'body' && scenario.bodyTypes.length === 0) {
-      const bodyType = prompt(t('edit.firstBodyType'));
-      if (!bodyType?.trim()) return;
-      scenario = addBodyType(scenario, bodyType);
+    // A Node whose type is required cannot be added until its list has a type.
+    if (TYPE_LISTS[kind]?.required && typeListOf(scenario, kind).length === 0) {
+      const type = prompt(t(`edit.firstType.${kind}`));
+      if (!type?.trim()) return;
+      scenario = addNodeType(scenario, kind, type);
     }
     const added = addNode(scenario, { kind, name: t('edit.newName', { kind: t(`kind.${kind}`) }) });
     session.commit(added.scenario);
@@ -88,11 +89,11 @@ export function createNodeEditor({ session, svg, toolbarHost, panelHost, countHo
     if (node) {
       panel = nodePanel(node, session.scenario, {
         change: (changes) => session.commit(updateNode(session.scenario, selectedId, changes)),
-        // Add a Body or Role type to the Scenario's list and give it to this Node.
-        addType: (field, type) => {
+        // Add a type to the Scenario's list for this Node's kind and give it to this Node.
+        addType: (type) => {
           const value = type.trim();
-          const withType = (field === 'roleType' ? addRoleType : addBodyType)(session.scenario, value);
-          session.commit(updateNode(withType, selectedId, { [field]: value }));
+          const withType = addNodeType(session.scenario, node.kind, value);
+          session.commit(updateNode(withType, selectedId, { [TYPE_LISTS[node.kind].typeField]: value }));
         },
         remove: () => remove(selectedId),
         close: () => select(null),
@@ -225,19 +226,20 @@ function nodePanel(node, scenario, actions) {
     );
   };
 
-  // A Body type or Role type: pick one from the Scenario's list (`list`), or
-  // add a new one. A Role's type is optional, so its list starts with "none".
-  const typeFields = (name, list, { optional = false } = {}) => {
+  // The type of a Node of kind `kind` (see TYPE_LISTS): pick one from the
+  // Scenario's list, or add a new one. An optional type's list starts with "none".
+  const typeFields = (kind) => {
+    const { typeField: name, required } = TYPE_LISTS[kind];
     const select = h('select', { name });
     select.addEventListener('change', () => actions.change({ [name]: select.value }));
-    fields.push({ input: select, read: (node) => node[name] ?? '', options: { list, optional } });
-    const label = name === 'roleType' ? t('edit.newRoleType') : t('edit.newBodyType');
+    fields.push({ input: select, read: (node) => node[name] ?? '', options: { kind, optional: !required } });
+    const label = t(`edit.newType.${kind}`);
     const newType = h('input', { name: `new-${name}`, type: 'text', autocomplete: 'off', placeholder: label });
     newType.id = `node-${n}-new-${name}`;
     const addType = (event) => {
       event.preventDefault();
       if (!newType.value.trim()) return;
-      actions.addType(name, newType.value);
+      actions.addType(newType.value);
       newType.value = '';
     };
     return h(
@@ -254,22 +256,15 @@ function nodePanel(node, scenario, actions) {
     );
   };
 
-  // A Programme type: one of the fixed list, which cannot be added to.
-  const programmeTypeField = () => {
-    const select = h('select', { name: 'programmeType' }, ...PROGRAMME_TYPES.map((v) => h('option', { value: v }, v)));
-    select.addEventListener('change', () => actions.change({ programmeType: select.value }));
-    return field(t('field.programmeType'), select, (node) => node.programmeType ?? '');
-  };
-
   const kindFields = {
     role: () => [
-      typeFields('roleType', 'roleTypes', { optional: true }),
+      typeFields('role'),
       number('fte', 'any'),
       number('headcount', 1),
       documentFields('jobDescription'),
     ],
-    body: () => [typeFields('bodyType', 'bodyTypes'), documentFields('mandate')],
-    programme: () => [programmeTypeField()],
+    body: () => [typeFields('body'), documentFields('mandate')],
+    programme: () => [typeFields('programme')],
   };
 
   const heading = h('h2', {}, t(`kind.${node.kind}`));
@@ -302,7 +297,7 @@ function nodePanel(node, scenario, actions) {
       }
       if (options) {
         // A value missing from the list (invalid data) is still shown, so it isn't lost.
-        const types = scenario[options.list] ?? [];
+        const types = typeListOf(scenario, options.kind);
         const values = types.includes(value) || value === '' ? types : [value, ...types];
         input.replaceChildren(
           ...(options.optional ? [h('option', { value: '' }, t('edit.noType'))] : []),

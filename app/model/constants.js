@@ -1,5 +1,5 @@
 // Fixed vocabularies. Relationship types are fixed in code on purpose:
-// adding one is a deliberate change. Body and Role types are data, per Scenario.
+// adding one is a deliberate change. Body, Role and Programme types are data, per Scenario (type-lists.js).
 
 export const NODE_KINDS = Object.freeze(['role', 'unit', 'body', 'stakeholder', 'programme']);
 
@@ -11,9 +11,6 @@ export const RELATIONSHIP_TYPES = Object.freeze([
   'stakeholder_of',
   'responsible_for',
 ]);
-
-/** The Programme types. Fixed, unlike Body and Role types; Other covers the rest. */
-export const PROGRAMME_TYPES = Object.freeze(['BA', 'MA', 'VU', 'Other']);
 
 /** The functions a Role can have in a Membership. */
 export const MEMBERSHIP_FUNCTIONS = Object.freeze(['leader', 'secretary', 'observer', 'member']);
