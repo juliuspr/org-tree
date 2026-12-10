@@ -11,5 +11,8 @@ export const RELATIONSHIP_TYPES = Object.freeze([
   'stakeholder_of',
 ]);
 
+/** The functions a Role can have in a Membership. */
+export const MEMBERSHIP_FUNCTIONS = Object.freeze(['leader', 'secretary', 'observer', 'member']);
+
 /** The files that make up one Scenario folder, by name. */
 export const SCENARIO_FILES = Object.freeze(['nodes', 'relationships', 'signals']);

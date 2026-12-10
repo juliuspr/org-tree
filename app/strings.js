@@ -51,6 +51,11 @@ const en = {
     } of 0 or more.`,
   'error.invalidDocument': ({ id, field }) =>
     `Node "${id}" has a ${t(`field.${field}`)} that is not text and/or a link.`,
+  'error.invalidMembership': ({ id }) =>
+    `Membership "${id}" must go from a Role to a Body or a Unit.`,
+  'error.invalidFunction': ({ id, function: fn }) =>
+    `Relationship "${id}" has a function "${fn}"; only a Membership has one, and it must be leader, secretary, observer or member.`,
+  'error.invalidNote': ({ id }) => `Relationship "${id}" has a note that is not text.`,
 
   // Node fields
   'field.name': 'Name',

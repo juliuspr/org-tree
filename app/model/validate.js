@@ -1,5 +1,5 @@
 import { t } from '../strings.js';
-import { NODE_KINDS, RELATIONSHIP_TYPES } from './constants.js';
+import { MEMBERSHIP_FUNCTIONS, NODE_KINDS, RELATIONSHIP_TYPES } from './constants.js';
 import { findLineCycles } from './tree.js';
 
 /**
@@ -152,6 +152,33 @@ function documentsWellFormed({ nodes }, report) {
   }
 }
 
+/** A Membership goes from a Role to a Body or a Unit. */
+function membershipEnds({ nodes, relationships }, report) {
+  const kinds = new Map(nodes.map((n) => [n.id, n.kind]));
+  for (const { id, type, from, to } of relationships) {
+    if (type !== 'membership' || !kinds.has(from) || !kinds.has(to)) continue;
+    if (kinds.get(from) !== 'role' || !['body', 'unit'].includes(kinds.get(to))) {
+      report('invalid-membership', 'error.invalidMembership', { id });
+    }
+  }
+}
+
+/** Only a Membership has a function, and it comes from the fixed set. */
+function membershipFunctions({ relationships }, report) {
+  for (const r of relationships) {
+    if (r.function === undefined) continue;
+    if (r.type !== 'membership' || !MEMBERSHIP_FUNCTIONS.includes(r.function)) {
+      report('invalid-function', 'error.invalidFunction', { id: r.id, function: r.function });
+    }
+  }
+}
+
+function relationshipNotes({ relationships }, report) {
+  for (const { id, note } of relationships) {
+    if (note !== undefined && typeof note !== 'string') report('invalid-note', 'error.invalidNote', { id });
+  }
+}
+
 const RULES = [
   uniqueIds,
   knownKinds,
@@ -164,4 +191,7 @@ const RULES = [
   nodesHaveNames,
   roleNumbers,
   documentsWellFormed,
+  membershipEnds,
+  membershipFunctions,
+  relationshipNotes,
 ];
