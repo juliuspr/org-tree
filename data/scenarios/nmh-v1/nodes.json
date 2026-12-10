@@ -283,8 +283,18 @@
       "name": "Pedagogiske emner",
       "bodyType": "Komité",
       "position": {
-        "x": -225,
-        "y": 1234
+        "x": -275,
+        "y": 1475
+      }
+    },
+    {
+      "id": "n-oolyhg",
+      "kind": "body",
+      "name": "EXMUS",
+      "bodyType": "Komité",
+      "position": {
+        "x": -482,
+        "y": 1474
       }
     },
     {
