@@ -60,6 +60,36 @@
       "roleType": "Direktør"
     },
     {
+      "id": "n-eulpqv",
+      "kind": "role",
+      "name": "Avdelingsdirektør",
+      "position": {
+        "x": 1929,
+        "y": 223
+      },
+      "roleType": "Direktør"
+    },
+    {
+      "id": "n-eh9jgq",
+      "kind": "role",
+      "name": "Seksjonssjef",
+      "position": {
+        "x": 1697,
+        "y": 382
+      },
+      "roleType": "Direktør"
+    },
+    {
+      "id": "n-lgtady",
+      "kind": "role",
+      "name": "Seksjonssjef",
+      "position": {
+        "x": 2022,
+        "y": 384
+      },
+      "roleType": "Direktør"
+    },
+    {
       "id": "n-7trqwn",
       "kind": "role",
       "name": "Studier",
