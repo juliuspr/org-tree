@@ -71,7 +71,7 @@ Every Node has:
 | ------------- | -------- | ------- |
 | `id`          | yes      | Unique id. |
 | `kind`        | yes      | One of `role`, `unit`, `body`, `stakeholder`. |
-| `name`        | yes      | Shown on the canvas. |
+| `name`        | yes      | Shown on the canvas. Not blank. |
 | `description` | no       | Free text. |
 | `position`    | no       | Pinned position `{ "x": number, "y": number }` on the canvas. Leave it out to place the Node automatically. |
 
@@ -79,18 +79,20 @@ A **Role** (`"kind": "role"`) may also have:
 
 | Field            | Meaning |
 | ---------------- | ------- |
-| `fte`            | FTE share: a number, the total across all holders (e.g. `4` for four full-time Rådgivere). |
-| `headcount`      | Headcount: how many people hold the Role. |
-| `jobDescription` | Job description: `{ "text": "...", "url": "..." }`, either or both. |
+| `fte`            | FTE share: a number of 0 or more, the total across all holders (e.g. `4` for four full-time Rådgivere, `0.5` for one half-time Prorektor). |
+| `headcount`      | Headcount: a whole number of 0 or more, how many people hold the Role. |
+| `jobDescription` | Job description: `{ "text": "...", "url": "..." }`, either or both, each a string. `text` is the responsibilities written out; `url` links to the official document. |
 
 A **Body** (`"kind": "body"`) has:
 
 | Field      | Required | Meaning |
 | ---------- | -------- | ------- |
 | `bodyType` | yes      | One of the Scenario's `bodyTypes`. Shown as a tag on the Node. |
-| `mandate`  | no       | Mandate: `{ "text": "...", "url": "..." }`, either or both. |
+| `mandate`  | no       | Mandate: `{ "text": "...", "url": "..." }`, either or both, each a string; same shape as a Job description. |
 
 A **Unit** and a **Stakeholder** have only the common fields.
+
+Leave optional fields out rather than writing them empty: the page removes a field when it is cleared, and drops a Job description or Mandate whose text and link are both empty.
 
 Never put named people in the data: a Role is a position, not a person.
 
@@ -150,6 +152,11 @@ The data is invalid, and is rejected or reported, if any of these fail:
 5. A Node has at most one Line.
 6. Lines never form a cycle (A's Line to B, B's Line to A).
 7. A Stakeholder has no Line: Stakeholders are outside the tree.
+8. A Body's `bodyType` is in the Scenario's `bodyTypes`.
+9. Every Node has a `name` that is not blank.
+10. A Role's `fte` is a number of 0 or more and its `headcount` a whole number of 0 or more.
+11. A Role's `jobDescription` and a Body's `mandate` are objects whose `text` and `url`, if present, are strings.
+12. Each file has the shape shown above: an object whose lists (`bodyTypes`, `nodes`, `relationships`, `signals`) are lists. A missing list counts as empty.
 
 A Node without a Line is drawn as a separate root of the tree; that is allowed.
 
@@ -165,3 +172,13 @@ The picker manages Scenarios through the server; doing the same by hand means ed
 - **Duplicate.** The new Scenario's files are a copy of the original's with every id kept, so the two can be compared Node by Node. It gets its own id from its name and is added at the end of the index; the two are independent from then on.
 - **Rename.** Only `name` and `description` in the index change. The id, and so the folder name, stays.
 - **Delete.** The entry is removed from the index and the Scenario's folder is deleted.
+
+## Saving: how the server writes a Scenario file
+
+The page saves every edit at once by sending the whole changed file to the server (`PUT /api/scenarios/<id>/files/<nodes|relationships|signals>` with `{ "version": "<token>", "content": { ... } }`). The server:
+
+1. **Checks the version token.** Reading a Scenario gives each file a `version`: a hash of the file's bytes, so any edit on disk, including Claude's, changes it. A write must name the version it was based on (`null` for a file that does not exist yet). If the file changed since, the write is refused as a conflict (HTTP 409) with the file as it is now, and the page reloads and says so. Nothing is overwritten.
+2. **Validates the whole Scenario** as it would be after the write, with the rules above. If any rule fails, the write is refused (HTTP 422) with the readable messages, which the page shows, and nothing is written.
+3. **Writes the file** in one step (written to a temporary file, then renamed) as JSON indented by two spaces, and answers with the new version.
+
+Deleting a Node changes two files: the page first writes `relationships.json` without the Node's Relationships, then `nodes.json` without the Node, so the data on disk is valid after each write. When editing by hand, make the same change in both files.
