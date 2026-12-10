@@ -19,8 +19,9 @@ import { showTables } from './tables/tables-view.js';
 /**
  * Open Scenario `id` in `container`. Resolves to { id, show(view, params),
  * destroy() }, where `view` is 'canvas' or 'tables'. When the Scenario cannot
- * be loaded, the error is shown with `id: null`, so that going to the
- * Scenario's address again tries again.
+ * be loaded, the error is shown with `id: null`: the page is not kept, so the
+ * switch's link to the other view opens the Scenario again (the link to the
+ * view already shown is the same address and does not; reloading the page does).
  */
 export async function openScenarioPage(container, id, view, params) {
   let active = null; // the mounted view: { name, handle }

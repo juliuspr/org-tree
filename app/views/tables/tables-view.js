@@ -81,6 +81,8 @@ export function showTables({ session, container, topbar, params }) {
     onChange: () => scheduleDraw(),
     onError(problem) {
       showNotice(notices, problem);
+      // A refused or conflicting edit is put back: do not keep what was typed beside the error.
+      if (problem.kind !== 'reloaded') scheduleDraw({ revert: true });
     },
     setParams(next) {
       table = tableFor(next.view);

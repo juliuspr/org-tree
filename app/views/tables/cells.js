@@ -15,6 +15,17 @@ import { t } from '../../strings.js';
 // `ctx` is { editable, update(id, changes), refresh() }, given by the view.
 const keyOf = (node, field, scope) => `${scope}${node.id}:${field}`;
 
+/**
+ * False when `input` already had a `change` with this very text: the browser's
+ * and the one keep-focus.js dispatches for text kept over a redraw can both
+ * arrive, and must save once. A redraw makes a new input, so a later edit is new.
+ */
+function isNewChange(input) {
+  if (input.lastChange === input.value) return false;
+  input.lastChange = input.value;
+  return true;
+}
+
 /** The name of `node`: a text input. A blank name is not saved. */
 export function nameCell(ctx, node, scope = '') {
   if (!ctx.editable) return node.name;
@@ -24,6 +35,7 @@ export function nameCell(ctx, node, scope = '') {
     'data-cell': keyOf(node, 'name', scope),
     'aria-label': t('tables.nameOf', { name: node.name }),
     onchange: (event) => {
+      if (!isNewChange(event.target)) return;
       const name = event.target.value.trim();
       if (name === '' || name === node.name) ctx.refresh();
       else ctx.update(node.id, { name });
@@ -56,6 +68,7 @@ function numberInput(ctx, node, field, label, scope, { value, step, read }) {
     'data-cell': keyOf(node, field, scope),
     'aria-label': label,
     onchange: (event) => {
+      if (!isNewChange(event.target)) return;
       // Text the browser cannot read as a number ("1e", "62,5") reads as blank: do not mistake it for clearing the field.
       const reading = event.target.validity?.badInput ? null : read(event.target.value);
       if (reading === null || reading.value === node[field]) ctx.refresh();

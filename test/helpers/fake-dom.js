@@ -82,6 +82,16 @@ export class El {
   focus() {
     this.doc.activeElement = this;
   }
+
+  /** Leave the field: its `blur` listener runs. (A browser would also fire `change` itself if the value differs from when the field was focused; tests dispatch that by hand.) */
+  blur() {
+    if (this.doc.activeElement === this) this.doc.activeElement = null;
+    this.listeners.blur?.({ target: this, type: 'blur' });
+  }
+
+  dispatchEvent(event) {
+    this.listeners[event.type]?.({ target: this, type: event.type });
+  }
 }
 
 export function installFakeDom() {

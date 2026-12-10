@@ -90,7 +90,11 @@ const fakeSession = () => ({
   problems: [],
   canUndo: false,
   canRedo: false,
-  commit() {},
+  commits: [],
+  commit(next) {
+    this.commits.push(next);
+    this.scenario = next;
+  },
   undo() {},
   redo() {},
 });
@@ -117,22 +121,83 @@ test('a Scenario without Studieleder Roles shows a plain message instead of tabl
   assert.match(dom.textOf(container), /no Studieleder Roles/);
 });
 
-test('a redraw from a live update keeps what is being typed in the focused field; putting a value back does not', async () => {
+/** A Tables view with the students field of Jazz focused and "12" typed in it, then redrawn by a live update. */
+async function typedThenRedrawn() {
   const session = fakeSession();
   const container = h('div');
   const view = showTables({ session, container, topbar: h('header'), params: {} });
   const field = () => cell(container, 'p-solo:students');
-
   field().focus();
   field().value = '12'; // typed, not yet committed
   view.onChange(session.scenario);
   await tick();
+  return { session, container, view, field };
+}
+
+test('a redraw from a live update keeps what is being typed in the focused field', async () => {
+  const { view, field } = await typedThenRedrawn();
   assert.equal(document.activeElement, field());
   assert.equal(field().value, '12');
+  view.destroy();
+});
 
-  field().value = 'abc';
-  field().listeners.change({ target: { value: 'abc', validity: {} } }); // refused: ctx.refresh()
+test('text kept over a redraw is saved when the field is left or Enter is pressed', async () => {
+  const left = await typedThenRedrawn();
+  left.field().blur(); // the browser fires no change here: the kept text is its baseline
+  assert.deepEqual(left.session.commits.map((s) => s.nodes.find((n) => n.id === 'p-solo').students), [12]);
+  left.view.destroy();
+
+  const entered = await typedThenRedrawn();
+  entered.field().listeners.keydown({ key: 'Enter' });
+  entered.field().blur();
+  entered.field().listeners.change({ target: entered.field() }); // the browser's own change as well: no second save
+  assert.equal(entered.session.commits.length, 1);
+  entered.view.destroy();
+});
+
+test('kept text that equals the redrawn value is not saved', async () => {
+  const session = fakeSession();
+  const container = h('div');
+  const view = showTables({ session, container, topbar: h('header'), params: {} });
+  const field = () => cell(container, 'p-solo:students');
+  field().focus();
+  view.onChange(session.scenario);
+  await tick();
+  field().blur();
+  assert.deepEqual(session.commits, []);
+  view.destroy();
+});
+
+test('a refused value is put back, not kept, and so is text typed when a save failed', async () => {
+  const refused = await typedThenRedrawn();
+  refused.field().value = 'abc';
+  refused.field().listeners.change({ target: { value: 'abc', validity: {} } }); // ctx.refresh()
+  await tick();
+  assert.equal(refused.field().value, '5');
+  refused.view.destroy();
+
+  const failed = await typedThenRedrawn();
+  failed.view.onError({ kind: 'invalid', message: 'refused', errors: [] });
+  failed.view.onChange(failed.session.scenario);
+  await tick();
+  assert.equal(failed.field().value, '5');
+  failed.field().blur();
+  assert.deepEqual(failed.session.commits, []);
+  failed.view.destroy();
+});
+
+test('text the browser cannot read as a number is not kept as a blank', async () => {
+  const session = fakeSession();
+  const container = h('div');
+  const view = showTables({ session, container, topbar: h('header'), params: {} });
+  const field = () => cell(container, 'p-solo:students');
+  field().focus();
+  field().value = '';
+  field().validity = { badInput: true }; // "1e"
+  view.onChange(session.scenario);
   await tick();
   assert.equal(field().value, '5');
+  field().blur();
+  assert.deepEqual(session.commits, []);
   view.destroy();
 });
