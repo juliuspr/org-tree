@@ -445,3 +445,78 @@ dialog::backdrop { background: rgb(0 0 0 / 0.3); overflow: hidden; overscroll-be
 .canvas.group-focus .node.focus-group .shape { stroke: var(--group); stroke-width: 3.5; }
 .canvas.group-focus .node.focus-member .shape { stroke: var(--group); stroke-width: 3; }
 .canvas.group-focus .node.focus-leader .shape { stroke: var(--group-leader); stroke-width: 3.5; }
+
+/* Presentation mode (#5): editing UI hidden, a Signals panel beside the
+   canvas, Hops drawn on as they are played, a read-only Node card.
+   See app/views/presentation.js. */
+.presenting .edit-only { display: none !important; }
+.present-toggle {
+  margin-left: auto;
+  padding: 0.35rem 0.8rem; font: inherit; background: var(--panel); color: var(--ink);
+  border: 1px solid var(--border); border-radius: 6px; cursor: pointer;
+}
+.node-toolbar ~ .present-toggle { margin-left: 0; }
+.presenting .node-toolbar ~ .present-toggle { margin-left: auto; }
+.present-toggle:hover { border-color: var(--accent); }
+.present-toggle[aria-pressed='true'] { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+.present-panel { order: -1; border-left: none; border-right: 1px solid var(--border); }
+.present-panel .choice-list { list-style: none; margin: 0.8rem 0 0; padding: 0; display: grid; gap: 0.3rem; }
+.present-panel .choice { display: flex; justify-content: space-between; gap: 0.5rem; width: 100%; text-align: left; }
+.present-panel .choice.chosen { border-color: var(--accent); box-shadow: inset 3px 0 0 var(--hop); }
+.present-panel .choice.chosen.variant-1 { box-shadow: inset 3px 0 0 var(--hop-alt); }
+.present-panel .choice-meta { color: var(--muted); font-size: 0.85rem; }
+.present-panel .empty, .present-panel .description { color: var(--muted); margin: 0.4rem 0 0; }
+.present-signal { margin-top: 1.2rem; padding-top: 0.8rem; border-top: 1px solid var(--border); }
+.present-signal h3 { margin: 0; font-size: 1.05rem; }
+.present-pathway { display: flex; gap: 0.3rem; }
+.present-pathway .choice { flex: 1; }
+.present-pathway .compare { font-size: 0.8rem; }
+.present-pathway .compare[aria-pressed='true'] { border-color: var(--hop-alt); color: var(--hop-alt); }
+.player { display: flex; align-items: center; gap: 0.3rem; margin-top: 1rem; }
+.side-panel .player .icon { min-width: 2.2rem; padding: 0.35rem 0.5rem; }
+.side-panel .player .primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.side-panel .player .icon:disabled { opacity: 0.35; cursor: default; }
+.player-step { margin-left: auto; color: var(--muted); font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+.present-captions { list-style: none; margin: 0.8rem 0 0; padding: 0; display: grid; gap: 0.5rem; }
+.caption {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.2rem 0.5rem; padding: 0.45rem 0.6rem;
+  border: 1px solid var(--border); border-left: 4px solid var(--hop); border-radius: 6px; font-size: 0.9rem;
+}
+.caption.variant-1 { border-left-color: var(--hop-alt); }
+.caption-name { flex-basis: 100%; color: var(--muted); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; }
+.caption .note { flex-basis: 100%; font-style: italic; }
+.caption .off-tag { margin-left: 0; }
+.caption .ending { flex-basis: 100%; display: flex; align-items: center; gap: 0.4rem; font-weight: 600; }
+
+/* Hops drawn on as they are played (only when stepping forward). */
+.canvas.present-animate .hop-current.hop-on .hop-path {
+  stroke-dasharray: 3000; stroke-dashoffset: 3000; animation: hop-draw 0.9s ease-out forwards;
+}
+.canvas.present-animate .hops .hop-current.hop-off { animation: hop-fade 0.9s ease-out; }
+.canvas.present-animate .hop-badges .hop-current { animation: hop-fade 0.4s ease-out 0.5s backwards; }
+.canvas.present-animate .pathway-end { animation: hop-fade 0.5s ease-out 0.8s backwards; }
+@keyframes hop-draw { to { stroke-dashoffset: 0; } }
+@keyframes hop-fade { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .canvas.present-animate * { animation: none !important; stroke-dashoffset: 0 !important; }
+}
+
+.node-card {
+  position: absolute; top: 1rem; right: 1rem; width: min(22rem, calc(100% - 2rem));
+  max-height: calc(100% - 5rem); overflow-y: auto; padding: 0.8rem 1rem 1rem;
+  background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+  box-shadow: 0 4px 18px rgb(0 0 0 / 0.12);
+}
+.node-card header { display: flex; align-items: center; justify-content: space-between; }
+.node-card .card-kind { color: var(--muted); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; }
+.node-card .close { border: none; background: none; font-size: 1.3rem; line-height: 1; padding: 0.2rem 0.5rem; cursor: pointer; }
+.node-card h2 { margin: 0.2rem 0 0.4rem; font-size: 1.2rem; }
+.node-card h3 { margin: 0.8rem 0 0.3rem; font-size: 0.9rem; }
+.node-card p { margin: 0 0 0.4rem; white-space: pre-line; }
+.node-card .description { color: var(--muted); }
+.node-card a { color: var(--accent); font-size: 0.9rem; }
+.node-card ul { margin: 0; padding-left: 1.2rem; }
+.card-facts { display: grid; grid-template-columns: auto 1fr; gap: 0.15rem 0.8rem; margin: 0.4rem 0; }
+.card-facts dt { color: var(--muted); }
+.card-facts dd { margin: 0; font-weight: 600; }

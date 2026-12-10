@@ -13,6 +13,7 @@ import { createViewport } from '../render/viewport.js';
 import { createScenarioSession } from '../scenario-session.js';
 import { t } from '../strings.js';
 import { createNodeEditor } from './node-editor.js';
+import { createPresentation } from './presentation.js';
 import { relationshipToggles } from './relationship-toggles.js';
 import { createSignalEditor } from './signal-editor.js';
 
@@ -34,17 +35,19 @@ export async function showScenario(container, id) {
     h('button', { type: 'button', onclick: () => viewport.fit() }, t('canvas.fit')),
   );
   const topbar = h('header', { class: 'topbar' }, h('a', { class: 'back', href: '#/' }, t('scenario.back')), title);
-  const workspace = h(
-    'div',
-    { class: 'workspace' },
-    h('section', { class: 'canvas-wrap' }, svg, toolbar, messages, relationshipToggles(svg)),
-  );
+  const canvasWrap = h('section', { class: 'canvas-wrap' }, svg, toolbar, messages, relationshipToggles(svg));
+  const workspace = h('div', { class: 'workspace' }, canvasWrap);
   container.append(topbar, workspace);
 
   let editor = null;
   let signals = null; // the Signals panel (#10)
+  let presentation = null; // presentation mode (#5)
+  const selected = () => (presentation?.active ? presentation.view.selected : editor?.selected ?? null);
   const draw = (scenario) => {
-    renderScenario(layer, scenario, { selected: editor?.selected ?? null, pathways: signals?.pathways ?? [] });
+    const view = presentation?.active
+      ? presentation.view
+      : { selected: editor?.selected ?? null, pathways: signals?.pathways ?? [] };
+    renderScenario(layer, scenario, view);
     if (session.fileProblems) showProblems(problems, session.problems, t('live.fileProblems'), t('live.fileProblemsHint'));
     else showProblems(problems, validateScenario(scenario), t('scenario.invalid'), isReadOnly() ? null : t('live.invalidHint'));
   };
@@ -58,6 +61,7 @@ export async function showScenario(container, id) {
   const session = createScenarioSession(id, {
     onChange(scenario) {
       showDetails();
+      presentation?.refresh(scenario); // before drawing: drop what no longer exists
       draw(scenario);
       editor?.refresh(scenario);
       signals?.refresh(scenario);
@@ -98,14 +102,24 @@ export async function showScenario(container, id) {
     });
   }
 
+  presentation = createPresentation({
+    svg,
+    scenario: () => session.scenario,
+    toolbarHost: topbar,
+    panelHost: workspace,
+    cardHost: canvasWrap,
+    onChange: () => draw(session.scenario),
+  });
+
   draw(scenario);
   viewport.fit();
-  const stopGroupHover = followGroupHover(svg, layer, () => editor?.selected ?? null);
+  const stopGroupHover = followGroupHover(svg, layer, selected);
   return () => {
     stopGroupHover();
     stopListening();
     editor?.destroy();
     signals?.destroy();
+    presentation.destroy();
     viewport.destroy();
   };
 }

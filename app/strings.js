@@ -247,6 +247,28 @@ const en = {
     (leaders.length > 0 ? `, led by ${leaders.join(', ')}` : ', no leader'),
   'group.leaderOf': ({ name }) => `Leader of ${name}`,
   'group.memberOf': ({ name }) => `Member of ${name}`,
+
+  // Presentation mode (#5)
+  'present.button': 'Present',
+  'present.stop': 'Stop presenting',
+  'present.panel': 'Signals to present',
+  'present.compare': 'Compare',
+  'present.compareHint': 'Show this Pathway beside the one shown, to compare them',
+  'present.uncompare': 'Hide',
+  'present.uncompareHint': 'Stop showing this Pathway',
+  'present.player': 'Play the Pathway',
+  'present.play': 'Play',
+  'present.replay': 'Play again from the start',
+  'present.pause': 'Pause',
+  'present.restart': 'Back to the start',
+  'present.back': 'Previous Hop (←)',
+  'present.forward': 'Next Hop (→)',
+  'present.step': ({ step, total }) => `Hop ${step} of ${total}`,
+  'present.entersAt': ({ name }) => `Enters at ${name}`,
+  'present.endsAt': ({ name }) => `Ends at ${name}:`,
+  'present.card': 'Node details',
+  'present.members': 'Members',
+  'present.noHops': 'This Pathway has no Hops yet.',
 };
 
 const dictionaries = { en };

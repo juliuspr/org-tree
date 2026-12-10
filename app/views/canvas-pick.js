@@ -79,3 +79,8 @@ export function pickNode(svg, { message, onPick, onEnd, accept = () => true, rep
   active = handle;
   return handle;
 }
+
+/** End the pick in progress, if any (e.g. when presentation mode starts). */
+export function cancelPick() {
+  active?.stop('cancelled');
+}
