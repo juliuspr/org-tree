@@ -234,8 +234,8 @@
       "kind": "role",
       "name": "Fagkontakt messing",
       "position": {
-        "x": 127,
-        "y": 788
+        "x": -2000,
+        "y": 980
       }
     },
     {
@@ -261,8 +261,8 @@
       "kind": "role",
       "name": "Studieleder dirigering",
       "position": {
-        "x": -1487,
-        "y": 502
+        "x": -1667,
+        "y": 592
       }
     },
     {
@@ -270,8 +270,8 @@
       "kind": "role",
       "name": "Studieleder utøvende klassisk BA",
       "position": {
-        "x": -1490,
-        "y": 423
+        "x": -1860,
+        "y": 593
       }
     },
     {
