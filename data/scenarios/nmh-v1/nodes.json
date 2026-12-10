@@ -386,7 +386,8 @@
         "x": -1279,
         "y": 592
       },
-      "roleType": "Studieleder"
+      "roleType": "Studieleder",
+      "fte": 0.15
     },
     {
       "id": "n-hb3vlp",
@@ -396,7 +397,8 @@
         "x": -1090,
         "y": 592
       },
-      "roleType": "Studieleder"
+      "roleType": "Studieleder",
+      "fte": 0.12
     },
     {
       "id": "n-mn8wbj",
@@ -406,7 +408,8 @@
         "x": -57,
         "y": 862
       },
-      "roleType": "Studieleder"
+      "roleType": "Studieleder",
+      "fte": 0.15
     },
     {
       "id": "n-ioe4oc",
@@ -416,7 +419,8 @@
         "x": -251,
         "y": 857
       },
-      "roleType": "Studieleder"
+      "roleType": "Studieleder",
+      "fte": 0.15
     },
     {
       "id": "n-x0ty0m",
@@ -426,7 +430,8 @@
         "x": -1667,
         "y": 592
       },
-      "roleType": "Studieleder"
+      "roleType": "Studieleder",
+      "fte": 0.12
     },
     {
       "id": "n-s82qvh",
@@ -466,7 +471,8 @@
         "x": -2614,
         "y": 596
       },
-      "roleType": "Studieleder"
+      "roleType": "Studieleder",
+      "fte": 0.15
     },
     {
       "id": "n-epbblr",
@@ -486,7 +492,8 @@
         "x": -3014,
         "y": 593
       },
-      "roleType": "Studieleder"
+      "roleType": "Studieleder",
+      "fte": 0.05
     },
     {
       "id": "n-63w7ca",
@@ -506,7 +513,8 @@
         "x": -1468,
         "y": 592
       },
-      "roleType": "Studieleder"
+      "roleType": "Studieleder",
+      "fte": 0.1
     },
     {
       "id": "n-6icc3n",
