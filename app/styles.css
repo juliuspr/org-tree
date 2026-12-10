@@ -138,3 +138,55 @@ html, body { margin: 0; height: 100%; }
   border-radius: 999px;
   font-size: 0.85rem;
 }
+
+/* Managing Scenarios (#7): picker actions and dialogs */
+.picker-heading { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.picker-messages:not(:empty) { margin-bottom: 0.75rem; }
+.picker-item { display: grid; gap: 0.35rem; }
+.picker-actions { display: flex; gap: 0.4rem; justify-content: flex-end; }
+.picker-empty { color: var(--muted); }
+
+.picker button,
+.scenario-dialog button {
+  padding: 0.35rem 0.8rem;
+  font: inherit;
+  font-size: 0.9rem;
+  background: var(--panel);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  cursor: pointer;
+}
+.picker button:hover,
+.scenario-dialog button:hover { border-color: var(--accent); }
+.picker button.primary,
+.scenario-dialog button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.picker button.danger,
+.scenario-dialog button.danger { color: var(--error-ink); }
+.scenario-dialog button.danger { background: var(--error-ink); border-color: var(--error-ink); color: #fff; }
+
+.scenario-dialog {
+  width: min(28rem, calc(100% - 2rem));
+  padding: 1.2rem 1.4rem;
+  color: var(--ink);
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+.scenario-dialog form { display: grid; gap: 0.4rem; }
+.scenario-dialog h1 { margin: 0 0 0.5rem; font-size: 1.15rem; }
+.scenario-dialog p { margin: 0 0 0.5rem; }
+.scenario-dialog label { font-weight: 600; font-size: 0.9rem; }
+.scenario-dialog input,
+.scenario-dialog textarea {
+  width: 100%;
+  margin-bottom: 0.5rem;
+  padding: 0.45rem 0.6rem;
+  font: inherit;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+.scenario-dialog textarea { resize: vertical; }
+.dialog-actions { display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 0.5rem; }
+dialog:modal { overscroll-behavior: contain; }
+dialog::backdrop { background: rgb(0 0 0 / 0.3); overflow: hidden; overscroll-behavior: contain; }

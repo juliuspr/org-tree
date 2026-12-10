@@ -156,3 +156,12 @@ A Node without a Line is drawn as a separate root of the tree; that is allowed.
 ## Viewing without the server (read-only)
 
 The page also works on a generic static file server, with no Org Tree server running: it finds no API, reads `scenarios.json` and the Scenario files directly, and becomes read-only (a "Read-only" badge shows and editing is hidden). Serve the whole repo and open `/app/`, e.g. `python3 -m http.server` in the repo root, then `http://localhost:8000/app/`. The page looks for the data folder at `../data/` relative to the page; a page served elsewhere can point to it with `<meta name="org-tree-data" content="<url of the data folder>/">`. "Last changed" comes from the host's `Last-Modified` headers, if any.
+
+## Creating, duplicating and deleting Scenarios
+
+The picker manages Scenarios through the server; doing the same by hand means editing `scenarios.json` and the Scenario folders to match.
+
+- **New Scenario.** Its id is a readable slug of its name (`Forslag A` → `forslag-a`, with `æ ø å` written `ae o a`), with `-2`, `-3`… added if the id is taken. Its folder gets all three files, empty except for the default Body types `Styre`, `Ledergruppe`, `Utvalg`, `Komité`, `Fagråd`. It is added at the end of the index.
+- **Duplicate.** The new Scenario's files are a copy of the original's with every id kept, so the two can be compared Node by Node. It gets its own id from its name and is added at the end of the index; the two are independent from then on.
+- **Rename.** Only `name` and `description` in the index change. The id, and so the folder name, stays.
+- **Delete.** The entry is removed from the index and the Scenario's folder is deleted.

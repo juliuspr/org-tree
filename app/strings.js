@@ -50,6 +50,23 @@ const en = {
   'api.scenarioNameRequired': 'A Scenario needs a name.',
   'api.scenarioDescriptionInvalid': 'A Scenario description must be text.',
   'scenario.copyName': ({ name }) => `${name} (copy)`,
+  'picker.new': 'New Scenario',
+  'picker.newTitle': 'New Scenario',
+  'picker.create': 'Create',
+  'picker.edit': 'Rename',
+  'picker.editTitle': ({ name }) => `Rename “${name}”`,
+  'picker.save': 'Save',
+  'picker.duplicate': 'Duplicate',
+  'picker.duplicateTitle': ({ name }) => `Duplicate “${name}”`,
+  'picker.delete': 'Delete',
+  'picker.deleteTitle': ({ name }) => `Delete “${name}”?`,
+  'picker.deleteExplain':
+    'Its Nodes, Relationships and Signals are deleted too. This cannot be undone in the app.',
+  'picker.cancel': 'Cancel',
+  'picker.fieldName': 'Name',
+  'picker.fieldDescription': 'Description',
+  'picker.actionsFor': ({ name }) => `Actions for ${name}`,
+  'picker.actionFailed': ({ message }) => `That did not work: ${message}`,
 };
 
 const dictionaries = { en };

@@ -27,3 +27,31 @@ export function readScenario(id) {
   if (isReadOnly()) return files().readScenario(id);
   return request(`/api/scenarios/${encodeURIComponent(id)}`);
 }
+
+// Managing Scenarios. Each resolves to the Scenario's { id, name, description }.
+
+const json = (method, body) => ({
+  method,
+  headers: { 'content-type': 'application/json' },
+  body: JSON.stringify(body),
+});
+
+/** Create a new, empty Scenario. */
+export function createScenario({ name, description }) {
+  return request('/api/scenarios', json('POST', { name, description }));
+}
+
+/** Copy a Scenario, keeping its Node ids. */
+export function duplicateScenario(id, { name, description }) {
+  return request(`/api/scenarios/${encodeURIComponent(id)}/duplicate`, json('POST', { name, description }));
+}
+
+/** Rename a Scenario and/or change its description. */
+export function updateScenario(id, { name, description }) {
+  return request(`/api/scenarios/${encodeURIComponent(id)}`, json('PATCH', { name, description }));
+}
+
+/** Delete a Scenario and its data. */
+export function deleteScenario(id) {
+  return request(`/api/scenarios/${encodeURIComponent(id)}`, { method: 'DELETE' });
+}
