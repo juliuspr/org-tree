@@ -1,0 +1,108 @@
+# Org Tree
+
+A tool for communicating how an organisation is structured and how information (Signals) travels through it.
+
+Naming rule: all terms are English. Norwegian words are listed under _Avoid_ because they have proven confusing. Body type values (Komité, Utvalg, Fagråd, Ledergruppe, Styre…) are the organisation's own names and stay Norwegian as data.
+
+## Structure
+
+**Scenario**:
+One complete, self-contained model of the organisation, e.g. "Nåsituasjon" or "Forslag A". A new Scenario is made by duplicating an existing one; Nodes keep their ids.
+_Avoid_: Version, snapshot, draft
+
+**Node**:
+Anything placed on the canvas: a Role, a Unit, a Body or a Stakeholder.
+_Avoid_: Box, item, entity
+
+**Role**:
+A position in the organisation, e.g. "Rektor" or "Rådgiver". Never a named person.
+_Avoid_: Rolle, stilling, person, employee
+
+**Unit**:
+An organisational unit people work in, e.g. an avdeling, seksjon or fakultet.
+_Avoid_: Enhet, department
+
+**Body**:
+A group that meets and decides or advises, e.g. a komité, utvalg, fagråd, ledergruppe or styre.
+_Avoid_: Organ, entity, committee (as the general term)
+
+**Body type**:
+The kind of a Body, e.g. Komité or Ledergruppe. The list of Body types is editable per Scenario.
+_Avoid_: Organtype
+
+**Leadership group**:
+A Body of type Ledergruppe whose members are Roles.
+_Avoid_: Ledergruppe (as a term; it is a Body type value)
+
+**Stakeholder**:
+A party outside the organisation that interacts with it, e.g. students or a ministry. Often where a Signal enters.
+_Avoid_: Interessent, external, actor
+
+## Relationships
+
+**Relationship**:
+A typed, directed link between two Nodes. The set of types is fixed.
+_Avoid_: Relasjon, edge, connection
+
+**Line**:
+The primary Relationship that places a Node in the tree, pointing to the Node above it. Each Node has at most one.
+_Avoid_: Linje, parent, reports-to
+
+**Membership**:
+A Relationship placing a Role in a Body or as leader of a Unit, optionally with a function such as leader, secretary or observer.
+_Avoid_: Medlemskap
+
+**Appoints**:
+A Relationship where one Node appoints the members of another, e.g. a styre appoints a komité.
+_Avoid_: Oppnevner
+
+**Advises**:
+A Relationship where one Node gives advice to another, e.g. a fagråd advises an utvalg.
+_Avoid_: Rådgir
+
+**Stakeholder of**:
+A Relationship connecting a Stakeholder to a Node it relates to.
+
+## Metadata
+
+**FTE share**:
+The share of a full-time position a Role represents; with several holders, the total.
+_Avoid_: Stillingsprosent
+
+**Headcount**:
+How many people hold a Role.
+_Avoid_: Antall
+
+**Job description**:
+The written responsibilities of a Role: optional text and/or a link to the official document.
+_Avoid_: Instruks
+
+**Mandate**:
+The written purpose and authority of a Body: the Body equivalent of a Job description.
+_Avoid_: Mandat, terms of reference
+
+## Signals
+
+**Signal**:
+A named kind of information that enters the organisation and travels through it, e.g. "Student complaint about teaching". May note a frequency, e.g. "~200/year".
+_Avoid_: Message, case, flow
+
+**Pathway**:
+An ordered sequence of Hops a Signal follows from its Entry point to its End point. A Signal can have several, e.g. "as it is" vs "as intended".
+_Avoid_: Bane, route, flow, path
+
+**Entry point**:
+The Node where a Pathway begins: where the Signal enters the organisation.
+_Avoid_: Inngang, source
+
+**End point**:
+The Node where a Pathway ends: where the Signal is decided, archived or lost.
+_Avoid_: Sluttpunkt, destination
+
+**Hop**:
+One step of a Pathway from one Node to another, with a channel (e.g. email, meeting) and an optional note.
+_Avoid_: Hopp, step, edge
+
+**Off-structure Hop**:
+A Hop between two Nodes that no Relationship connects: information bypassing the structure.
+_Avoid_: Shortcut, bypass
