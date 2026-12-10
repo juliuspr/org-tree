@@ -146,7 +146,7 @@ const fakeSession = () => ({
 });
 const tick = () => new Promise((resolve) => setTimeout(resolve, 5));
 
-test('the Tables view shows the ledger without a tab bar while there is one table, and adds undo buttons to the top bar', () => {
+test('the Tables view shows the ledger by default, and adds undo buttons to the top bar', () => {
   const container = h('div');
   const topbar = h('header');
   const view = showTables({ session: fakeSession(), container, topbar, params: {} });

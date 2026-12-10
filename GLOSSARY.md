@@ -148,3 +148,11 @@ _Avoid_: Spreadsheet, report
 **Programme ledger**:
 The table with one row per Programme, grouped by Studieleder, with students, the Studieleder's FTE share, the contacts' FTE share, sums and the share per student. A Programme group is a row of its own above its Programmes.
 _Avoid_: Programme list
+
+**Studieleder load**:
+The table with one row per Studieleder: its students, FTE share, share per student, how many Nodes it deals with in each category, its Studieplaner (Programmes) and Undervisere, its communication overhead (the Nodes it deals with plus its Undervisere) and its share per unit of overhead. A Studieleder deals with every Node connected, in either direction, to it or to its Programmes (through a Programme group too). Sortable by any column.
+_Avoid_: Workload table
+
+**Role sheet**:
+The page of the Tables view that shows one Studieleder, Fagkontakt or Programkontakt Role: its figures, its Programmes and everyone it deals with, grouped by category with the Relationship that connects them. Removing a Programme there removes only that Role's Responsible for.
+_Avoid_: Role card

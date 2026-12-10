@@ -27,10 +27,13 @@ const SAVE_REFUSED = new Set(['conflict', 'invalid', 'failed']);
  * `baseline`: the Scenario to compare with). Returns { onChange(scenario),
  * onError(problem), setParams(params), destroy() }: see scenario-page.js.
  *
- * Each table is drawn from a `ctx` { scenario, editable, params, commit(scenario),
- * update(id, changes), setResponsible(targetId, kind, nodeId | null, key),
- * refresh(key) }: `commit` saves any new Scenario through
- * the session, `update` changes fields of one Node, `refresh(key)` redraws
+ * Each table is drawn from a `ctx` { scenario, scenarioId, editable, params,
+ * commit(scenario), update(id, changes), edit(change),
+ * setResponsible(targetId, kind, nodeId | null, key), redraw(), refresh(key) }:
+ * `commit` saves any new Scenario through the session, `update` changes fields
+ * of one Node, `edit(change)` saves `change(the session's current Scenario)`,
+ * `redraw()` draws the tables again (keeping the focused cell and what was
+ * typed in it), `refresh(key)` redraws
  * with the saved value in the cell `key` (its `data-cell`), or in every cell
  * without a key, to put back a value that was refused.
  */
@@ -46,6 +49,7 @@ export function showTables({ session, container, topbar, params }) {
   const undoControls = editable ? enableUndo({ session, toolbarHost: topbar, active: () => true }) : null;
   const commit = (scenario) => session.commit(scenario);
   const ctx = {
+    scenarioId: session.details.id,
     editable,
     scenario: session.scenario,
     params,
@@ -56,6 +60,8 @@ export function showTables({ session, container, topbar, params }) {
       if (next === session.scenario) ctx.refresh(key); // refused or unchanged: show what is saved
       else commit(next);
     },
+    edit: (change) => commit(change(session.scenario)),
+    redraw: scheduleDraw,
     refresh(key) {
       if (key) revertKeys.add(key);
       else revertAll = true;
