@@ -22,6 +22,10 @@ _Avoid_: Rolle, stilling, person, employee
 An organisational unit people work in, e.g. an avdeling, seksjon or fakultet.
 _Avoid_: Enhet, department
 
+**Unit type**:
+The kind of a Unit, e.g. Seksjon or Fagseksjon. Optional; the list of Unit types is editable per Scenario.
+_Avoid_: Enhetstype
+
 **Body**:
 A group that meets and decides or advises, e.g. a komité, utvalg, fagråd, ledergruppe or styre.
 _Avoid_: Organ, entity, committee (as the general term)
@@ -47,8 +51,12 @@ A study programme the organisation offers, e.g. "BA Utøvende klassisk". Not a g
 _Avoid_: Studieprogram, program, course
 
 **Programme type**:
-The level of a Programme: BA, MA, VU (videreutdanning) or Other. A fixed list, unlike Body and Role types.
+The level of a Programme, e.g. BA, MA, VU (videreutdanning) or Other. Every Programme has one; the list of Programme types is editable per Scenario, like Body types.
 _Avoid_: Programtype, degree
+
+**Programme group**:
+A named set of Programmes run together, e.g. "Kirkemusikk" (its BA, MA and VU). Being Responsible for a Programme group means being Responsible for each Programme in it.
+_Avoid_: Bundle, programme cluster, group (alone)
 
 ## Relationships
 
@@ -76,7 +84,7 @@ _Avoid_: Rådgir
 A Relationship connecting a Stakeholder to a Node it relates to.
 
 **Responsible for**:
-A Relationship from a Role or a Body to a Programme it is in charge of, e.g. a Studieleder or a Programutvalg to its Programmes.
+A Relationship from a Role or a Body to a Programme or Programme group it is in charge of, e.g. a Studieleder or a Programutvalg to its Programmes.
 _Avoid_: Ansvarlig for, owns, manages
 
 ## Metadata
