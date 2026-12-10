@@ -1,0 +1,9 @@
+// The model module: pure domain rules shared by the server and the page.
+// No DOM, no filesystem. A Scenario here is the plain object
+// { bodyTypes, nodes, relationships, signals } (see docs/data-format.md).
+//
+// Each concern lives in its own file; this file is the public interface.
+
+export { NODE_KINDS, RELATIONSHIP_TYPES, SCENARIO_FILES } from './constants.js';
+export { validateScenario } from './validate.js';
+export { findLineCycles } from './tree.js';
