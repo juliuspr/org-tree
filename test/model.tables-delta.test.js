@@ -48,3 +48,17 @@ test('a Node not in the baseline is "new"', () => {
 test('a Node that is not in the current Scenario has no Δ', () => {
   assert.equal(roleDelta(scenario(), scenario(), 'gone', 'fte'), null);
 });
+
+test('Programmes in a Programme group count for the Studieleder through the group', () => {
+  const grouped = (students, withSecond = true) => ({
+    nodes: [
+      { id: 'sl', kind: 'role', name: 'Studieleder A', roleType: 'Studieleder', fte: 0.5 },
+      { id: 'g', kind: 'programme_group', name: 'Komposisjon' },
+      { id: 'p1', kind: 'programme', name: 'BA', programmeType: 'BA', group: 'g', students },
+      ...(withSecond ? [{ id: 'p2', kind: 'programme', name: 'MA', programmeType: 'MA', group: 'g', students: 5 }] : []),
+    ],
+    relationships: [{ id: 'r1', type: 'responsible_for', from: 'sl', to: 'g' }],
+  });
+  assert.deepEqual(roleDelta(grouped(12), grouped(10), 'sl', 'students'), { status: 'up', change: 2, previous: 15 });
+  assert.deepEqual(roleDelta(grouped(10), grouped(10, false), 'sl', 'students'), { status: 'up', change: 5, previous: 10 });
+});

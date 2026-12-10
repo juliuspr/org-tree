@@ -14,5 +14,6 @@ export { countFromText, fteFromPercentText, percentFromFte } from './values.js';
 export { categoryOf, counterpartsOf } from './counterparts.js';
 export { roleFigures, studiederLoad } from './load.js';
 export { resourceRoles, roleSheet } from './role-sheet.js';
+export { dependencyMatrix, toggleResponsible } from './matrix.js';
 export { removeResponsibleFor } from './role-edits.js';
 export { DELTA_KEYS, roleDelta } from './delta.js';

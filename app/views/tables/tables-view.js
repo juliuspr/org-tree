@@ -85,7 +85,10 @@ export function showTables({ session, container, topbar, params, drawnAt, compar
       const next = deleteProgramme(current, id, { drawnAt: drawnAt?.(current) });
       if (next !== current) commit(next);
     },
-    edit: (change) => commit(change(session.scenario)),
+    edit(change) {
+      const next = change(session.scenario);
+      if (next !== session.scenario) commit(next); // an edit that changes nothing saves nothing
+    },
     redraw: scheduleDraw,
     refresh(key) {
       if (key) revertKeys.add(key);
@@ -103,13 +106,18 @@ export function showTables({ session, container, topbar, params, drawnAt, compar
   const baseline = createBaseline({
     read: compare.read,
     onChange() {
+      if (gone) return;
       drawCompare();
       scheduleDraw();
     },
   });
   const baselineOf = (given) => (given.baseline && given.baseline !== ctx.scenarioId ? given.baseline : null);
   function drawCompare() {
-    compareHost.replaceChildren(...[compareBar(ctx.scenarioId, scenarios, baseline.state, ctx.params)].filter(Boolean));
+    // The select is built again; keep the keyboard focus on it (stepping with the arrow keys changes it again and again).
+    const hadFocus = document.activeElement?.dataset?.compare !== undefined;
+    const bar = compareBar(ctx.scenarioId, scenarios, baseline.state, ctx.params);
+    compareHost.replaceChildren(bar);
+    if (hadFocus) bar.select.focus();
   }
   async function loadScenarioList() {
     try {

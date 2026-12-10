@@ -5,11 +5,13 @@
 // is one more entry here.
 import { renderLedger } from './ledger.js';
 import { renderLoad } from './load.js';
+import { renderMatrix } from './matrix.js';
 import { renderRoles } from './roles.js';
 
 export const TABLES = Object.freeze([
   { id: 'ledger', label: 'tables.view.ledger', render: renderLedger },
   { id: 'load', label: 'tables.view.load', render: renderLoad },
+  { id: 'matrix', label: 'tables.view.matrix', render: renderMatrix },
   { id: 'roles', label: 'tables.view.roles', render: renderRoles },
 ]);
 

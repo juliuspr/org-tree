@@ -26,7 +26,9 @@ export function compareBar(scenarioId, scenarios, baseline, params) {
     h('option', { value: '', selected: !baseline.id }, t('tables.compare.none')),
     options.map((s) => h('option', { value: s.id, selected: s.id === baseline.id }, s.name)),
   );
-  return h('div', { class: 'compare' }, h('label', {}, t('tables.compare.label'), ' ', select), note(baseline, options));
+  const bar = h('div', { class: 'compare' }, h('label', {}, t('tables.compare.label'), ' ', select), note(baseline, options));
+  bar.select = select; // so the view can put the focus back after a redraw
+  return bar;
 }
 
 function note(baseline, options) {

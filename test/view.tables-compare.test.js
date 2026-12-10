@@ -179,3 +179,27 @@ test('comparing a Scenario with itself shows no Δ', async () => {
   assert.equal(dom.find(container, (el) => /\bd\b/.test(el.attrs.class ?? '')).length, 0);
   view.destroy();
 });
+
+test('the Compare with select keeps the keyboard focus over a redraw', async () => {
+  const { container, view } = await open(make(), { view: 'load' }, {});
+  const select = () => dom.find(container, (el) => el.tag === 'select')[0];
+  select().focus();
+  view.setParams({ view: 'load', baseline: 'plan' });
+  await tick();
+  assert.equal(document.activeElement, select());
+  view.destroy();
+});
+
+test('an unreadable baseline keeps the name it had', async () => {
+  let broken = false;
+  const { container, view } = await open(make(), { view: 'load', baseline: 'plan' }, {
+    get plan() {
+      return broken ? new Error('gone') : () => make();
+    },
+  });
+  broken = true;
+  await view.diskChanged({ scenario: 'plan', file: 'nodes', version: 'z' });
+  await tick();
+  assert.match(dom.textOf(container), /Cannot compare with "Forslag"/);
+  view.destroy();
+});

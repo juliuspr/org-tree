@@ -157,6 +157,10 @@ _Avoid_: Workload table
 The other Scenario the Tables view is compared with ("Compare with", kept in the address). It is read only and kept current on live updates. Beside a Role's FTE share, sum, students and communication overhead the view shows Δ, the change from the baseline, matched by Node id; a Node missing from the baseline is marked "new".
 _Avoid_: Reference Scenario
 
+**Dependency matrix**:
+The table with the Programmes down (under their Studieleder) and every Studieleder, Programutvalg, Fagkontakt and Programkontakt across. A filled cell is a Responsible for; clicking a cell adds or removes it. A Studieleder or Programutvalg is one per Programme, so a click on another replaces it; a Fagkontakt or Programkontakt can be one of several. A click on a Programme in a Programme group acts on the Programme group's Responsible for.
+_Avoid_: grid
+
 **Role sheet**:
 The page of the Tables view that shows one Studieleder, Fagkontakt or Programkontakt Role: its figures, its Programmes and everyone it deals with, grouped by category with the Relationship that connects them. Removing a Programme there removes only that Role's Responsible for.
 _Avoid_: Role card

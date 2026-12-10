@@ -29,7 +29,7 @@ export function createBaseline({ onChange, read = readScenario }) {
       state = { id, status: 'ready', name: loaded.name, scenario };
     } catch (error) {
       if (mine !== ticket) return;
-      state = { id, status: 'unreadable', message: error.message };
+      state = { id, status: 'unreadable', name: state.id === id ? state.name : undefined, message: error.message }; // the last known name stays
     }
     onChange();
   }

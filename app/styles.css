@@ -655,3 +655,14 @@ a.link:hover, .t button.link:hover { text-decoration: underline; }
 .who h5 { margin: 0 0 0.2rem; font-size: 0.8rem; color: var(--muted); text-transform: uppercase; }
 .who ul { margin: 0; padding-left: 1rem; }
 .who .muted { color: var(--muted); }
+
+/* Dependency matrix (#34). */
+.matrix th.n { text-align: center; }
+.matrix th.band { text-align: center; font-size: 0.75rem; }
+.matrix th.rot { height: 9rem; white-space: nowrap; vertical-align: bottom; padding: 0.2rem 0; width: 1.9rem; }
+.matrix th.rot > div { transform: rotate(-60deg); transform-origin: 0.9rem 100%; width: 1.6rem; }
+.matrix td.n { text-align: center; }
+.matrix td.on { background: var(--role); font-weight: 700; }
+.matrix td.on.body { background: var(--body); }
+.t button.cell { font: inherit; min-width: 2.5rem; min-height: 1.4rem; background: none; border: 1px solid transparent; cursor: pointer; color: inherit; }
+.t button.cell:hover, .t button.cell:focus-visible { border-color: var(--accent); background: #fff; }
