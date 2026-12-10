@@ -79,6 +79,7 @@
   .views { margin-left: auto; font-size: 0.9rem; }
   .d { color: var(--muted); font-size: 0.75rem; margin-left: 0.25rem; white-space: nowrap; }
   .d.up { color: #8a1f1f; } .d.down { color: #3d7a3a; }
+  .scenario-dialog select { width: 100%; margin-bottom: 0.5rem; padding: 0.45rem 0.6rem; font: inherit; border: 1px solid var(--border); border-radius: 6px; }
 </style>
 </head>
 <body>
@@ -88,6 +89,7 @@
 const scenarioId = new URLSearchParams(location.search).get('scenario') ?? 'nmh-v1';
 let nodes = [];
 let relationships = [];
+let programmeTypeList = [];
 let scenarioName = scenarioId;
 let scenarioList = [];
 const baselineId = new URLSearchParams(location.search).get('baseline');
@@ -99,6 +101,7 @@ async function load() {
   const d = await (await fetch(`/api/scenarios/${encodeURIComponent(scenarioId)}`, { cache: 'no-store' })).json();
   scenarioName = d.name;
   nodes = d.files.nodes.content?.nodes ?? [];
+  programmeTypeList = d.files.nodes.content?.programmeTypes ?? [];
   relationships = d.files.relationships.content?.relationships ?? [];
   scenarioList = (await (await fetch('/api/scenarios', { cache: 'no-store' })).json()).scenarios;
   if (baselineId) {
@@ -116,6 +119,7 @@ new EventSource('/api/events').addEventListener('change', async (e) => {
 const byId = (id) => nodes.find((n) => n.id === id);
 const isResourceRole = (n) => n.kind === 'role' && ['Studieleder', 'Fagkontakt', 'Programkontakt'].includes(n.roleType);
 const studieledere = () => nodes.filter((n) => n.kind === 'role' && n.roleType === 'Studieleder');
+const programmeTypes = () => (programmeTypeList.length ? programmeTypeList : [...new Set(programmes().map((p) => p.programmeType))]);
 const programmes = () => nodes.filter((n) => n.kind === 'programme');
 const resp = () => relationships.filter((r) => r.type === 'responsible_for');
 const programmesOf = (id) => [...new Set(resp().filter((r) => r.from === id).map((r) => byId(r.to)).flatMap((n) =>
@@ -183,12 +187,32 @@ function setResponsible(pid, pred, newFrom) {
   if (newFrom) rel('responsible_for', newFrom, pid);
   render();
 }
+/** Ask for the new Programme's details in a modal; nothing is created until it is submitted. */
 function addProgramme(slId) {
-  const p = node({ id: `n-p-${++seq}`, kind: 'programme', name: 'Ny programme', programmeType: 'VU', students: 0 });
-  rel('responsible_for', slId, p);
-  const pu = relationships.find((r) => r.type === 'membership' && r.from === slId && byId(r.to).bodyType === 'Programutvalg');
-  if (pu) rel('responsible_for', pu.to, p);
-  render();
+  const pu = relationships.find((r) => r.type === 'membership' && r.from === slId && byId(r.to)?.bodyType === 'Programutvalg');
+  const field = (label, input) => [h('label', { for: input.id }, label), input];
+  const name = h('input', { id: 'np-name', required: true, autocomplete: 'off', autofocus: true });
+  const type = h('select', { id: 'np-type' }, programmeTypes().map((t) => h('option', { value: t }, t)));
+  const students = h('input', { id: 'np-students', type: 'number', min: 0, step: 1, value: 0 });
+  const sl = h('select', { id: 'np-sl' }, h('option', { value: '' }, '—'), studieledere().map((o) => h('option', { value: o.id, selected: o.id === slId }, o.name)));
+  const puSel = h('select', { id: 'np-pu' }, h('option', { value: '' }, '—'), allPUs().map((o) => h('option', { value: o.id, selected: o.id === pu?.to }, o.name)));
+  const dialog = h('dialog', { class: 'scenario-dialog', 'aria-labelledby': 'np-title' },
+    h('form', { method: 'dialog' },
+      h('h1', { id: 'np-title' }, 'New Programme'),
+      field('Name', name), field('Programme type', type), field('Students', students), field('Studieleder', sl), field('Programutvalg', puSel),
+      h('div', { class: 'dialog-actions' },
+        h('button', { type: 'button', onclick: () => dialog.close('') }, 'Cancel'),
+        h('button', { value: 'add', class: 'primary' }, 'Add Programme'))));
+  dialog.addEventListener('close', () => {
+    dialog.remove();
+    if (dialog.returnValue !== 'add') return;
+    const p = node({ id: `n-p-${++seq}`, kind: 'programme', name: name.value.trim(), programmeType: type.value, students: Number(students.value) || 0 });
+    if (sl.value) rel('responsible_for', sl.value, p);
+    if (puSel.value) rel('responsible_for', puSel.value, p);
+    render();
+  });
+  document.body.append(dialog);
+  dialog.showModal();
 }
 function h(tag, attrs = {}, ...kids) {
   const el = document.createElement(tag);
