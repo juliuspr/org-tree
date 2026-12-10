@@ -96,7 +96,7 @@ _Avoid_: Rådgir
 A Relationship connecting a Stakeholder to a Node it relates to.
 
 **Placed in**:
-A Relationship from a Course to the Variant, or the Programme without Variants, whose students take it.
+A Relationship from a Course to a Variant or a Programme whose students take it. A Course every Variant of a Programme takes can be Placed in the Programme itself.
 _Avoid_: Emneplassering, belongs to
 
 **Part of**:
