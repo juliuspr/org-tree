@@ -59,6 +59,11 @@ const en = {
   'field.bodyType': 'Body type',
   'field.text': 'Text',
   'field.url': 'Link',
+
+  // Read-only mode (no server)
+  'readOnly.notice': 'Read-only',
+  'readOnly.explain': 'No save server is running, so this page can only show the data.',
+  'readOnly.refused': 'This page is read-only: there is no save server.',
 };
 
 const dictionaries = { en };

@@ -122,3 +122,19 @@ html, body { margin: 0; height: 100%; }
 
 .body-type rect { fill: var(--body-stroke); }
 .body-type text { font-size: 10px; font-weight: 600; fill: #fff; }
+
+/* Read-only mode (#11): no server, no saving. Editing controls carry the
+   class `edit-only` and disappear; see app/read-only.js. */
+.read-only .edit-only { display: none !important; }
+.read-only-notice {
+  position: fixed;
+  left: 1rem;
+  bottom: 1rem;
+  margin: 0;
+  padding: 0.3rem 0.7rem;
+  background: var(--panel);
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 0.85rem;
+}
