@@ -33,7 +33,8 @@ export function pinEmptiedGroups(before, after, drawnAt) {
  */
 export function responsibleFor(scenario, programmeId) {
   const byId = new Map((scenario.nodes ?? []).map((n) => [n.id, n]));
-  const group = byId.get(byId.get(programmeId)?.group) ?? null;
+  const named = byId.get(byId.get(programmeId)?.group);
+  const group = named?.kind === 'programme_group' ? named : null;
   const to = (id, via) =>
     (scenario.relationships ?? [])
       .filter((r) => r.type === 'responsible_for' && r.to === id && byId.has(r.from))

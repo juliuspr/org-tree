@@ -12,7 +12,7 @@ export { DEFAULT_BODY_TYPES, DEFAULT_PROGRAMME_TYPES, DEFAULT_ROLE_TYPES, DEFAUL
 export { duplicateScenario, emptyScenario, newScenarioId } from './scenarios.js';
 export { filesFromScenario } from './files.js';
 export { newId } from './ids.js';
-export { addNode, duplicateNode, updateNode, removeNode, addBodyType, addRoleType, addProgrammeType, addUnitType, addNodeType, nodeType, nodeLabel } from './nodes.js';
+export { addNode, duplicateNode, updateNode, removeNode, addBodyType, addRoleType, addProgrammeType, addUnitType, addNodeType, nodeType, nodeLabel, programmeGroupTypes } from './nodes.js';
 export { validateFileContent } from './file-shape.js';
 export {
   addRelationship,

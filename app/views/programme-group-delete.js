@@ -24,18 +24,18 @@ export async function confirmDeleteProgrammeGroup(scenario, group, { relationshi
     h(
       'form',
       { method: 'dialog' },
-      h('h1', { id: `group-delete-title-${n}` }, t('group.delete.title', { name: group.name })),
-      h('p', {}, t('group.delete.programmes', { count: programmes })),
+      h('h1', { id: `group-delete-title-${n}` }, t('programmeGroup.delete.title', { name: group.name })),
+      h('p', {}, t('programmeGroup.delete.programmes', { count: programmes })),
       ...(relationships.length > 0
-        ? [h('p', {}, t('group.delete.relationships', { count: relationships.length })), h('ul', { class: 'group-delete-relationships' }, ...relationships.map((line) => h('li', {}, line)))]
+        ? [h('p', {}, t('programmeGroup.delete.relationships', { count: relationships.length })), h('ul', { class: 'group-delete-relationships' }, ...relationships.map((line) => h('li', {}, line)))]
         : []),
       ...(pathways.length > 0 ? [h('p', {}, t('edit.deleteUsedByPathways', { name: group.name, pathways }))] : []),
-      ...(copyable ? [h('label', { for: `group-copy-${n}` }, copy, ' ', t('group.delete.copy'))] : []),
+      ...(copyable ? [h('label', { for: `group-copy-${n}` }, copy, ' ', t('programmeGroup.delete.copy'))] : []),
       h(
         'div',
         { class: 'dialog-actions' },
         h('button', { value: 'cancel', autofocus: true }, t('picker.cancel')),
-        h('button', { value: 'delete', class: 'danger' }, t('group.delete.confirm')),
+        h('button', { value: 'delete', class: 'danger' }, t('programmeGroup.delete.confirm')),
       ),
     ),
   );

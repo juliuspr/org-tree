@@ -26,9 +26,9 @@ export function addNode(scenario, { kind, name }) {
 }
 
 /**
- * Copy the Node `id` (every field but its id) to a new Node pinned at
- * `position`, added right after it. Relationships and Pathways are not
- * copied. Returns { scenario, node }, or { scenario, node: null } if there
+ * Copy the Node `id` (every field but its id and Programme group) to a new
+ * Node pinned at `position`, added right after it. Relationships and
+ * Pathways are not copied. Returns { scenario, node }, or { scenario, node: null } if there
  * is no such Node.
  */
 export function duplicateNode(scenario, id, position) {
@@ -36,6 +36,7 @@ export function duplicateNode(scenario, id, position) {
   const index = nodes.findIndex((n) => n.id === id);
   if (index === -1) return { scenario, node: null };
   const node = { ...structuredClone(nodes[index]), id: newId('n', idsIn(scenario)) };
+  delete node.group; // A copy of a grouped Programme stays out of the group.
   node.position = { x: Math.round(position.x), y: Math.round(position.y) };
   return { scenario: { ...scenario, nodes: nodes.toSpliced(index + 1, 0, node) }, node };
 }
@@ -113,11 +114,12 @@ export function nodeType(node) {
  * order of the Scenario's Programme type list: "Kirkemusikk (BA, MA, VU)".
  */
 export function nodeLabel(scenario, node) {
-  const type = node.kind === 'programme_group' ? groupTypes(scenario, node.id).join(', ') : nodeType(node);
+  const type = node.kind === 'programme_group' ? programmeGroupTypes(scenario, node.id).join(', ') : nodeType(node);
   return type ? `${node.name} (${type})` : node.name;
 }
 
-function groupTypes(scenario, groupId) {
+/** The Programme types of the Programme group `groupId`'s Programmes, distinct and in the order of the Scenario's list. */
+export function programmeGroupTypes(scenario, groupId) {
   const present = new Set(programmesOf(scenario, groupId).map(nodeType));
   return typeListOf(scenario, 'programme').filter((type) => present.has(type));
 }

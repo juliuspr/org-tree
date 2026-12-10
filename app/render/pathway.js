@@ -8,7 +8,8 @@
 import { s } from '../dom.js';
 import { classifyHops, endPoint, entryPoint } from '../model/index.js';
 import { t } from '../strings.js';
-import { boxSize, toEdge } from './layout.js';
+import { arrowCurve } from './geometry.js';
+import { boxSize } from './layout.js';
 
 /**
  * Build the SVG group for `pathway` (a Pathway object from the Scenario).
@@ -131,13 +132,7 @@ function hopMarkers() {
 
 /** A quadratic curve between two centres, bent by `bend`, trimmed to the edges of boxes of `sizeA` and `sizeB`. */
 function curve(a, b, bend, sizeA, sizeB) {
-  const dx = b.x - a.x;
-  const dy = b.y - a.y;
-  const length = Math.hypot(dx, dy) || 1;
-  const control = { x: (a.x + b.x) / 2 - (dy / length) * bend, y: (a.y + b.y) / 2 + (dx / length) * bend };
-  const start = toEdge(a, sizeA, control, 3);
-  const end = toEdge(b, sizeB, control, 3);
-  const mid = { x: (start.x + 2 * control.x + end.x) / 4, y: (start.y + 2 * control.y + end.y) / 4 };
+  const { start, control, end, mid } = arrowCurve(a, sizeA, b, sizeB, bend, 3);
   return { d: `M${start.x},${start.y} Q${control.x},${control.y} ${end.x},${end.y}`, mid };
 }
 

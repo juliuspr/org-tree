@@ -26,18 +26,6 @@ export function boxSize(layout, id) {
 }
 
 /**
- * Where the ray from a box's centre towards `toward` leaves the box of `size`,
- * `margin` px outside it, so an arrow ends at a Node's or a frame's edge.
- */
-export function toEdge(centre, size, toward, margin = 2) {
-  const dx = toward.x - centre.x;
-  const dy = toward.y - centre.y;
-  if (dx === 0 && dy === 0) return centre;
-  const scale = 1 / Math.max(Math.abs(dx) / (size.width / 2 + margin), Math.abs(dy) / (size.height / 2 + margin));
-  return { x: centre.x + dx * scale, y: centre.y + dy * scale };
-}
-
-/**
  * Lay out a Scenario. Returns
  *   { positions: Map<nodeId, { x, y }>, links: [{ from, to }], band, programmeBand, frames }
  * where x, y is the centre of the Node and each link is a Line
@@ -64,6 +52,11 @@ export function layoutScenario(scenario) {
     gapBetween: (a, b) => (groupOf(a) !== groupOf(b) ? 2 * FRAME_PADDING : 0),
     extraTop: titles,
   });
+  // An empty group's frame is centred on its position; raise it by half a
+  // title strip so it lines up with the frames around Programmes and fits the band.
+  for (const node of inBand) {
+    if (node.kind === 'programme_group') positions.get(node.id).y -= FRAME_TITLE / 2;
+  }
   applyPins(nodes, positions);
   const frames = layoutFrames(nodes, positions);
   return { positions, links, band, programmeBand, frames };

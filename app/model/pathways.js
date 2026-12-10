@@ -17,13 +17,22 @@ export function endPoint(pathway) {
  *   { index, from, to, channel, note?, relationships, offStructure }
  * where `relationships` lists the ids of the Relationships (of any type, in
  * either direction) between the Hop's two Nodes, and `offStructure` is true
- * when there are none. A Hop that stays at one Node is not Off-structure.
+ * when there are none. A Responsible for to a Programme group also connects
+ * its Role or Body to each Programme in the group. A Hop that stays at one
+ * Node is not Off-structure.
  */
 export function classifyHops(scenario, pathway) {
+  const nodes = scenario?.nodes ?? [];
+  const groups = new Set(nodes.filter((n) => n.kind === 'programme_group').map((n) => n.id));
   const between = new Map(); // "a b" (sorted) → Relationship ids
+  const connect = (a, b, id) => {
+    const key = pairKey(a, b);
+    between.set(key, [...(between.get(key) ?? []), id]);
+  };
   for (const r of scenario?.relationships ?? []) {
-    const key = pairKey(r.from, r.to);
-    between.set(key, [...(between.get(key) ?? []), r.id]);
+    connect(r.from, r.to, r.id);
+    if (r.type !== 'responsible_for' || !groups.has(r.to)) continue;
+    for (const p of nodes) if (p.kind === 'programme' && p.group === r.to) connect(r.from, p.id, r.id);
   }
   return (pathway?.hops ?? []).map((hop, index) => {
     const relationships = between.get(pairKey(hop.from, hop.to)) ?? [];

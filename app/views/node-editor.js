@@ -51,7 +51,7 @@ export function createNodeEditor({ session, svg, toolbarHost, panelHost, countHo
   );
   // With several Nodes selected: how many, and what can be done with them.
   const countText = h('span', { 'aria-live': 'polite' });
-  const groupButton = h('button', { type: 'button', onclick: () => groupSelection(), hidden: true }, t('group.create'));
+  const groupButton = h('button', { type: 'button', onclick: () => groupSelection(), hidden: true }, t('programmeGroup.create'));
   const count = h('div', { class: 'selection-count edit-only', hidden: true }, countText, groupButton);
   countHost.append(count);
 
@@ -67,7 +67,7 @@ export function createNodeEditor({ session, svg, toolbarHost, panelHost, countHo
     if (!programmes) return;
     // Programmes run together often share a name (Kirkemusikk BA, MA, VU): suggest it.
     const names = new Set(programmes.map((p) => p.name));
-    const name = prompt(t('group.namePrompt'), names.size === 1 ? programmes[0].name : '');
+    const name = prompt(t('programmeGroup.namePrompt'), names.size === 1 ? programmes[0].name : '');
     if (!name?.trim()) return;
     const { scenario, group } = groupProgrammes(session.scenario, programmes.map((p) => p.id), name);
     commitKeepingFrames(session, scenario);
@@ -152,7 +152,7 @@ export function createNodeEditor({ session, svg, toolbarHost, panelHost, countHo
     if (node.kind === 'programme_group') {
       const name = (nodeId) => scenario.nodes.find((n) => n.id === nodeId)?.name ?? nodeId;
       const relationships = touching.map((r) =>
-        t('group.delete.relationship', { from: name(r.from), type: t(`relationship.${r.type}`), to: name(r.to) }),
+        t('programmeGroup.delete.relationship', { from: name(r.from), type: t(`relationship.${r.type}`), to: name(r.to) }),
       );
       const answer = await confirmDeleteProgrammeGroup(scenario, node, { relationships, pathways: used });
       if (!answer) return;

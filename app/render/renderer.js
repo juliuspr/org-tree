@@ -4,7 +4,8 @@
 import { s } from '../dom.js';
 import { t } from '../strings.js';
 import { focusGroup, groupDecorations } from './groups.js';
-import { boxSize, FRAME_TITLE, layoutScenario, NODE_HEIGHT, NODE_WIDTH, toEdge } from './layout.js';
+import { arrowCurve } from './geometry.js';
+import { boxSize, FRAME_TITLE, layoutScenario, NODE_HEIGHT, NODE_WIDTH } from './layout.js';
 import { RELATIONSHIP_TYPES, findPathway, nodeType } from '../model/index.js';
 import { drawPathways } from './pathway.js';
 
@@ -127,13 +128,7 @@ function describe(r, byId) {
  * Programme group's frame) so the arrowhead is visible.
  */
 function curve(a, b, bend, sizeA, sizeB) {
-  const dx = b.x - a.x;
-  const dy = b.y - a.y;
-  const length = Math.hypot(dx, dy) || 1;
-  const control = { x: (a.x + b.x) / 2 - (dy / length) * bend, y: (a.y + b.y) / 2 + (dx / length) * bend };
-  const start = toEdge(a, sizeA, control);
-  const end = toEdge(b, sizeB, control);
-  const mid = { x: (start.x + 2 * control.x + end.x) / 4, y: (start.y + 2 * control.y + end.y) / 4 };
+  const { start, control, end, mid } = arrowCurve(a, sizeA, b, sizeB, bend);
   return { d: `M${start.x},${start.y} Q${control.x},${control.y} ${end.x},${end.y}`, mid };
 }
 

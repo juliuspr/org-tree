@@ -54,8 +54,8 @@ const en = {
   'error.programmeGroupLine': ({ id }) =>
     `Line "${id}" starts or ends at a Programme group: Programme groups are outside the tree and have no Line.`,
   'error.unknownProgrammeGroup': ({ id, group }) =>
-    `Programme "${id}" is in a group ${JSON.stringify(group)} that is not a Programme group of this Scenario.`,
-  'error.groupNotProgramme': ({ id }) => `Node "${id}" has a group, but only a Programme can be in a Programme group.`,
+    `Programme "${id}" names ${JSON.stringify(group)} as its Programme group, but that is not a Programme group of this Scenario.`,
+  'error.groupNotProgramme': ({ id }) => `Node "${id}" names a Programme group, but only a Programme can be in a Programme group.`,
   'error.invalidResponsibility': ({ id }) =>
     `Responsible for "${id}" must go from a Role or a Body to a Programme or a Programme group.`,
   'error.invalidFile': ({ file }) =>
@@ -292,23 +292,23 @@ const en = {
   'group.memberOf': ({ name }) => `Member of ${name}`,
 
   // Programme groups (#23)
-  'group.create': 'Group Programmes',
-  'group.namePrompt': 'Name the Programme group (e.g. Kirkemusikk):',
-  'group.programmes': 'Programmes',
-  'group.noProgrammes': 'No Programmes in this group.',
-  'group.addProgramme': 'Add Programme…',
-  'group.pickProgramme': ({ name }) => `Click a Programme to add to ${name}.`,
-  'group.in': ({ name }) => `In ${name}`,
-  'group.none': 'Not in a Programme group.',
-  'group.remove': 'Remove from group',
-  'group.delete.title': ({ name }) => `Delete the Programme group "${name}"?`,
-  'group.delete.programmes': ({ count }) =>
+  'programmeGroup.create': 'Group Programmes',
+  'programmeGroup.namePrompt': 'Name the Programme group (e.g. Kirkemusikk):',
+  'programmeGroup.programmes': 'Programmes',
+  'programmeGroup.noProgrammes': 'No Programmes in this Programme group.',
+  'programmeGroup.addProgramme': 'Add Programme…',
+  'programmeGroup.pickProgramme': ({ name }) => `Click a Programme to add to ${name}.`,
+  'programmeGroup.in': ({ name }) => `In ${name}`,
+  'programmeGroup.none': 'Not in a Programme group.',
+  'programmeGroup.remove': 'Remove from Programme group',
+  'programmeGroup.delete.title': ({ name }) => `Delete the Programme group "${name}"?`,
+  'programmeGroup.delete.programmes': ({ count }) =>
     count === 0 ? 'The Programme group has no Programmes.' : `Its ${count === 1 ? 'Programme is' : `${count} Programmes are`} taken out of the Programme group and stay where they are on the canvas.`,
-  'group.delete.relationships': ({ count }) => `These ${count === 1 ? 'Relationship' : `${count} Relationships`} will be deleted:`,
-  'group.delete.relationship': ({ from, type, to }) => `${from}: ${type} ${to}`,
-  'group.delete.copy': 'Copy each Responsible for to the Programme group onto every Programme in it (skipping any a Programme already has)',
-  'group.delete.confirm': 'Delete Programme group',
-  'group.inChargeThrough': ({ name, group }) => `In the charge of ${name}, through the group ${group}`,
+  'programmeGroup.delete.relationships': ({ count }) => `These ${count === 1 ? 'Relationship' : `${count} Relationships`} will be deleted:`,
+  'programmeGroup.delete.relationship': ({ from, type, to }) => `${from}: ${type} ${to}`,
+  'programmeGroup.delete.copy': 'Copy each Responsible for to the Programme group onto every Programme in it (skipping any a Programme already has)',
+  'programmeGroup.delete.confirm': 'Delete Programme group',
+  'programmeGroup.inChargeThrough': ({ name, group }) => `In the charge of ${name}, through the Programme group ${group}`,
 
   // Presentation mode (#5)
   'present.button': 'Present',
@@ -332,7 +332,7 @@ const en = {
   'present.members': 'Members',
   'present.responsibleFor': 'Responsible for',
   'present.inChargeOf': 'In the charge of',
-  'present.throughGroup': ({ name, group }) => `${name}, through the group ${group}`,
+  'present.throughGroup': ({ name, group }) => `${name}, through the Programme group ${group}`,
   'present.noHops': 'This Pathway has no Hops yet.',
 
   // Pinned positions
