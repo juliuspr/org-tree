@@ -25,9 +25,10 @@ import { tabBar } from './tab-bar.js';
  * onError(problem), setParams(params), destroy() }: see scenario-page.js.
  *
  * Each table is drawn from a `ctx` { scenario, editable, params, commit(scenario),
- * update(id, changes), refresh() }: `commit` saves any new Scenario through
- * the session, `update` changes fields of one Node, `refresh` redraws with
- * the saved values (to put back a value that was refused).
+ * update(id, changes), refresh(key) }: `commit` saves any new Scenario through
+ * the session, `update` changes fields of one Node, `refresh(key)` redraws
+ * with the saved value in the cell `key` (its `data-cell`), or in every cell
+ * without a key, to put back a value that was refused.
  */
 export function showTables({ session, container, topbar, params }) {
   const editable = !isReadOnly();
