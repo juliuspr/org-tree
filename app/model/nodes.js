@@ -1,0 +1,73 @@
+// Editing Nodes and the Body type list. Every function is pure: it takes a
+// Scenario and returns a new one, leaving the original untouched.
+import { newId } from './ids.js';
+
+/** Every id in use in a Scenario (Nodes, Relationships, Signals, Pathways). */
+function idsIn({ nodes = [], relationships = [], signals = [] }) {
+  return new Set([
+    ...nodes.map((n) => n.id),
+    ...relationships.map((r) => r.id),
+    ...signals.flatMap((s) => [s.id, ...(s.pathways ?? []).map((p) => p.id)]),
+  ]);
+}
+
+/**
+ * Add a Node of `kind` named `name` at the end of the Node list. A new Body
+ * gets the Scenario's first Body type. Returns { scenario, node }.
+ */
+export function addNode(scenario, { kind, name }) {
+  const node = { id: newId('n', idsIn(scenario)), kind, name };
+  if (kind === 'body') node.bodyType = scenario.bodyTypes?.[0];
+  return { scenario: { ...scenario, nodes: [...(scenario.nodes ?? []), node] }, node };
+}
+
+/**
+ * Change fields of the Node `id`. A field set to undefined, null or a blank
+ * string is removed; so is a Job description or Mandate whose text and url
+ * are both blank (and blank parts of one).
+ */
+export function updateNode(scenario, id, changes) {
+  return {
+    ...scenario,
+    nodes: scenario.nodes.map((node) => {
+      if (node.id !== id) return node;
+      const next = { ...node };
+      for (const [field, value] of Object.entries(changes)) {
+        const clean = isDocument(value) ? cleanDocument(value) : value;
+        if (isBlank(clean)) delete next[field];
+        else next[field] = clean;
+      }
+      return next;
+    }),
+  };
+}
+
+/** Remove the Node `id` and every Relationship from or to it. */
+export function removeNode(scenario, id) {
+  return {
+    ...scenario,
+    nodes: scenario.nodes.filter((n) => n.id !== id),
+    relationships: (scenario.relationships ?? []).filter((r) => r.from !== id && r.to !== id),
+  };
+}
+
+/** Add a Body type to the Scenario's list, unless blank or already there. */
+export function addBodyType(scenario, bodyType) {
+  const value = String(bodyType ?? '').trim();
+  const bodyTypes = scenario.bodyTypes ?? [];
+  if (value === '' || bodyTypes.includes(value)) return scenario;
+  return { ...scenario, bodyTypes: [...bodyTypes, value] };
+}
+
+function isBlank(value) {
+  return value === undefined || value === null || (typeof value === 'string' && value.trim() === '');
+}
+
+function isDocument(value) {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
+function cleanDocument(doc) {
+  const clean = Object.fromEntries(Object.entries(doc).filter(([, v]) => !isBlank(v)));
+  return Object.keys(clean).length === 0 ? undefined : clean;
+}
