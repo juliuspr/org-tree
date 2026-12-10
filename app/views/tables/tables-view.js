@@ -30,12 +30,14 @@ const SAVE_REFUSED = new Set(['conflict', 'invalid', 'failed']);
  * was drawn (the layout needs the browser's import map, so the page passes it in). Returns { onChange(scenario),
  * onError(problem), setParams(params), destroy() }: see scenario-page.js.
  *
- * Each table is drawn from a `ctx` { scenario, editable, params, commit(scenario),
- * update(id, changes), setResponsible(targetId, kind, nodeId | null, key),
- * addProgramme(studielederId), deleteProgramme(id), refresh(key) }: `commit` saves any new Scenario through
- * the session, `update` changes fields of one Node, `addProgramme` and
- * `deleteProgramme` ask in a dialog first and create or delete nothing if it is
- * cancelled, `refresh(key)` redraws
+ * Each table is drawn from a `ctx` { scenario, scenarioId, editable, params,
+ * commit(scenario), update(id, changes), edit(change),
+ * setResponsible(targetId, kind, nodeId | null, key), addProgramme(studielederId),
+ * deleteProgramme(id) (each asks in a dialog first, and does nothing if cancelled), redraw(), refresh(key) }:
+ * `commit` saves any new Scenario through the session, `update` changes fields
+ * of one Node, `edit(change)` saves `change(the session's current Scenario)`,
+ * `redraw()` draws the tables again (keeping the focused cell and what was
+ * typed in it), `refresh(key)` redraws
  * with the saved value in the cell `key` (its `data-cell`), or in every cell
  * without a key, to put back a value that was refused.
  */
@@ -51,6 +53,7 @@ export function showTables({ session, container, topbar, params, drawnAt }) {
   const undoControls = editable ? enableUndo({ session, toolbarHost: topbar, active: () => true }) : null;
   const commit = (scenario) => session.commit(scenario);
   const ctx = {
+    scenarioId: session.details.id,
     editable,
     scenario: session.scenario,
     params,
@@ -77,6 +80,8 @@ export function showTables({ session, container, topbar, params, drawnAt }) {
       const next = deleteProgramme(current, id, { drawnAt: drawnAt?.(current) });
       if (next !== current) commit(next);
     },
+    edit: (change) => commit(change(session.scenario)),
+    redraw: scheduleDraw,
     refresh(key) {
       if (key) revertKeys.add(key);
       else revertAll = true;

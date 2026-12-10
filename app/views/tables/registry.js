@@ -4,8 +4,14 @@
 // `view` in the address (#/scenario/<id>/tables?view=<id>). Adding a table
 // is one more entry here.
 import { renderLedger } from './ledger.js';
+import { renderLoad } from './load.js';
+import { renderRoles } from './roles.js';
 
-export const TABLES = Object.freeze([{ id: 'ledger', label: 'tables.view.ledger', render: renderLedger }]);
+export const TABLES = Object.freeze([
+  { id: 'ledger', label: 'tables.view.ledger', render: renderLedger },
+  { id: 'load', label: 'tables.view.load', render: renderLoad },
+  { id: 'roles', label: 'tables.view.roles', render: renderRoles },
+]);
 
 /** The table with id `id`, or the first one. */
 export function tableFor(id) {

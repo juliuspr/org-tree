@@ -1,0 +1,142 @@
+// The Role sheet (#33): one resource Role's figures, its Programmes and
+// everyone it deals with, grouped by category; and "remove", which removes
+// only that Role's Responsible for.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { removeResponsibleFor, resourceRoles, roleSheet } from '../app/model/index.js';
+
+const scenario = () => ({
+  nodes: [
+    { id: 'sl1', kind: 'role', name: 'Studieleder A', roleType: 'Studieleder', fte: 0.5, teachers: 3 },
+    { id: 'fk', kind: 'role', name: 'Fagkontakt X', roleType: 'Fagkontakt', fte: 0.1 },
+    { id: 'pk', kind: 'role', name: 'Programkontakt Y', roleType: 'Programkontakt' },
+    { id: 'rektor', kind: 'role', name: 'Rektor', roleType: 'Rektor' },
+    { id: 'pu', kind: 'body', name: 'Programutvalg A', bodyType: 'Programutvalg' },
+    { id: 'g', kind: 'programme_group', name: 'Komposisjon' },
+    { id: 'p-ba', kind: 'programme', name: 'Komposisjon', programmeType: 'BA', group: 'g', students: 10 },
+    { id: 'p-ma', kind: 'programme', name: 'Komposisjon', programmeType: 'MA', group: 'g', students: 6 },
+    { id: 'p-jazz', kind: 'programme', name: 'Jazz', programmeType: 'BA', students: 5 },
+  ],
+  relationships: [
+    { id: 'r1', type: 'responsible_for', from: 'sl1', to: 'p-jazz' },
+    { id: 'r2', type: 'responsible_for', from: 'sl1', to: 'g' },
+    { id: 'r3', type: 'responsible_for', from: 'pu', to: 'g' },
+    { id: 'r4', type: 'responsible_for', from: 'fk', to: 'p-ba' },
+    { id: 'r5', type: 'responsible_for', from: 'fk', to: 'p-jazz' },
+    { id: 'r6', type: 'responsible_for', from: 'pk', to: 'p-jazz' },
+    { id: 'r7', type: 'line', from: 'fk', to: 'sl1' },
+  ],
+  signals: [],
+});
+
+test('the Roles to pick from are the Studieleder, Fagkontakt and Programkontakt Roles, by type, with each type\'s FTE share', () => {
+  const lists = resourceRoles(scenario());
+  assert.deepEqual(lists.map((l) => [l.type, l.roles.map((r) => r.id), l.fte]), [
+    ['Studieleder', ['sl1'], 0.5],
+    ['Fagkontakt', ['fk'], 0.1],
+    ['Programkontakt', ['pk'], 0],
+  ]);
+});
+
+test('a Role that is not a Studieleder, Fagkontakt or Programkontakt has no sheet', () => {
+  assert.equal(roleSheet(scenario(), 'rektor'), null);
+  assert.equal(roleSheet(scenario(), 'pu'), null);
+  assert.equal(roleSheet(scenario(), 'nobody'), null);
+});
+
+test('the sheet carries the Role and its figures', () => {
+  const sheet = roleSheet(scenario(), 'sl1');
+  assert.equal(sheet.role.id, 'sl1');
+  assert.equal(sheet.figures.students, 21);
+  assert.equal(sheet.figures.studieplaner, 3);
+});
+
+const describe = (row) => [row.kind, row.kind === 'group' ? row.group.id : row.programme.id, row.relationship?.id ?? null];
+
+test('Programmes are listed in the order of the Responsible fors, a Programme group as a row of its own above its Programmes', () => {
+  assert.deepEqual(roleSheet(scenario(), 'sl1').rows.map(describe), [
+    ['programme', 'p-jazz', 'r1'],
+    ['group', 'g', 'r2'],
+    ['programme', 'p-ba', null], // Responsible for only through the Programme group
+    ['programme', 'p-ma', null],
+  ]);
+});
+
+test('a row has its students, its Programme group, and the other contacts of the Programme', () => {
+  const rows = roleSheet(scenario(), 'sl1').rows;
+  assert.deepEqual(rows.map((row) => row.students), [5, 16, 10, 6]);
+  assert.deepEqual(rows.map((row) => row.group?.id ?? null), [null, 'g', 'g', 'g']);
+  assert.deepEqual(rows[0].contacts.map((c) => c.id), ['fk', 'pk']);
+  assert.deepEqual(rows[2].contacts.map((c) => c.id), ['fk']);
+  assert.equal(rows[1].contacts, undefined); // a Programme group row has no contacts of its own
+});
+
+test('a Programme the Role is Responsible for both directly and through its Programme group is listed once, with its direct Responsible for', () => {
+  const s = scenario();
+  s.relationships.push({ id: 'r8', type: 'responsible_for', from: 'sl1', to: 'p-ma' });
+  assert.deepEqual(roleSheet(s, 'sl1').rows.map(describe), [
+    ['programme', 'p-jazz', 'r1'],
+    ['group', 'g', 'r2'],
+    ['programme', 'p-ba', null],
+    ['programme', 'p-ma', 'r8'],
+  ]);
+});
+
+test('a Programme Responsible for directly is listed under its Programme group\'s row even when its Responsible for comes first', () => {
+  const s = scenario();
+  s.relationships = [
+    { id: 'r8', type: 'responsible_for', from: 'sl1', to: 'p-ma' },
+    { id: 'r2', type: 'responsible_for', from: 'sl1', to: 'g' },
+  ];
+  assert.deepEqual(roleSheet(s, 'sl1').rows.map(describe), [
+    ['group', 'g', 'r2'],
+    ['programme', 'p-ba', null],
+    ['programme', 'p-ma', 'r8'],
+  ]);
+});
+
+test('a Fagkontakt sheet lists the Programmes it is Responsible for and leaves itself out of their contacts', () => {
+  const rows = roleSheet(scenario(), 'fk').rows;
+  assert.deepEqual(rows.map(describe), [['programme', 'p-ba', 'r4'], ['programme', 'p-jazz', 'r5']]);
+  assert.deepEqual(rows[1].contacts.map((c) => c.id), ['pk']);
+});
+
+test('the counterparts are grouped by category, in category order, each with how it connects', () => {
+  const { counterparts } = roleSheet(scenario(), 'sl1');
+  assert.deepEqual(counterparts.map((c) => [c.category, c.items.map((i) => i.node.id)]), [
+    ['Fagkontakt', ['fk']],
+    ['Programkontakt', ['pk']],
+    ['Programutvalg', ['pu']],
+  ]);
+  const fk = counterparts[0].items[0];
+  assert.deepEqual(fk.connections.map((c) => [c.type, c.outgoing, c.via?.id ?? null]), [
+    ['responsible_for', false, 'p-ba'],
+    ['responsible_for', false, 'p-jazz'],
+    ['line', false, null],
+  ]);
+});
+
+test('a counterpart that is itself a resource Role can be jumped to; others cannot', () => {
+  const { counterparts } = roleSheet(scenario(), 'sl1');
+  assert.deepEqual(counterparts.flatMap((c) => c.items.map((i) => [i.node.id, i.isResourceRole])), [['fk', true], ['pk', true], ['pu', false]]);
+});
+
+test('remove takes away only the Role\'s Responsible for, leaving the Programme, its Programme group and everyone else\'s Responsible for', () => {
+  const before = scenario();
+  const after = removeResponsibleFor(before, 'sl1', 'p-jazz');
+  assert.deepEqual(after.relationships.map((r) => r.id), ['r2', 'r3', 'r4', 'r5', 'r6', 'r7']);
+  assert.deepEqual(after.nodes, before.nodes);
+  assert.equal(before.relationships.length, 7); // the Scenario passed in is unchanged
+});
+
+test('removing the Responsible for to a Programme group leaves the group and its Programmes in place', () => {
+  const before = scenario();
+  const after = removeResponsibleFor(before, 'sl1', 'g');
+  assert.deepEqual(after.nodes, before.nodes);
+  assert.deepEqual(roleSheet(after, 'sl1').rows.map(describe), [['programme', 'p-jazz', 'r1']]);
+  assert.deepEqual(after.relationships.filter((r) => r.to === 'g').map((r) => r.id), ['r3']); // the Programutvalg is still Responsible for the group
+});
+
+test('removing what the Role is not Responsible for changes nothing', () => {
+  assert.deepEqual(removeResponsibleFor(scenario(), 'sl1', 'p-ba').relationships, scenario().relationships);
+});
