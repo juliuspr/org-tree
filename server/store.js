@@ -57,13 +57,7 @@ export function createStore(dataDir) {
       const entry = (await readIndex()).find((s) => s.id === id);
       if (!entry) return null;
       const files = {};
-      for (const file of SCENARIO_FILES) {
-        const bytes = await readFile(filePath(id, file)).catch(missingAs(null));
-        files[file] =
-          bytes === null
-            ? { version: null, content: null }
-            : { version: versionOf(bytes), content: JSON.parse(bytes.toString('utf8')) };
-      }
+      for (const file of SCENARIO_FILES) files[file] = await readScenarioFile(id, file);
       return { id, name: entry.name, description: entry.description ?? '', files };
     },
 
@@ -81,10 +75,15 @@ export function createStore(dataDir) {
    * Returns one of:
    *   { outcome: 'saved', version }
    *   { outcome: 'not-found' }                       unknown Scenario or file
+   *   { outcome: 'conflict', current: { version, content } }
+   *                                  the file changed since `baseVersion`
    */
   async function writeScenarioFile(id, file, content, baseVersion) {
     if (!SCENARIO_FILES.includes(file)) return { outcome: 'not-found' };
     if (!(await readIndex()).some((s) => s.id === id)) return { outcome: 'not-found' };
+
+    const current = await readScenarioFile(id, file);
+    if (current.version !== baseVersion) return { outcome: 'conflict', current };
 
     const bytes = Buffer.from(`${JSON.stringify(content, null, 2)}\n`, 'utf8');
     await mkdir(scenarioFolder(id), { recursive: true });
@@ -93,6 +92,13 @@ export function createStore(dataDir) {
     await writeFile(temp, bytes);
     await rename(temp, target);
     return { outcome: 'saved', version: versionOf(bytes) };
+  }
+
+  /** One file's { version, content }; both null if the file is missing. */
+  async function readScenarioFile(id, file) {
+    const bytes = await readFile(filePath(id, file)).catch(missingAs(null));
+    if (bytes === null) return { version: null, content: null };
+    return { version: versionOf(bytes), content: JSON.parse(bytes.toString('utf8')) };
   }
 }
 

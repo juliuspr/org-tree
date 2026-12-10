@@ -1,6 +1,7 @@
 // The JSON HTTP API over the data folder. Each route is
 // { method, path, handler } where `path` may contain `:param` segments and
 // the handler receives ({ params, req }) and returns { status, body }.
+import { t } from '../app/strings.js';
 
 export function apiRoutes(store) {
   return [
@@ -27,13 +28,19 @@ export function apiRoutes(store) {
       path: '/api/scenarios/:id/files/:file',
       async handler({ params, req }) {
         const body = await readJsonBody(req);
-        if (body === undefined) return badRequest('The request body is not valid JSON.');
-        const result = await store.writeScenarioFile(params.id, params.file, body.content, body.version ?? null);
+        if (body === undefined) return badRequest(t('write.badJson'));
+        const { id, file } = params;
+        const result = await store.writeScenarioFile(id, file, body.content, body.version ?? null);
         switch (result.outcome) {
           case 'saved':
             return { status: 200, body: { version: result.version } };
+          case 'conflict':
+            return {
+              status: 409,
+              body: { code: 'conflict', error: t('write.conflict', { file }), current: result.current },
+            };
           default:
-            return notFound(`No Scenario file "${params.file}" in Scenario "${params.id}"`);
+            return notFound(t('write.notFound', { id, file }));
         }
       },
     },

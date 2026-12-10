@@ -58,3 +58,31 @@ test('a write based on the current version is saved and returns the new version'
   assert.notEqual(body.version, before.nodes.version);
   assert.equal(after.relationships.version, before.relationships.version);
 });
+
+test('a write based on a stale version is refused as a conflict, with the current file', async () => {
+  const before = await read();
+  // Someone (Claude) edits the file on disk after the page read it.
+  const edited = { ...nodesFile, nodes: [...nodesFile.nodes, { id: 'n-x', kind: 'unit', name: 'X' }] };
+  await writeFile(join(server.dataDir, 'scenarios', 'now', 'nodes.json'), JSON.stringify(edited));
+
+  const res = await put('/api/scenarios/now/files/nodes', {
+    version: before.nodes.version,
+    content: { ...nodesFile, nodes: [] },
+  });
+  assert.equal(res.status, 409);
+  const body = await res.json();
+  assert.equal(body.code, 'conflict');
+  assert.match(body.error, /changed/);
+  assert.deepEqual(body.current.content, edited);
+  assert.equal(body.current.version, (await read()).nodes.version);
+  assert.deepEqual(await onDisk('nodes'), edited, 'the file is left as it was');
+});
+
+test('creating a missing file needs version null; a file that exists cannot be written as new', async () => {
+  const ok = await put('/api/scenarios/empty/files/nodes', { version: null, content: { bodyTypes: [], nodes: [] } });
+  assert.equal(ok.status, 200);
+  assert.deepEqual(await onDisk('nodes', 'empty'), { bodyTypes: [], nodes: [] });
+
+  const again = await put('/api/scenarios/empty/files/nodes', { version: null, content: { nodes: [] } });
+  assert.equal(again.status, 409);
+});

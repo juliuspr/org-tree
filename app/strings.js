@@ -64,6 +64,13 @@ const en = {
   'readOnly.notice': 'Read-only',
   'readOnly.explain': 'No save server is running, so this page can only show the data.',
   'readOnly.refused': 'This page is read-only: there is no save server.',
+
+  // Writing a Scenario file (server responses)
+  'write.badJson': 'The request body is not valid JSON.',
+  'write.notFound': ({ id, file }) => `No Scenario file "${file}" in Scenario "${id}".`,
+  'write.conflict': ({ file }) =>
+    `The ${file} file changed since it was read. Reload to get the latest data.`,
+  'write.invalid': 'The change was not saved because it would make the Scenario invalid:',
 };
 
 const dictionaries = { en };
