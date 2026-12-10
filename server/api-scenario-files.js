@@ -28,6 +28,11 @@ export function scenarioFileRoutes(store) {
               status: 409,
               body: { code: 'conflict', error: t('write.conflict', { file }), current: result.current },
             };
+          case 'invalid':
+            return {
+              status: 422,
+              body: { code: 'invalid', error: t('write.invalid'), errors: result.errors },
+            };
           default:
             throw httpError(404, t('write.notFound', { id, file }));
         }

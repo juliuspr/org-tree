@@ -81,3 +81,56 @@ test('creating a missing file needs version null; a file that exists cannot be w
   const again = await put('/api/scenarios/empty/files/nodes', { version: null, content: { nodes: [] } });
   assert.equal(again.status, 409);
 });
+
+test('a write that would make the Scenario invalid is refused with readable errors', async () => {
+  const before = await read();
+  // Removing the Board leaves the Rector's Line pointing at nothing, and a
+  // new Body uses a Body type that is not in the list.
+  const content = {
+    bodyTypes: ['Styre'],
+    nodes: [
+      { id: 'n-rector', kind: 'role', name: 'Rektor' },
+      { id: 'n-council', kind: 'body', name: 'Rådet', bodyType: 'Råd' },
+    ],
+  };
+  const res = await put('/api/scenarios/now/files/nodes', { version: before.nodes.version, content });
+  assert.equal(res.status, 422);
+  const body = await res.json();
+  assert.equal(body.code, 'invalid');
+  assert.match(body.error, /not saved/);
+  assert.deepEqual(body.errors.map((e) => e.code).sort(), ['missing-node', 'unknown-body-type']);
+  assert.ok(body.errors.some((e) => /"n-board"/.test(e.message)));
+  assert.ok(body.errors.some((e) => /"Råd"/.test(e.message)));
+
+  assert.deepEqual(await onDisk('nodes'), nodesFile, 'nothing was written');
+  assert.equal((await read()).nodes.version, before.nodes.version);
+});
+
+test('file content of the wrong shape is refused as invalid', async () => {
+  const before = await read();
+  for (const content of [undefined, [], 'nodes', { nodes: 'n-rector' }, { bodyTypes: 'Styre', nodes: [] }]) {
+    const res = await put('/api/scenarios/now/files/nodes', { version: before.nodes.version, content });
+    assert.equal(res.status, 422, JSON.stringify(content));
+    const body = await res.json();
+    assert.equal(body.errors[0].code, 'invalid-file');
+    assert.match(body.errors[0].message, /nodes/);
+  }
+  assert.deepEqual(await onDisk('nodes'), nodesFile);
+});
+
+test('a write is refused readably while another file of the Scenario is not valid JSON', async () => {
+  const before = await read();
+  await writeFile(join(server.dataDir, 'scenarios', 'now', 'relationships.json'), '{ "relationships": [');
+  const res = await put('/api/scenarios/now/files/nodes', { version: before.nodes.version, content: nodesFile });
+  assert.equal(res.status, 422);
+  const [error] = (await res.json()).errors;
+  assert.equal(error.code, 'unreadable-file');
+  assert.match(error.message, /relationships/);
+});
+
+test('writing an unknown Scenario or file is a 404; a body that is not JSON a 400', async () => {
+  assert.equal((await put('/api/scenarios/nope/files/nodes', { version: null, content: {} })).status, 404);
+  assert.equal((await put('/api/scenarios/now/files/secrets', { version: null, content: {} })).status, 404);
+  const res = await fetch(`${server.url}/api/scenarios/now/files/nodes`, { method: 'PUT', body: '{nope' });
+  assert.equal(res.status, 400);
+});

@@ -17,3 +17,4 @@ export {
 export { filesFromScenario } from './files.js';
 export { newId } from './ids.js';
 export { addNode, updateNode, removeNode, addBodyType } from './nodes.js';
+export { validateFileContent } from './file-shape.js';

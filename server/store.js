@@ -10,7 +10,10 @@ import {
   filesFromScenario,
   newScenarioId,
   scenarioFromFiles,
+  validateFileContent,
+  validateScenario,
 } from '../app/model/index.js';
+import { t } from '../app/strings.js';
 
 export const INDEX_FILE = 'scenarios.json';
 export const SCENARIOS_DIR = 'scenarios';
@@ -144,17 +147,45 @@ export function createStore(dataDir) {
    *   { outcome: 'not-found' }                       unknown Scenario or file
    *   { outcome: 'conflict', current: { version, content } }
    *                                  the file changed since `baseVersion`
+   *   { outcome: 'invalid', errors }  the Scenario would be invalid; errors
+   *                                  as from the model's validateScenario
    */
   async function writeScenarioFile(id, file, content, baseVersion) {
     if (!SCENARIO_FILES.includes(file)) return { outcome: 'not-found' };
     if (!(await readIndex()).some((s) => s.id === id)) return { outcome: 'not-found' };
 
-    const current = await readScenarioFile(id, file);
-    if (current.version !== baseVersion) return { outcome: 'conflict', current };
+    const currentVersion = await readFile(filePath(id, file)).then(versionOf, missingAs(null));
+    if (currentVersion !== baseVersion) {
+      return { outcome: 'conflict', current: await readScenarioFile(id, file) };
+    }
+
+    const errors = await validateWith(id, file, content);
+    if (errors.length > 0) return { outcome: 'invalid', errors };
 
     await mkdir(scenarioFolder(id), { recursive: true });
     const bytes = await writeJson(filePath(id, file), content);
     return { outcome: 'saved', version: versionOf(bytes) };
+  }
+
+  /** The errors in Scenario `id` once `file` is replaced by `content`. */
+  async function validateWith(id, file, content) {
+    const shapeErrors = validateFileContent(file, content);
+    if (shapeErrors.length > 0) return shapeErrors;
+
+    const contents = { [file]: content };
+    const errors = [];
+    for (const other of SCENARIO_FILES.filter((f) => f !== file)) {
+      try {
+        contents[other] = (await readScenarioFile(id, other)).content;
+      } catch (error) {
+        if (!(error instanceof SyntaxError)) throw error;
+        const params = { file: other };
+        errors.push({ code: 'unreadable-file', params, message: t('error.unreadableFile', params) });
+      }
+      errors.push(...(contents[other] == null ? [] : validateFileContent(other, contents[other])));
+    }
+    if (errors.length > 0) return errors;
+    return validateScenario(scenarioFromFiles(contents));
   }
 
   /** One file's { version, content }; both null if the file is missing. */

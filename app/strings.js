@@ -41,6 +41,9 @@ const en = {
     bodyType === undefined || bodyType === ''
       ? `Body "${id}" has no Body type.`
       : `Body "${id}" has a Body type "${bodyType}" that is not in this Scenario's list.`,
+  'error.invalidFile': ({ file }) =>
+    `The ${file} file does not have the expected shape (see docs/data-format.md).`,
+  'error.unreadableFile': ({ file }) => `The ${file} file is not valid JSON.`,
   'error.missingName': ({ id }) => `Node "${id}" needs a name.`,
   'error.invalidNumber': ({ id, field, value }) =>
     `Role "${id}" has ${t(`field.${field}`)} ${JSON.stringify(value)}; it must be ${
