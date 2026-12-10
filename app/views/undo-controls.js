@@ -2,7 +2,7 @@
 // shortcuts (⌘Z / Ctrl+Z to undo, ⇧⌘Z / Ctrl+Shift+Z / Ctrl+Y to redo).
 // The history itself lives in the Scenario session. In a text field the
 // shortcuts are left to the browser's own text undo; during a drag on the
-// canvas (moving Nodes or drawing a selection box) they do nothing. Not wired in read-only mode; hidden (class
+// canvas (moving Nodes or drawing a selection box) they do nothing. The canvas and the Tables view both use them. Not wired in read-only mode; hidden (class
 // `edit-only`) and inactive while presenting.
 import { h } from '../dom.js';
 import { t } from '../strings.js';
@@ -10,7 +10,7 @@ import { t } from '../strings.js';
 /**
  * @param {{
  *   session,                where the history lives (undo, redo, canUndo, canRedo)
- *   svg: SVGSVGElement,     the canvas, to tell when a drag is in progress
+ *   svg?: SVGSVGElement,    the canvas, to tell when a drag is in progress (none in the Tables view)
  *   toolbarHost: Element,   where the buttons go
  *   active: () => boolean,  false while undo is switched off (presenting)
  * }} options
@@ -40,7 +40,7 @@ export function enableUndo({ session, svg, toolbarHost, active }) {
     const redo = (key === 'z' && event.shiftKey) || (key === 'y' && event.ctrlKey && !event.shiftKey);
     if (key !== 'z' && !redo) return;
     if (isTextField(event.target) || event.target.closest?.('dialog')) return;
-    if (!active() || svg.querySelector('.node.dragging, .marquee')) return;
+    if (!active() || svg?.querySelector('.node.dragging, .marquee')) return;
     event.preventDefault();
     if (redo) session.redo();
     else session.undo();

@@ -9,6 +9,7 @@ import {
 } from '../api.js';
 import { h } from '../dom.js';
 import { isReadOnly } from '../read-only.js';
+import { scenarioHash } from '../route.js';
 import { t } from '../strings.js';
 import { askScenarioDetails, confirmDeleteScenario } from './scenario-dialogs.js';
 
@@ -102,6 +103,7 @@ export async function showPicker(container) {
             t('picker.lastChanged', { date: dateFormat.format(new Date(lastChanged)) }),
           ),
       ),
+      h('a', { class: 'picker-tables', href: scenarioHash(id, 'tables') }, t('picker.tables')),
       editable &&
         h(
           'div',

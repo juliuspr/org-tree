@@ -1,0 +1,90 @@
+// One Scenario's page: the top bar with the Canvas | Tables switch and the
+// view below it. The page owns the Scenario session and the live updates, so
+// the canvas and the Tables view share one session: switching between them
+// does not reload, and undo and redo cover edits made in either.
+//
+// A view (showCanvas, showTables) is mounted with { session, container,
+// topbar, params } and returns { onChange(scenario), onError(problem),
+// setParams?(params), destroy() }. The page forwards what the session
+// reports to the view shown.
+import { h } from '../dom.js';
+import { listenForChanges } from '../live-updates.js';
+import { isReadOnly } from '../read-only.js';
+import { scenarioHash } from '../route.js';
+import { createScenarioSession } from '../scenario-session.js';
+import { t } from '../strings.js';
+import { showCanvas } from './scenario.js';
+import { showTables } from './tables/tables-view.js';
+
+/**
+ * Open Scenario `id` in `container`. Resolves to { id, show(view, params),
+ * destroy() }, where `view` is 'canvas' or 'tables'. When the Scenario cannot
+ * be loaded, the error is shown and `show` does nothing.
+ */
+export async function openScenarioPage(container, id, view, params) {
+  let active = null; // the mounted view: { name, handle }
+  let tablesParams = {}; // the last table view chosen, kept for the switch's link
+  const title = h('h1', {}, '');
+  const switcher = h('nav', { class: 'view-switch', 'aria-label': t('scenario.views') });
+  const topbar = h('header', { class: 'topbar' }, h('a', { class: 'back', href: '#/' }, t('scenario.back')), title, switcher);
+  container.append(topbar);
+
+  const session = createScenarioSession(id, {
+    onChange(scenario) {
+      showDetails();
+      active?.handle.onChange(scenario);
+    },
+    onError(problem) {
+      active?.handle.onError(problem);
+    },
+  });
+
+  try {
+    await session.load();
+  } catch (error) {
+    container.append(h('p', { class: 'error', role: 'alert' }, t('scenario.loadFailed', error)));
+    return { id, show() {}, destroy() {} };
+  }
+
+  const stopListening = isReadOnly()
+    ? () => {}
+    : listenForChanges((change) => session.diskChanged(change), { onReconnect: () => session.reload() });
+
+  function showDetails() {
+    const { name } = session.details;
+    title.textContent = name;
+    document.title = `${name} · ${t('appTitle')}`;
+  }
+
+  function drawSwitch(name) {
+    const link = (target, label) =>
+      h('a', { href: scenarioHash(id, target, target === 'tables' ? tablesParams : {}), 'aria-current': target === name ? 'page' : null }, label);
+    switcher.replaceChildren(link('canvas', t('scenario.canvas')), link('tables', t('scenario.tables')));
+  }
+
+  function show(name, nextParams = {}) {
+    if (name === 'tables') tablesParams = nextParams;
+    if (active?.name === name) {
+      active.handle.setParams?.(nextParams);
+      drawSwitch(name);
+      return;
+    }
+    active?.handle.destroy();
+    container.replaceChildren(topbar);
+    const mount = name === 'tables' ? showTables : showCanvas;
+    active = { name, handle: mount({ session, container, topbar, params: nextParams }) };
+    drawSwitch(name);
+  }
+
+  showDetails();
+  show(view, params);
+  return {
+    id,
+    show,
+    destroy() {
+      stopListening();
+      active?.handle.destroy();
+      active = null;
+    },
+  };
+}

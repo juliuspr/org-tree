@@ -130,3 +130,13 @@ _Avoid_: Hopp, step, edge
 **Off-structure Hop**:
 A Hop between two Nodes that no Relationship connects: information bypassing the structure. Being in a Programme group counts as a connection: a Hop between a Programme group and one of its own Programmes is not Off-structure, and neither is one between a Role or Body and a Programme in a Programme group it is Responsible for.
 _Avoid_: Shortcut, bypass
+
+## Views
+
+**Tables view**:
+The page of a Scenario that shows its figures in tables beside the canvas: Programme ledger, Studieleder load, dependency matrix and Role sheet. It shares the canvas's session, so edits made in either are saved at once and undone together.
+_Avoid_: Spreadsheet, report
+
+**Programme ledger**:
+The table with one row per Programme, grouped by Studieleder, with students, the Studieleder's FTE share, the contacts' FTE share, sums and the share per student. A Programme group is a row of its own above its Programmes.
+_Avoid_: Programme list

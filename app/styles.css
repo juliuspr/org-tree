@@ -30,6 +30,7 @@
 html, body { margin: 0; height: 100%; }
 
 #app { display: flex; flex-direction: column; height: 100%; }
+.route { display: contents; }
 
 .topbar {
   display: flex;
@@ -160,6 +161,7 @@ html, body { margin: 0; height: 100%; }
 .picker-messages:not(:empty) { margin-bottom: 0.75rem; }
 .picker-item { display: grid; gap: 0.35rem; }
 .picker-actions { display: flex; gap: 0.4rem; justify-content: flex-end; }
+.picker-tables { justify-self: start; font-size: 0.9rem; color: var(--accent); }
 .picker-empty { color: var(--muted); }
 
 .picker button,
@@ -576,3 +578,41 @@ dialog::backdrop { background: rgb(0 0 0 / 0.3); overflow: hidden; overscroll-be
 .card-facts { display: grid; grid-template-columns: auto 1fr; gap: 0.15rem 0.8rem; margin: 0.4rem 0; }
 .card-facts dt { color: var(--muted); }
 .card-facts dd { margin: 0; font-weight: 600; }
+
+/* Canvas | Tables switch (#30) */
+.view-switch { display: flex; gap: 0; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; font-size: 0.9rem; }
+.view-switch a { padding: 0.25rem 0.8rem; color: var(--accent); text-decoration: none; background: var(--panel); }
+.view-switch a + a { border-left: 1px solid var(--border); }
+.view-switch a[aria-current='page'] { background: var(--accent); color: #fff; }
+
+/* Tables view (#30): the figures of a Scenario in tables. */
+.tables { flex: 1; min-height: 0; overflow: auto; padding: 1rem 1.5rem 6rem; }
+.messages.messages-inline { position: static; margin-bottom: 0.75rem; }
+.tables-empty { color: var(--muted); max-width: 40rem; }
+.table-title { font-size: 1.15rem; margin: 0 0 0.3rem; }
+.table-note { color: var(--muted); font-size: 0.85rem; margin: 0 0 1rem; max-width: 70rem; }
+.gaps-note { background: #fff7e0; border: 1px solid #e0c060; padding: 0.4rem 0.6rem; margin: 0 0 1rem; font-size: 0.85rem; max-width: 70rem; }
+.gaps-note p { margin: 0; }
+.gaps-note ul { margin: 0.2rem 0 0; padding-left: 1.2rem; }
+.gaps-note summary { cursor: pointer; }
+.view-tabs { display: flex; margin: 0 0 1rem; border-bottom: 1px solid var(--border); }
+.view-tabs a { font-size: 0.9rem; padding: 0.5rem 1rem; border: 1px solid transparent; border-bottom: none; color: var(--muted); text-decoration: none; border-radius: 6px 6px 0 0; margin-bottom: -1px; }
+.view-tabs a:hover { color: var(--ink); }
+.view-tabs a[aria-selected='true'] { background: var(--panel); border-color: var(--border); color: var(--ink); font-weight: 600; }
+table.t { border-collapse: collapse; background: var(--panel); font-size: 0.85rem; }
+.t th, .t td { border: 1px solid var(--border); padding: 0.25rem 0.45rem; vertical-align: top; }
+.t th { background: #eef0f2; text-align: left; font-weight: 600; position: sticky; top: 0; z-index: 1; }
+.t td.n, .t th.n { text-align: right; font-variant-numeric: tabular-nums; }
+.t tfoot td { font-weight: 700; background: #eef0f2; }
+.t tr.sub td { background: #f7f8f9; }
+.t td.name { min-width: 15rem; }
+.t input { font: inherit; border: 1px solid transparent; background: transparent; padding: 1px 2px; }
+.t input[type='text'] { width: 100%; }
+.t input[type='number'] { width: 4.2rem; text-align: right; }
+.t input:hover, .t input:focus { border-color: var(--accent); background: #fff; }
+.t .muted { color: var(--muted); }
+.t .via { color: var(--muted); font-size: 0.8rem; }
+.t .contact { white-space: nowrap; }
+.tagrow { display: flex; align-items: center; white-space: nowrap; }
+.tagrow.in-group { padding-left: 1.2rem; }
+.tag { display: inline-block; flex: none; font-size: 0.7rem; padding: 0 0.3rem; border-radius: 3px; background: var(--programme); border: 1px solid var(--programme-stroke); margin-right: 0.3rem; }

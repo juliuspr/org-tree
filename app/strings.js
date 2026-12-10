@@ -11,6 +11,7 @@ const en = {
   // Scenario picker
   'picker.title': 'Scenarios',
   'picker.empty': 'No Scenarios yet.',
+  'picker.tables': 'Tables',
   'picker.lastChanged': ({ date }) => `Last changed ${date}`,
   'picker.loadFailed': ({ message }) => `Could not load Scenarios: ${message}`,
 
@@ -339,6 +340,37 @@ const en = {
   'error.invalidPosition': ({ id }) =>
     `Node "${id}" has an invalid position: it must be { "x": number, "y": number }.`,
   'pin.marker': 'Pinned position. Click this marker to unpin and return to the automatic layout.',
+
+  // Tables view (#30)
+  'scenario.views': 'View of the Scenario',
+  'scenario.canvas': 'Canvas',
+  'scenario.tables': 'Tables',
+  'tables.views': 'Table',
+  'tables.view.ledger': 'Programme ledger',
+  'tables.noStudieleder': 'This Scenario has no Studieleder Roles, so there are no tables to show. Give a Role the Role type Studieleder to see them.',
+  'tables.nameOf': ({ name }) => `Name of ${name}`,
+  'tables.studentsOf': ({ name }) => `Students in ${name}`,
+  'tables.fteOf': ({ name }) => `FTE share of ${name} in per cent`,
+  'tables.via': ({ name }) => `via ${name}`,
+  'tables.gaps.title': 'Gaps in the data:',
+  'tables.gaps.none': 'No gaps: every Programme has students and a Studieleder, and every Studieleder, Fagkontakt and Programkontakt has an FTE share.',
+  'tables.gaps.noStudents': ({ count, total }) => `${count} of ${total} Programmes have no students`,
+  'tables.gaps.noFte': ({ count }) => `${count} Studieleder, Fagkontakt or Programkontakt ${count === 1 ? 'Role has' : 'Roles have'} no FTE share`,
+  'tables.gaps.noStudieleder': ({ count, total }) => `${count} of ${total} Programmes have no Studieleder`,
+  'tables.ledger.title': 'Programme ledger, grouped by Studieleder',
+  'tables.ledger.note': 'One row per Programme. A Studieleder\'s FTE share, contacts and sum are merged across its Programmes. Edits are saved as you make them.',
+  'tables.ledger.programme': 'Programme',
+  'tables.ledger.students': 'Students',
+  'tables.ledger.studentsSum': 'Σ students',
+  'tables.ledger.studieleder': 'Studieleder',
+  'tables.ledger.fte': 'FTE share',
+  'tables.ledger.contacts': 'Fagkontakt and Programkontakt',
+  'tables.ledger.total': 'Sum',
+  'tables.ledger.perStudent': '% per student',
+  'tables.ledger.programutvalg': 'Programutvalg',
+  'tables.ledger.sums': 'Total',
+  'tables.ledger.noStudieleder': '(no Studieleder)',
+  'tables.ledger.noProgrammes': 'No Programmes',
 };
 
 const dictionaries = { en };

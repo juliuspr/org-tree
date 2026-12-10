@@ -1,18 +1,18 @@
-// One Scenario on the canvas. Loads the Scenario, validates it, draws it,
-// and wires the canvas controls. Editing Nodes lives in node-editor.js and
-// saving (with undo and redo) in scenario-session.js; neither is wired in read-only mode, and
-// neither are live updates (live-updates.js). A live reload redraws in
-// place: the view position and the selection stay.
+// One Scenario on the canvas: draws the Scenario of the shared session,
+// validates it and wires the canvas controls. The page around it (the session,
+// live updates, the Canvas | Tables switch) is scenario-page.js. Editing Nodes
+// lives in node-editor.js and saving (with undo and redo) in
+// scenario-session.js; neither is wired in read-only mode. A live reload
+// redraws in place: the view position and the selection stay.
 import { h, s } from '../dom.js';
-import { listenForChanges } from '../live-updates.js';
 import { validateScenario } from '../model/index.js';
 import { isReadOnly } from '../read-only.js';
 import { followGroupHover } from '../render/groups.js';
 import { freeSpotNear } from '../render/layout.js';
 import { renderScenario } from '../render/renderer.js';
 import { createViewport } from '../render/viewport.js';
-import { createScenarioSession } from '../scenario-session.js';
 import { t } from '../strings.js';
+import { showNotice, showProblems } from './messages.js';
 import { createNodeEditor } from './node-editor.js';
 import { createPresentation } from './presentation.js';
 import { relationshipToggles } from './relationship-toggles.js';
@@ -21,8 +21,13 @@ import { enableMarquee } from './marquee.js';
 import { enablePinning } from './pinning.js';
 import { enableUndo } from './undo-controls.js';
 
-export async function showScenario(container, id) {
-  const title = h('h1', {}, '');
+/**
+ * Draw the session's Scenario into `container` and add the canvas toolbars to
+ * `topbar`. Returns { onChange(scenario), onError(problem), destroy() }: the
+ * page calls the first two when the session reports, and `destroy` to leave
+ * the canvas (which removes everything it added).
+ */
+export function showCanvas({ session, container, topbar }) {
   const messages = h('div', { class: 'messages', 'aria-live': 'polite' });
   const problems = h('div', {}); // errors in the data itself
   const notices = h('div', {}); // the outcome of the last save, if it failed
@@ -38,14 +43,14 @@ export async function showScenario(container, id) {
     h('button', { type: 'button', onclick: () => viewport.zoomOut(), title: t('canvas.zoomOut'), 'aria-label': t('canvas.zoomOut') }, '−'),
     h('button', { type: 'button', onclick: () => viewport.fit() }, t('canvas.fit')),
   );
-  const topbar = h('header', { class: 'topbar' }, h('a', { class: 'back', href: '#/' }, t('scenario.back')), title);
   const canvasWrap = h('section', { class: 'canvas-wrap' }, svg, toolbar, messages, relationshipToggles(svg));
   const workspace = h('div', { class: 'workspace' }, canvasWrap);
-  container.append(topbar, workspace);
+  container.append(workspace);
 
   let editor = null;
   let signals = null; // the Signals panel (#10)
   let presentation = null; // presentation mode (#5)
+  let undoControls = null;
   const selected = () => (presentation?.active ? presentation.view.selected : editor?.selected ?? null);
   const draw = (scenario) => {
     const view = presentation?.active
@@ -55,45 +60,12 @@ export async function showScenario(container, id) {
     if (session.fileProblems) showProblems(problems, session.problems, t('live.fileProblems'), t('live.fileProblemsHint'));
     else showProblems(problems, validateScenario(scenario), t('scenario.invalid'), isReadOnly() ? null : t('live.invalidHint'));
   };
-  const showDetails = () => {
-    const { name } = session.details;
-    title.textContent = name;
-    document.title = `${name} · ${t('appTitle')}`;
-    svg.setAttribute('aria-label', name);
-  };
-
-  const session = createScenarioSession(id, {
-    onChange(scenario) {
-      undoControls?.refresh();
-      showDetails();
-      presentation?.refresh(scenario); // before drawing: drop what no longer exists
-      draw(scenario);
-      editor?.refresh(scenario);
-      signals?.refresh(scenario);
-    },
-    onError(problem) {
-      showNotice(notices, problem);
-    },
-  });
-
-  let scenario;
-  try {
-    scenario = await session.load();
-  } catch (error) {
-    messages.append(h('p', { class: 'error', role: 'alert' }, t('scenario.loadFailed', error)));
-    return () => viewport.destroy();
-  }
-
+  const showDetails = () => svg.setAttribute('aria-label', session.details.name);
   showDetails();
 
-  let stopListening = () => {};
-  let undoControls = null;
   if (!isReadOnly()) {
     // Before the editor, so the buttons sit left of the add-Node toolbar.
     undoControls = enableUndo({ session, svg, toolbarHost: topbar, active: () => !presentation?.active });
-    stopListening = listenForChanges((change) => session.diskChanged(change), {
-      onReconnect: () => session.reload(),
-    });
     editor = createNodeEditor({
       session,
       svg,
@@ -148,52 +120,30 @@ export async function showScenario(container, id) {
     },
   });
 
-  draw(scenario);
+  draw(session.scenario);
   viewport.fit();
   const stopGroupHover = followGroupHover(svg, layer, selected);
-  return () => {
-    stopGroupHover();
-    stopListening();
-    undoControls?.destroy();
-    disablePinning();
-    editor?.destroy();
-    signals?.destroy();
-    presentation.destroy();
-    viewport.destroy();
+  return {
+    onChange(scenario) {
+      undoControls?.refresh();
+      showDetails();
+      presentation?.refresh(scenario); // before drawing: drop what no longer exists
+      draw(scenario);
+      editor?.refresh(scenario);
+      signals?.refresh(scenario);
+    },
+    onError(problem) {
+      showNotice(notices, problem);
+    },
+    destroy() {
+      stopGroupHover();
+      undoControls?.destroy();
+      disablePinning();
+      editor?.destroy();
+      signals?.destroy();
+      presentation.destroy();
+      viewport.destroy();
+      workspace.remove();
+    },
   };
-}
-
-/** List the data's errors under `heading`, or nothing if there are none. */
-function showProblems(container, errors, heading, hint) {
-  container.replaceChildren(
-    ...(errors.length === 0
-      ? []
-      : [
-          h(
-            'div',
-            { class: 'error', role: 'alert' },
-            h('p', {}, heading),
-            h('ul', {}, ...errors.map((e) => h('li', {}, e.message))),
-            hint && h('p', { class: 'hint' }, hint),
-          ),
-        ]),
-  );
-}
-
-/**
- * Show why a save failed, and/or that the undo history was cleared by a
- * reload from disk, with a button to dismiss it.
- */
-function showNotice(container, { kind, message, errors = [], historyCleared = false }) {
-  const dismiss = h('button', { type: 'button', class: 'dismiss', 'aria-label': t('edit.dismiss'), title: t('edit.dismiss') }, '×');
-  const notice = h(
-    'div',
-    { class: 'error', role: 'alert' },
-    dismiss,
-    kind !== 'reloaded' && h('p', {}, kind === 'conflict' ? t('edit.conflict') : message),
-    errors.length > 0 && h('ul', {}, ...errors.map((e) => h('li', {}, e.message))),
-    historyCleared && h('p', {}, t('edit.historyCleared')),
-  );
-  dismiss.addEventListener('click', () => notice.remove());
-  container.replaceChildren(notice);
 }
