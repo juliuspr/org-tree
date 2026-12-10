@@ -1,3 +1,56 @@
 {
-  "signals": []
+  "signals": [
+    {
+      "id": "s-klage-undervisning",
+      "name": "Student complaint about teaching",
+      "description": "A student is unhappy with how a course is taught and wants something done about it.",
+      "frequency": "~200/year",
+      "pathways": [
+        {
+          "id": "p-klage-som-i-dag",
+          "name": "as it is",
+          "outcome": "lost",
+          "hops": [
+            { "from": "n-studenter", "to": "n-radgiver", "channel": "email",
+              "note": "Sent to a Rådgiver the student happens to know" },
+            { "from": "n-radgiver", "to": "n-studieleder", "channel": "verbal" },
+            { "from": "n-studieleder", "to": "n-dekan", "channel": "email",
+              "note": "Forwarded to the faculty; nobody owns it there" }
+          ]
+        },
+        {
+          "id": "p-klage-tiltenkt",
+          "name": "as intended",
+          "outcome": "decided",
+          "hops": [
+            { "from": "n-studenter", "to": "n-studieavdelingen", "channel": "form",
+              "note": "The complaint form on the student web" },
+            { "from": "n-studieavdelingen", "to": "n-studieleder", "channel": "archive case" },
+            { "from": "n-studieleder", "to": "n-utdanningsutvalget", "channel": "meeting",
+              "note": "Next meeting of the Utdanningsutvalget" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s-brev-departementet",
+      "name": "Letter from the ministry",
+      "description": "An instruction or request from Kunnskapsdepartementet.",
+      "frequency": "~10/year",
+      "pathways": [
+        {
+          "id": "p-brev-som-i-dag",
+          "name": "as it is",
+          "outcome": "archived",
+          "hops": [
+            { "from": "n-departementet", "to": "n-styret", "channel": "archive case" },
+            { "from": "n-styret", "to": "n-rektor", "channel": "meeting" },
+            { "from": "n-rektor", "to": "n-ledergruppe", "channel": "meeting" },
+            { "from": "n-ledergruppe", "to": "n-direktor", "channel": "verbal",
+              "note": "Direktør follows up and files the answer" }
+          ]
+        }
+      ]
+    }
+  ]
 }
