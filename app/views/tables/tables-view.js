@@ -8,13 +8,14 @@
 // event that caused it, so a Tab from one field to the next lands in the
 // next field of the redrawn table (see keep-focus.js).
 import { h } from '../../dom.js';
-import { setResponsible, studieledere, updateNode, validateScenario } from '../../model/index.js';
+import { addProgramme, deleteProgramme, setResponsible, studieledere, updateNode, validateScenario } from '../../model/index.js';
 import { isReadOnly } from '../../read-only.js';
 import { t } from '../../strings.js';
 import { showNotice, showProblems } from '../messages.js';
 import { enableUndo } from '../undo-controls.js';
 import { gapsNote } from './gaps-note.js';
 import { captureFocus } from './keep-focus.js';
+import { askNewProgramme, confirmDeleteProgramme } from './programme-dialogs.js';
 import { tableFor } from './registry.js';
 import { tabBar } from './tab-bar.js';
 
@@ -24,17 +25,21 @@ const SAVE_REFUSED = new Set(['conflict', 'invalid', 'failed']);
 /**
  * Show the Tables view in `container`, with its undo buttons in `topbar`.
  * `params` are the address parameters (`view`: the table to show;
- * `baseline`: the Scenario to compare with). Returns { onChange(scenario),
+ * `baseline`: the Scenario to compare with); `drawnAt(scenario)`, if given, is the
+ * canvas layout's Map of centres, so a Programme group emptied by a delete is pinned where it
+ * was drawn (the layout needs the browser's import map, so the page passes it in). Returns { onChange(scenario),
  * onError(problem), setParams(params), destroy() }: see scenario-page.js.
  *
  * Each table is drawn from a `ctx` { scenario, editable, params, commit(scenario),
  * update(id, changes), setResponsible(targetId, kind, nodeId | null, key),
- * refresh(key) }: `commit` saves any new Scenario through
- * the session, `update` changes fields of one Node, `refresh(key)` redraws
+ * addProgramme(studielederId), deleteProgramme(id), refresh(key) }: `commit` saves any new Scenario through
+ * the session, `update` changes fields of one Node, `addProgramme` and
+ * `deleteProgramme` ask in a dialog first and create or delete nothing if it is
+ * cancelled, `refresh(key)` redraws
  * with the saved value in the cell `key` (its `data-cell`), or in every cell
  * without a key, to put back a value that was refused.
  */
-export function showTables({ session, container, topbar, params }) {
+export function showTables({ session, container, topbar, params, drawnAt }) {
   const editable = !isReadOnly();
   const problems = h('div', {}); // errors in the data itself
   const notices = h('div', {}); // the outcome of the last save, if it failed
@@ -55,6 +60,22 @@ export function showTables({ session, container, topbar, params }) {
       const next = setResponsible(session.scenario, targetId, kind, nodeId);
       if (next === session.scenario) ctx.refresh(key); // refused or unchanged: show what is saved
       else commit(next);
+    },
+    async addProgramme(studieleder) {
+      const answer = await askNewProgramme(session.scenario, { studieleder });
+      if (!answer) return;
+      const current = session.scenario; // the Scenario may have changed under the open dialog (live reload)
+      const next = addProgramme(current, answer);
+      if (next !== current) commit(next);
+    },
+    async deleteProgramme(id) {
+      const programme = session.scenario.nodes.find((n) => n.id === id);
+      if (!programme) return;
+      const relationships = session.scenario.relationships.filter((r) => r.from === id || r.to === id).length;
+      if (!(await confirmDeleteProgramme(programme, relationships))) return;
+      const current = session.scenario;
+      const next = deleteProgramme(current, id, { drawnAt: drawnAt?.(current) });
+      if (next !== current) commit(next);
     },
     refresh(key) {
       if (key) revertKeys.add(key);

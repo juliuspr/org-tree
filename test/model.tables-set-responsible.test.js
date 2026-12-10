@@ -140,3 +140,37 @@ test('a group edit that changes nothing returns the Scenario', () => {
   const before = scenario();
   assert.equal(setResponsible(before, 'g', 'studieleder', 'sl-a'), before);
 });
+
+test('choosing the group\'s own Studieleder again keeps its Relationship where it was in the list', () => {
+  const start = nmhShaped();
+  start.relationships = [
+    { id: 'r0', type: 'responsible_for', from: 'sl-a', to: 'g' },
+    { id: 'r2', type: 'responsible_for', from: 'sl-a', to: 'p-ba' },
+    { id: 'r5', type: 'responsible_for', from: 'pu-b', to: 'p-solo' },
+  ];
+  const next = setResponsible(start, 'g', 'studieleder', 'sl-a');
+  assert.deepEqual(next.relationships.map((r) => r.id), ['r0', 'r5']);
+});
+
+test('"—" on a Programme group removes its Studieleder and the direct ones on its Programmes', () => {
+  const start = nmhShaped();
+  start.relationships.push({ id: 'r8', type: 'responsible_for', from: 'sl-b', to: 'g' });
+  const next = setResponsible(start, 'g', 'studieleder', null);
+  assert.deepEqual(responsibleFor(next, 'g'), ['pu-a']);
+  assert.deepEqual(responsibleFor(next, 'p-ba'), ['fk']);
+  assert.equal(partiesOf(next, 'p-ma').studieleder, null);
+});
+
+test('"—" on a group whose Programmes have direct links, and no link of its own, removes the direct links', () => {
+  const next = setResponsible(nmhShaped(), 'g', 'studieleder', null);
+  assert.equal(partiesOf(next, 'p-ba').studieleder, null);
+  assert.deepEqual(responsibleFor(next, 'p-ma'), []);
+});
+
+test('only Programmes count as members of a group: a Role carrying a stray group field keeps its links', () => {
+  const start = nmhShaped();
+  start.nodes.push({ id: 'stray', kind: 'unit', name: 'Stray', group: 'g' });
+  start.relationships.push({ id: 'r9', type: 'responsible_for', from: 'sl-a', to: 'stray' });
+  const next = setResponsible(start, 'g', 'studieleder', 'sl-b');
+  assert.deepEqual(responsibleFor(next, 'stray'), ['sl-a']);
+});

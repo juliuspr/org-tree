@@ -376,6 +376,24 @@ const en = {
   'tables.ledger.sums': 'Total',
   'tables.ledger.noStudieleder': '(no Studieleder)',
   'tables.ledger.noProgrammes': 'No Programmes',
+  'tables.programme.add': '+ Programme',
+  'tables.programme.addTo': ({ name }) => `Add a Programme under ${name}`,
+  'tables.programme.new.title': 'New Programme',
+  'tables.programme.new.name': 'Name',
+  'tables.programme.new.type': 'Programme type',
+  'tables.programme.new.students': 'Students',
+  'tables.programme.new.studieleder': 'Studieleder',
+  'tables.programme.new.programutvalg': 'Programutvalg',
+  'tables.programme.new.group': 'Programme group',
+  'tables.programme.new.groupHint': `In a Programme group the Programme follows the Programme group's Studieleder and Programutvalg.`,
+  'tables.programme.new.none': '—',
+  'tables.programme.new.submit': 'Add Programme',
+  'tables.programme.delete': 'Delete',
+  'tables.programme.deleteOf': ({ name }) => `Delete the Programme ${name}`,
+  'tables.programme.delete.title': ({ name }) => `Delete the Programme "${name}"?`,
+  'tables.programme.delete.explain': ({ count }) =>
+    `The Programme and its ${count} ${count === 1 ? 'Relationship' : 'Relationships'} are removed. You can undo this.`,
+  'tables.programme.delete.confirm': 'Delete Programme',
 };
 
 const dictionaries = { en };

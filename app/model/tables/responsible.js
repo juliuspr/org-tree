@@ -39,15 +39,15 @@ export function setResponsible(scenario, targetId, kind, nodeId) {
   const replaced = (r) => isKind(r) && r.to === targetId;
   // A group edit wins over the direct links of that kind on the group's Programmes
   // (they would otherwise be preferred, and the group row would show nothing).
-  const members = new Set(target.kind === 'programme_group' ? nodes.filter((n) => n.group === targetId).map((n) => n.id) : []);
+  const members = new Set(target.kind === 'programme_group' ? nodes.filter((n) => n.kind === 'programme' && n.group === targetId).map((n) => n.id) : []);
   const overridden = (r) => isKind(r) && members.has(r.to);
   const current = relationships.filter(replaced);
   const unchanged = nodeId === null ? current.length === 0 : current.length === 1 && current[0].from === nodeId;
   if (unchanged && !relationships.some(overridden)) return scenario;
 
-  const kept = relationships.filter((r) => !replaced(r) && !overridden(r));
+  const kept = relationships.filter((r) => !(unchanged ? overridden(r) : replaced(r) || overridden(r)));
   const added = unchanged || nodeId === null ? [] : [{ id: newId('r', idsInScenario(scenario)), type: 'responsible_for', from: nodeId, to: targetId }];
-  return { ...scenario, relationships: unchanged ? kept.concat(current) : [...kept, ...added] };
+  return { ...scenario, relationships: unchanged ? kept : [...kept, ...added] };
 }
 
 /** The Bodies of the Body type Programutvalg, in file order: what a Programme can be moved to. */

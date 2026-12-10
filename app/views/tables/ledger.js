@@ -37,7 +37,7 @@ function sectionRows(ctx, section) {
   const merged = (class_, ...content) => h('td', { class: class_, rowspan: rows.length }, ...content);
   const own = {
     studentsSum: merged('n', h('b', {}, section.students)),
-    studieleder: merged('name', studieleder ? nameCell(ctx, studieleder) : h('span', { class: 'muted' }, t('tables.ledger.noStudieleder'))),
+    studieleder: merged('name', studieleder ? [nameCell(ctx, studieleder), addButton(ctx, studieleder)] : h('span', { class: 'muted' }, t('tables.ledger.noStudieleder'))),
     fte: merged('n', studieleder && fteCell(ctx, studieleder)),
     total: merged('n', studieleder && h('b', {}, percent(section.total))),
     perStudent: merged('n', studieleder && figure(section.perStudent)),
@@ -67,7 +67,19 @@ function programmeCell(ctx, row) {
   if (row.kind === 'empty') return h('span', { class: 'muted' }, t('tables.ledger.noProgrammes'));
   if (row.kind === 'group') return h('b', {}, nodeLabel(ctx.scenario, row.group));
   const { programme } = row;
-  return h('div', { class: `tagrow${row.group ? ' in-group' : ''}` }, h('span', { class: 'tag' }, programme.programmeType), nameCell(ctx, programme));
+  return h('div', { class: `tagrow${row.group ? ' in-group' : ''}` }, h('span', { class: 'tag' }, programme.programmeType), nameCell(ctx, programme), deleteButton(ctx, programme));
+}
+
+/** "+ Programme" under a Studieleder: opens the New Programme dialog with that Studieleder chosen. Not shown without a server. */
+function addButton(ctx, studieleder) {
+  if (!ctx.editable) return null;
+  return h('button', { type: 'button', class: 'add-programme', 'data-add': studieleder.id, 'aria-label': t('tables.programme.addTo', { name: studieleder.name }), onclick: () => ctx.addProgramme(studieleder.id) }, t('tables.programme.add'));
+}
+
+/** The Delete button of a Programme row: asks first. Not shown without a server. */
+function deleteButton(ctx, programme) {
+  if (!ctx.editable) return null;
+  return h('button', { type: 'button', class: 'delete-programme', 'aria-label': t('tables.programme.deleteOf', { name: programme.name }), onclick: () => ctx.deleteProgramme(programme.id) }, t('tables.programme.delete'));
 }
 
 function studentsCell(ctx, row) {

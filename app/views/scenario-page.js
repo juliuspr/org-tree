@@ -14,6 +14,7 @@ import { scenarioHash } from '../route.js';
 import { createScenarioSession } from '../scenario-session.js';
 import { t } from '../strings.js';
 import { showCanvas } from './scenario.js';
+import { layoutScenario } from '../render/layout.js';
 import { showTables } from './tables/tables-view.js';
 
 /**
@@ -76,7 +77,7 @@ export async function openScenarioPage(container, id, view, params) {
     active?.handle.destroy();
     container.replaceChildren(topbar);
     const mount = name === 'tables' ? showTables : showCanvas;
-    active = { name, handle: mount({ session, container, topbar, params: nextParams }) };
+    active = { name, handle: mount({ session, container, topbar, params: nextParams, drawnAt: (scenario) => layoutScenario(scenario).positions }) };
     drawSwitch(name);
   }
 

@@ -55,7 +55,7 @@ The level of a Programme, e.g. BA, MA, VU (videreutdanning) or Other. Every Prog
 _Avoid_: Programtype, degree
 
 **Programme group**:
-A named set of Programmes run together, e.g. "Kirkemusikk" (its BA, MA and VU). Being Responsible for a Programme group means being Responsible for each Programme in it. Changing a Programme group's Studieleder or Programutvalg in the Tables view also replaces any direct one on its Programmes, so the whole group follows.
+A named set of Programmes run together, e.g. "Kirkemusikk" (its BA, MA and VU). Being Responsible for a Programme group means being Responsible for each Programme in it. Changing a Programme group's Studieleder or Programutvalg in the Programme ledger also replaces any Responsible for of that kind on its Programmes, so the whole group follows.
 _Avoid_: Bundle, programme cluster, group (alone)
 
 ## Relationships
