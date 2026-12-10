@@ -1,5 +1,15 @@
 # AGENTS.md
 
+## Factory
+
+- **Base branch**: `main`
+- **Preflight**: `npm test`
+- **Fast check**: `npm test`
+- **Full check**: `npm test`
+- **Worktree setup**: none (Node ≥22, no dependencies)
+- **Flow**: `implement`
+- **Guardrails**: the human edits `data/` live in the running app: stage files by path, never `git add -A`, and change `data/` only on `main`, re-reading it just before the edit. Merging into `main` and pushing wait for the human.
+
 ## Agent skills
 
 ### Issue tracker
