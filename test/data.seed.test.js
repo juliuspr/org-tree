@@ -71,7 +71,7 @@ test('NMH v1 has its Programme groups, their Programmes and Responsible for to t
   const { nodes, relationships } = scenarioFromFiles(files);
   const byName = (name) => nodes.find((n) => n.kind === 'programme_group' && n.name === name);
   const programmesOf = (g) => nodes.filter((n) => n.kind === 'programme' && n.group === g.id).map((n) => n.programmeType).sort();
-  const expected = { 'Kirkemusikk': ['BA', 'MA', 'VU'], 'Utøvende klassisk': ['BA', 'MA'], 'Utøvende IJ/folkemusikk': ['BA', 'BA', 'MA', 'MA'], 'Musikkterapi': ['MA'] };
+  const expected = { 'Kirkemusikk': ['BA', 'MA', 'VU'], 'Utøvende klassisk': ['BA', 'MA', 'MA', 'MA', 'MA', 'Other'], 'Utøvende IJ/folkemusikk': ['BA', 'BA', 'MA', 'MA', 'MA'], 'Musikkterapi': ['MA', 'VU'] };
   for (const [name, types] of Object.entries(expected)) {
     assert.ok(byName(name), name);
     assert.deepEqual(programmesOf(byName(name)), types, name);
@@ -83,14 +83,14 @@ test('NMH v1 has its Programme groups, their Programmes and Responsible for to t
   assert.ok(responsibleFor(byName('Utøvende klassisk').id).includes('PU utøvende klassisk'));
   assert.ok(responsibleFor(byName('Utøvende IJ/folkemusikk').id).includes('PU IJ/folkemusikk/FRI-'));
   assert.deepEqual(responsibleFor(byName('Musikkterapi').id), ['Musikkterapi', 'PU Musikkterapi']);
-  assert.deepEqual(responsibleFor(byName('Pedagogiske studier').id), ['PU pedagogiske programmer', 'Pedagogiske studier']);
+  assert.deepEqual(responsibleFor(byName('Pedagogiske videreutdanninger').id), ['PU pedagogiske programmer', 'Pedagogiske studier']);
 });
 
 test('NMH v1 carries programmeTypes and unitTypes, and Fagseksjon 1510 is a Fagseksjon', async () => {
   const files = {};
   for (const file of SCENARIO_FILES) files[file] = await readJson(`scenarios/nmh-v1/${file}.json`);
   const nodesFile = files.nodes;
-  assert.deepEqual(nodesFile.programmeTypes, ['BA', 'MA', 'VU', 'Other']);
+  assert.deepEqual(nodesFile.programmeTypes, ['BA', 'MA', 'VU', 'Other', 'TUP']);
   assert.deepEqual(nodesFile.unitTypes, ['Seksjon', 'Fagseksjon']);
   assert.equal(nodesFile.nodes.find((n) => n.name === 'Fagseksjon 1510').unitType, 'Fagseksjon');
 });
