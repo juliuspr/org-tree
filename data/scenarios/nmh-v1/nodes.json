@@ -75,8 +75,8 @@
       "kind": "role",
       "name": "Avdelingsdirektør",
       "position": {
-        "x": 1929,
-        "y": 223
+        "x": 1921,
+        "y": 219
       },
       "roleType": "Direktør"
     },
@@ -214,8 +214,8 @@
       "name": "DRU",
       "bodyType": "Programutvalg",
       "position": {
-        "x": -257,
-        "y": 592
+        "x": -192,
+        "y": 726
       }
     },
     {
@@ -224,8 +224,8 @@
       "name": "KUST-utvalget",
       "bodyType": "Programutvalg",
       "position": {
-        "x": -79,
-        "y": 594
+        "x": -14,
+        "y": 728
       }
     },
     {
@@ -343,10 +343,31 @@
       "kind": "role",
       "name": "Messing",
       "position": {
-        "x": -1849,
-        "y": 831
+        "x": -1868,
+        "y": 726
       },
       "roleType": "Fagkontakt"
+    },
+    {
+      "id": "n-yayk7j",
+      "kind": "role",
+      "name": "Harpe",
+      "position": {
+        "x": -2056,
+        "y": 724
+      },
+      "roleType": "Fagkontakt"
+    },
+    {
+      "id": "n-xnkzri",
+      "kind": "role",
+      "name": "Strykere",
+      "position": {
+        "x": -2250,
+        "y": 727
+      },
+      "roleType": "Fagkontakt",
+      "fte": 6
     },
     {
       "id": "n-kcueqk",
@@ -363,18 +384,51 @@
       "kind": "role",
       "name": "Treblås",
       "position": {
-        "x": -1658,
-        "y": 831
+        "x": -1677,
+        "y": 726
       },
       "roleType": "Fagkontakt"
+    },
+    {
+      "id": "n-xsrvhb",
+      "kind": "role",
+      "name": "Slagverk",
+      "position": {
+        "x": -1481,
+        "y": 729
+      },
+      "roleType": "Fagkontakt",
+      "fte": 4
+    },
+    {
+      "id": "n-mxi532",
+      "kind": "role",
+      "name": "Gitar",
+      "position": {
+        "x": -1287,
+        "y": 728
+      },
+      "roleType": "Fagkontakt",
+      "fte": 0
+    },
+    {
+      "id": "n-6kxquj",
+      "kind": "role",
+      "name": "Akkordeon",
+      "position": {
+        "x": -1288,
+        "y": 822
+      },
+      "roleType": "Fagkontakt",
+      "fte": 0
     },
     {
       "id": "n-od1ady",
       "kind": "role",
       "name": "PPU for utøvende med MP",
       "position": {
-        "x": -2428,
-        "y": 1414
+        "x": -2567,
+        "y": 1095
       },
       "roleType": "Fagkontakt"
     },
@@ -405,8 +459,8 @@
       "kind": "role",
       "name": "PhD i KU",
       "position": {
-        "x": -57,
-        "y": 862
+        "x": 8,
+        "y": 996
       },
       "roleType": "Studieleder",
       "fte": 0.15
@@ -416,8 +470,8 @@
       "kind": "role",
       "name": "PhD i musikkforskning",
       "position": {
-        "x": -251,
-        "y": 857
+        "x": -186,
+        "y": 991
       },
       "roleType": "Studieleder",
       "fte": 0.15
@@ -441,7 +495,8 @@
         "x": -1860,
         "y": 593
       },
-      "roleType": "Studieleder"
+      "roleType": "Studieleder",
+      "fte": 0.45
     },
     {
       "id": "n-s48qoc",
@@ -451,7 +506,8 @@
         "x": -2046,
         "y": 593
       },
-      "roleType": "Studieleder"
+      "roleType": "Studieleder",
+      "fte": 0.3
     },
     {
       "id": "n-a6v60t",
@@ -752,8 +808,8 @@
       "name": "BA Utøvende klassisk",
       "programmeType": "BA",
       "position": {
-        "x": -2186,
-        "y": 922
+        "x": -1818,
+        "y": 1456
       },
       "group": "n-z4mvsz"
     },
@@ -763,8 +819,8 @@
       "name": "MA Utøvende klassisk",
       "programmeType": "MA",
       "position": {
-        "x": -2190,
-        "y": 841
+        "x": -1822,
+        "y": 1375
       },
       "group": "n-z4mvsz"
     },
@@ -774,8 +830,8 @@
       "name": "BA Utøvende IJ/folkemusikk",
       "programmeType": "BA",
       "position": {
-        "x": -2408,
-        "y": 952
+        "x": -2384,
+        "y": 1333
       },
       "group": "n-b7dm4p"
     },
@@ -785,8 +841,8 @@
       "name": "MA Utøvende IJ/folkemusikk",
       "programmeType": "MA",
       "position": {
-        "x": -2413,
-        "y": 1065
+        "x": -2389,
+        "y": 1446
       },
       "group": "n-b7dm4p"
     },
@@ -796,8 +852,8 @@
       "name": "Kirkemusikk",
       "programmeType": "VU",
       "position": {
-        "x": -1386,
-        "y": 1569
+        "x": -1315,
+        "y": 1538
       },
       "group": "n-fdbydb"
     },
@@ -807,8 +863,8 @@
       "name": "Kirkemusikk",
       "programmeType": "MA",
       "position": {
-        "x": -1387,
-        "y": 1406
+        "x": -1316,
+        "y": 1375
       },
       "group": "n-fdbydb"
     },
@@ -818,8 +874,8 @@
       "name": "Kirkemusikk",
       "programmeType": "BA",
       "position": {
-        "x": -1387,
-        "y": 1488
+        "x": -1316,
+        "y": 1457
       },
       "group": "n-fdbydb"
     },
@@ -871,8 +927,8 @@
       "name": "Musikkterapi",
       "programmeType": "Other",
       "position": {
-        "x": -1090,
-        "y": 722
+        "x": -1149,
+        "y": 1032
       }
     },
     {
@@ -880,8 +936,8 @@
       "kind": "programme_group",
       "name": "Dirigering",
       "position": {
-        "x": -1637,
-        "y": 1468
+        "x": -1572,
+        "y": 1441
       }
     },
     {
@@ -890,8 +946,8 @@
       "name": "Dirigering",
       "programmeType": "MA",
       "position": {
-        "x": -1638,
-        "y": 1478
+        "x": -1572,
+        "y": 1451
       },
       "group": "n-bcd9k8"
     },
@@ -901,8 +957,8 @@
       "name": "Dirigering",
       "programmeType": "BA",
       "position": {
-        "x": -1637,
-        "y": 1402
+        "x": -1571,
+        "y": 1375
       },
       "group": "n-bcd9k8"
     },
@@ -912,8 +968,8 @@
       "name": "Dirigering",
       "programmeType": "VU",
       "position": {
-        "x": -1637,
-        "y": 1556
+        "x": -1571,
+        "y": 1529
       },
       "group": "n-bcd9k8"
     },
@@ -943,8 +999,8 @@
       "name": "PhD i KU",
       "programmeType": "Other",
       "position": {
-        "x": -70,
-        "y": 736
+        "x": -5,
+        "y": 870
       }
     },
     {
@@ -953,8 +1009,8 @@
       "name": "PhD i musikkforskning",
       "programmeType": "Other",
       "position": {
-        "x": -251,
-        "y": 738
+        "x": -186,
+        "y": 872
       }
     },
     {
@@ -981,8 +1037,8 @@
       "kind": "programme_group",
       "name": "Kirkemusikk",
       "position": {
-        "x": -1386,
-        "y": 1477
+        "x": -1315,
+        "y": 1445
       }
     },
     {
@@ -990,8 +1046,8 @@
       "kind": "programme_group",
       "name": "Utøvende klassisk",
       "position": {
-        "x": -2188,
-        "y": 871
+        "x": -1820,
+        "y": 1404
       }
     },
     {
@@ -999,8 +1055,8 @@
       "kind": "programme_group",
       "name": "Utøvende IJ/folkemusikk",
       "position": {
-        "x": -2323,
-        "y": 893
+        "x": -2387,
+        "y": 1378
       }
     }
   ]

@@ -524,6 +524,24 @@
       "type": "responsible_for",
       "from": "n-0qjqhe",
       "to": "n-b7dm4p"
+    },
+    {
+      "id": "r-o8y276",
+      "type": "membership",
+      "from": "n-0puchc",
+      "to": "n-8uk9gc"
+    },
+    {
+      "id": "r-0hudf6",
+      "type": "membership",
+      "from": "n-eulpqv",
+      "to": "n-8uk9gc"
+    },
+    {
+      "id": "r-dql9fy",
+      "type": "line",
+      "from": "n-eulpqv",
+      "to": "n-0puchc"
     }
   ]
 }
