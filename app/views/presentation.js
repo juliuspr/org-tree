@@ -10,7 +10,7 @@
 // Which Pathways and Hops are shown is kept in app/presentation-state.js;
 // drawing them is the renderer's job (view.pathways).
 import { h } from '../dom.js';
-import { isProgrammeOrGroup, membersOf, nodeType, programmesOf, responsibleFor } from '../model/index.js';
+import { RESPONSIBLE_TO_KINDS, membersOf, nodeType, programmesOf, responsibleFor } from '../model/index.js';
 import {
   chooseSignal,
   comparePathway,
@@ -317,7 +317,7 @@ export function createPresentation({ svg, scenario, toolbarHost, panelHost, card
     // Responsible for: a Programme lists who is in charge of it, directly and through its group;
     // a Programme group who is in charge of it; a Role or Body the Programmes and groups it is in charge of.
     const byId = new Map(current.nodes.map((n) => [n.id, n]));
-    const programme = isProgrammeOrGroup(node.kind);
+    const programme = RESPONSIBLE_TO_KINDS.includes(node.kind);
     // "Name · Type", and for a Programme group "Name · BA, MA, VU".
     const typed = (n) => [n.name, nodeType(current, n)].filter(Boolean).join(' · ');
     const responsibilities =

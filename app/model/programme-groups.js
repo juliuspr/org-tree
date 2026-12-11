@@ -1,7 +1,6 @@
 // Programme groups: a named set of Programmes run together. Membership lives
 // on the Programme (its `group` field), so a Programme is in at most one
 // Programme group. Every function is pure: it takes a Scenario and returns a new one.
-import { RESPONSIBLE_TO_KINDS } from './constants.js';
 import { idsInScenario, newId } from './ids.js';
 import { TYPE_LISTS, typeListOf } from './type-lists.js';
 
@@ -12,7 +11,7 @@ export function programmeGroupIds(nodes = []) {
 
 /** Whether a Node `kind` is a Programme or a Programme group: the two kinds a Responsible for can point to. */
 export function isProgrammeOrGroup(kind) {
-  return RESPONSIBLE_TO_KINDS.includes(kind);
+  return kind === 'programme' || kind === 'programme_group';
 }
 
 /** The Programme types of the Programme group `groupId`'s Programmes, distinct and in the order of the Scenario's list. */

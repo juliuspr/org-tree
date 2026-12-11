@@ -8,7 +8,7 @@ export const OUTSIDE_TREE_KINDS = Object.freeze(['stakeholder', 'programme', 'pr
 
 /** The Node kinds a Responsible for may start from, and may point to. */
 export const RESPONSIBLE_FROM_KINDS = Object.freeze(['role', 'body']);
-export const RESPONSIBLE_TO_KINDS = Object.freeze(['programme', 'programme_group']);
+export const RESPONSIBLE_TO_KINDS = Object.freeze(['programme', 'programme_group', 'course', 'course_part']);
 
 /** Whether a Node `kind` is outside the tree. */
 export function isOutsideTree(kind) {
