@@ -65,13 +65,13 @@ test('the seed Scenario has a Leadership group with a leader and other members',
   assert.ok(members.filter((m) => !m.leader).length >= 2);
 });
 
-test('NMH v1 has the three Programme groups, their Programmes and Responsible for to the groups', async () => {
+test('NMH v1 has its Programme groups, their Programmes and Responsible for to the groups', async () => {
   const files = {};
   for (const file of SCENARIO_FILES) files[file] = await readJson(`scenarios/nmh-v1/${file}.json`);
   const { nodes, relationships } = scenarioFromFiles(files);
   const byName = (name) => nodes.find((n) => n.kind === 'programme_group' && n.name === name);
   const programmesOf = (g) => nodes.filter((n) => n.kind === 'programme' && n.group === g.id).map((n) => n.programmeType).sort();
-  const expected = { 'Kirkemusikk': ['BA', 'MA', 'VU'], 'Utøvende klassisk': ['BA', 'MA'], 'Utøvende IJ/folkemusikk': ['BA', 'MA'] };
+  const expected = { 'Kirkemusikk': ['BA', 'MA', 'VU'], 'Utøvende klassisk': ['BA', 'MA'], 'Utøvende IJ/folkemusikk': ['BA', 'BA', 'MA', 'MA'], 'Musikkterapi': ['MA'] };
   for (const [name, types] of Object.entries(expected)) {
     assert.ok(byName(name), name);
     assert.deepEqual(programmesOf(byName(name)), types, name);
@@ -82,6 +82,8 @@ test('NMH v1 has the three Programme groups, their Programmes and Responsible fo
   for (const p of nodes.filter((n) => n.group === kirke.id)) assert.deepEqual(responsibleFor(p.id), []);
   assert.ok(responsibleFor(byName('Utøvende klassisk').id).includes('PU utøvende klassisk'));
   assert.ok(responsibleFor(byName('Utøvende IJ/folkemusikk').id).includes('PU IJ/folkemusikk/FRI-'));
+  assert.deepEqual(responsibleFor(byName('Musikkterapi').id), ['Musikkterapi', 'PU Musikkterapi']);
+  assert.deepEqual(responsibleFor(byName('Pedagogiske studier').id), ['PU pedagogiske programmer', 'Pedagogiske studier']);
 });
 
 test('NMH v1 carries programmeTypes and unitTypes, and Fagseksjon 1510 is a Fagseksjon', async () => {

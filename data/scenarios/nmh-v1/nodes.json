@@ -833,46 +833,74 @@
     {
       "id": "n-g74dnt",
       "kind": "programme",
-      "name": "BA Utøvende klassisk",
+      "name": "Utøvende klassisk",
       "programmeType": "BA",
       "position": {
         "x": -1818,
         "y": 1456
       },
-      "group": "n-z4mvsz"
+      "group": "n-z4mvsz",
+      "students": 156
     },
     {
       "id": "n-258pct",
       "kind": "programme",
-      "name": "MA Utøvende klassisk",
+      "name": "Utøvende klassisk",
       "programmeType": "MA",
       "position": {
         "x": -1822,
         "y": 1375
       },
-      "group": "n-z4mvsz"
+      "group": "n-z4mvsz",
+      "students": 91
     },
     {
       "id": "n-4zzeo8",
       "kind": "programme",
-      "name": "BA Utøvende IJ/folkemusikk",
+      "name": "Utøvende IJ",
       "programmeType": "BA",
       "position": {
         "x": -2384,
         "y": 1333
       },
-      "group": "n-b7dm4p"
+      "group": "n-b7dm4p",
+      "students": 32
+    },
+    {
+      "id": "n-9zz55e",
+      "kind": "programme",
+      "name": "Utøvende folkemusikk",
+      "programmeType": "BA",
+      "position": {
+        "x": -2194,
+        "y": 1333
+      },
+      "group": "n-b7dm4p",
+      "students": 9
     },
     {
       "id": "n-a2p32w",
       "kind": "programme",
-      "name": "MA Utøvende IJ/folkemusikk",
+      "name": "Utøvende IJ",
       "programmeType": "MA",
       "position": {
         "x": -2389,
         "y": 1446
       },
-      "group": "n-b7dm4p"
+      "group": "n-b7dm4p",
+      "students": 14
+    },
+    {
+      "id": "n-kuov9x",
+      "kind": "programme",
+      "name": "Utøvende folkemusikk",
+      "programmeType": "MA",
+      "position": {
+        "x": -2199,
+        "y": 1446
+      },
+      "group": "n-b7dm4p",
+      "students": 3
     },
     {
       "id": "n-692yge",
@@ -883,7 +911,8 @@
         "x": -1315,
         "y": 1538
       },
-      "group": "n-fdbydb"
+      "group": "n-fdbydb",
+      "students": 10
     },
     {
       "id": "n-v1hngf",
@@ -894,7 +923,8 @@
         "x": -1316,
         "y": 1375
       },
-      "group": "n-fdbydb"
+      "group": "n-fdbydb",
+      "students": 4
     },
     {
       "id": "n-0gsdto",
@@ -905,7 +935,8 @@
         "x": -1316,
         "y": 1457
       },
-      "group": "n-fdbydb"
+      "group": "n-fdbydb",
+      "students": 10
     },
     {
       "id": "n-312kgy",
@@ -925,7 +956,8 @@
         "x": -1068,
         "y": 1447
       },
-      "group": "n-312kgy"
+      "group": "n-312kgy",
+      "students": 9
     },
     {
       "id": "n-dwwty8",
@@ -936,7 +968,8 @@
         "x": -1070,
         "y": 1373
       },
-      "group": "n-312kgy"
+      "group": "n-312kgy",
+      "students": 12
     },
     {
       "id": "n-ebtsqf",
@@ -947,16 +980,37 @@
         "x": -1068,
         "y": 1523
       },
-      "group": "n-312kgy"
+      "group": "n-312kgy",
+      "students": 5
     },
     {
       "id": "n-epljri",
       "kind": "programme",
       "name": "Musikkterapi",
-      "programmeType": "Other",
+      "programmeType": "MA",
       "position": {
         "x": -1149,
         "y": 1032
+      },
+      "students": 34,
+      "group": "n-9j1ei3"
+    },
+    {
+      "id": "n-9j1ei3",
+      "kind": "programme_group",
+      "name": "Musikkterapi",
+      "position": {
+        "x": -1149,
+        "y": 962
+      }
+    },
+    {
+      "id": "n-du0mq0",
+      "kind": "programme_group",
+      "name": "Musikkteori",
+      "position": {
+        "x": -850,
+        "y": 1440
       }
     },
     {
@@ -977,7 +1031,8 @@
         "x": -1572,
         "y": 1451
       },
-      "group": "n-bcd9k8"
+      "group": "n-bcd9k8",
+      "students": 5
     },
     {
       "id": "n-iyy88d",
@@ -988,24 +1043,25 @@
         "x": -1571,
         "y": 1375
       },
-      "group": "n-bcd9k8"
+      "group": "n-bcd9k8",
+      "students": 12
     },
     {
       "id": "n-1l7vpo",
       "kind": "programme",
-      "name": "Dirigering",
+      "name": "Dirigering og ensembleledelse",
       "programmeType": "VU",
       "position": {
         "x": -1571,
         "y": 1529
       },
-      "group": "n-bcd9k8"
+      "group": "n-bcd9k8",
+      "students": 14
     },
     {
-      "id": "n-snlxdy",
-      "kind": "programme",
+      "id": "n-65jf3g",
+      "kind": "programme_group",
       "name": "Pedagogiske studier",
-      "programmeType": "Other",
       "position": {
         "x": -2790,
         "y": 1258
@@ -1019,7 +1075,8 @@
       "position": {
         "x": -3009,
         "y": 1343
-      }
+      },
+      "students": 6
     },
     {
       "id": "n-8iwo8h",
@@ -1084,6 +1141,15 @@
       "name": "Utøvende IJ/folkemusikk",
       "position": {
         "x": -2387,
+        "y": 1378
+      }
+    },
+    {
+      "id": "n-y7nsix",
+      "kind": "programme_group",
+      "name": "Frie studier",
+      "position": {
+        "x": -2617,
         "y": 1378
       }
     }
