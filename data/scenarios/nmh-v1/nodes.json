@@ -343,31 +343,33 @@
       "kind": "role",
       "name": "Messing",
       "position": {
-        "x": -1868,
-        "y": 726
+        "x": -1862,
+        "y": 736
       },
-      "roleType": "Fagkontakt"
+      "roleType": "Fagkontakt",
+      "fte": 0.06
     },
     {
       "id": "n-yayk7j",
       "kind": "role",
       "name": "Harpe",
       "position": {
-        "x": -2056,
-        "y": 724
+        "x": -1285,
+        "y": 881
       },
-      "roleType": "Fagkontakt"
+      "roleType": "Fagkontakt",
+      "fte": 0
     },
     {
       "id": "n-xnkzri",
       "kind": "role",
       "name": "Strykere",
       "position": {
-        "x": -2250,
-        "y": 727
+        "x": -1857,
+        "y": 886
       },
       "roleType": "Fagkontakt",
-      "fte": 6
+      "fte": 0.06
     },
     {
       "id": "n-kcueqk",
@@ -384,10 +386,11 @@
       "kind": "role",
       "name": "Treblås",
       "position": {
-        "x": -1677,
-        "y": 726
+        "x": -1856,
+        "y": 813
       },
-      "roleType": "Fagkontakt"
+      "roleType": "Fagkontakt",
+      "fte": 0.06
     },
     {
       "id": "n-xsrvhb",
@@ -398,7 +401,7 @@
         "y": 729
       },
       "roleType": "Fagkontakt",
-      "fte": 4
+      "fte": 0.04
     },
     {
       "id": "n-mxi532",
@@ -416,11 +419,33 @@
       "kind": "role",
       "name": "Akkordeon",
       "position": {
-        "x": -1288,
-        "y": 822
+        "x": -1283,
+        "y": 802
       },
       "roleType": "Fagkontakt",
       "fte": 0
+    },
+    {
+      "id": "n-we1dyn",
+      "kind": "role",
+      "name": "Klaver",
+      "position": {
+        "x": -1480,
+        "y": 805
+      },
+      "roleType": "Fagkontakt",
+      "fte": 0.04
+    },
+    {
+      "id": "n-chfn6f",
+      "kind": "role",
+      "name": "Sang",
+      "position": {
+        "x": -1481,
+        "y": 881
+      },
+      "roleType": "Fagkontakt",
+      "fte": 0.04
     },
     {
       "id": "n-od1ady",
@@ -430,7 +455,8 @@
         "x": -2567,
         "y": 1095
       },
-      "roleType": "Fagkontakt"
+      "roleType": "Fagkontakt",
+      "fte": 0.12
     },
     {
       "id": "n-eiusgt",
@@ -517,7 +543,8 @@
         "x": -2423,
         "y": 592
       },
-      "roleType": "Studieleder"
+      "roleType": "Studieleder",
+      "fte": 0.15
     },
     {
       "id": "n-ct9vhx",
@@ -559,7 +586,8 @@
         "x": -2234,
         "y": 594
       },
-      "roleType": "Studieleder"
+      "roleType": "Studieleder",
+      "fte": 0.2
     },
     {
       "id": "n-lq98m1",
