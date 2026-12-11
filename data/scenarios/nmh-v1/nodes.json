@@ -461,6 +461,17 @@
       "fte": 0.12
     },
     {
+      "id": "n-xjka95",
+      "kind": "role",
+      "name": "Utøving med musikkforskning",
+      "position": {
+        "x": -2128,
+        "y": 1661
+      },
+      "roleType": "Fagkontakt",
+      "fte": 0.12
+    },
+    {
       "id": "n-eiusgt",
       "kind": "role",
       "name": "Komposisjon",
@@ -930,8 +941,8 @@
       "name": "Utøvende IJ",
       "programmeType": "MA",
       "position": {
-        "x": -2389,
-        "y": 1446
+        "x": -2378,
+        "y": 1417
       },
       "group": "n-b7dm4p",
       "students": 14
@@ -942,8 +953,8 @@
       "name": "Utøvende folkemusikk",
       "programmeType": "MA",
       "position": {
-        "x": -2199,
-        "y": 1446
+        "x": -2191,
+        "y": 1421
       },
       "group": "n-b7dm4p",
       "students": 3
@@ -1365,8 +1376,8 @@
       "name": "Utøving med musikkforskning",
       "programmeType": "MA",
       "position": {
-        "x": -2341,
-        "y": 1627
+        "x": -2059,
+        "y": 1567
       },
       "students": 7
     },
