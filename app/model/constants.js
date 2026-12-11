@@ -6,6 +6,9 @@ export const NODE_KINDS = Object.freeze(['role', 'unit', 'body', 'stakeholder', 
 /** The Node kinds outside the tree: they have no Line, and are never the target of one. */
 export const OUTSIDE_TREE_KINDS = Object.freeze(['stakeholder', 'programme', 'programme_group', 'variant', 'course', 'course_part']);
 
+/** The kinds that get a row of their own below the Programme band in the layout, top to bottom. */
+export const ROWS_BELOW_PROGRAMMES = Object.freeze(['variant', 'course', 'course_part']);
+
 /** The Node kinds a Responsible for may start from, and may point to. */
 export const RESPONSIBLE_FROM_KINDS = Object.freeze(['role', 'body']);
 export const RESPONSIBLE_TO_KINDS = Object.freeze(['programme', 'programme_group', 'variant', 'course', 'course_part']);

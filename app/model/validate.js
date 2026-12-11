@@ -105,7 +105,7 @@ const OUTSIDE_TREE_LINE = {
 
 /**
  * Nodes outside the tree (OUTSIDE_TREE_KINDS) have no Line. A Stakeholder is
- * reported once, for the Node; a Programme or Programme group, per Line.
+ * reported once, for the Node; every other kind, per Line.
  */
 function outsideTreeHaveNoLine({ nodes, relationships }, report) {
   const kinds = new Map(nodes.map((n) => [n.id, n.kind]));

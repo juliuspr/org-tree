@@ -3,7 +3,7 @@
 import { TYPE_LISTS, addTypeTo, typeListOf } from './type-lists.js';
 import { newId } from './ids.js';
 import { programmeGroupTypes, responsibleForCopies } from './programme-groups.js';
-import { removeNodeFromPathways } from './signals.js';
+import { pathwaysUsingNode, removeNodeFromPathways } from './signals.js';
 import { programmeOf, variantsOf } from './variants.js';
 
 /** Every id in use in a Scenario (Nodes, Relationships, Signals, Pathways). */
@@ -63,6 +63,24 @@ export function updateNode(scenario, id, changes) {
       return next;
     }),
   };
+}
+
+/**
+ * What removeNode takes with the Node `id`, for the question asked before deleting:
+ * { variants, relationships, pathways }, the Variants removed with it (a Programme's own),
+ * every Relationship from or to it or them, and every { signal, pathway } with a Hop at
+ * it or them (each once).
+ */
+export function removalEffects(scenario, id) {
+  const node = (scenario.nodes ?? []).find((n) => n.id === id);
+  const variants = node?.kind === 'programme' ? variantsOf(scenario, id) : [];
+  const ids = new Set([id, ...variants.map((v) => v.id)]);
+  const relationships = (scenario.relationships ?? []).filter((r) => ids.has(r.from) || ids.has(r.to));
+  const seen = new Set();
+  const pathways = [...ids]
+    .flatMap((nodeId) => pathwaysUsingNode(scenario, nodeId))
+    .filter(({ pathway }) => !seen.has(pathway.id) && seen.add(pathway.id));
+  return { variants, relationships, pathways };
 }
 
 /**

@@ -9,8 +9,7 @@
 // Every change goes through the Scenario session, which saves it at once.
 // Only wired when the page is not read-only.
 import { h } from '../dom.js';
-import { NODE_KINDS, TYPE_LISTS, addNode, hasTeachers, addNodeType, groupProgrammes, isProgrammeOrGroup, nodeLabel, pinNode, removeNode, typeListOf, updateNode, variantsOf } from '../model/index.js';
-import { pathwaysUsingNode } from '../model/index.js';
+import { NODE_KINDS, TYPE_LISTS, addNode, hasTeachers, addNodeType, groupProgrammes, isProgrammeOrGroup, nodeLabel, pinNode, removalEffects, removeNode, typeListOf, updateNode } from '../model/index.js';
 import { toggleInSelection } from '../selection.js';
 import { t } from '../strings.js';
 import { layoutScenario } from '../render/layout.js';
@@ -170,9 +169,10 @@ export function createNodeEditor({ session, svg, toolbarHost, panelHost, countHo
   async function remove(id) {
     const scenario = session.scenario;
     const node = scenario.nodes.find((n) => n.id === id);
-    const touching = scenario.relationships.filter((r) => r.from === id || r.to === id);
+    // A Programme's Variants are deleted with it, and their Relationships and Pathway stops (#43).
+    const { variants: ownVariants, relationships: touching, pathways } = removalEffects(scenario, id);
     const count = touching.length;
-    const used = pathwaysUsingNode(scenario, id).map(({ signal, pathway }) => `${signal.name}: ${pathway.name}`);
+    const used = pathways.map(({ signal, pathway }) => `${signal.name}: ${pathway.name}`);
     if (node.kind === 'programme_group') {
       const name = (nodeId) => scenario.nodes.find((n) => n.id === nodeId)?.name ?? nodeId;
       const relationships = touching.map((r) =>
@@ -188,8 +188,6 @@ export function createNodeEditor({ session, svg, toolbarHost, panelHost, countHo
       return;
     }
     let question = t('edit.confirmDelete', { name: node.name, count });
-    // A Programme's Variants are deleted with it, and their Relationships (#43).
-    const ownVariants = node.kind === 'programme' ? variantsOf(scenario, id) : [];
     if (ownVariants.length > 0) {
       question += `\n\n${t('variant.deleteWithProgramme', { name: node.name, variants: ownVariants.map((v) => v.name) })}`;
     }

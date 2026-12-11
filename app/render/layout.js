@@ -5,7 +5,7 @@
 // below it, and below that Variants, then Courses, then Course parts, each in
 // a row of their own. A Programme group is a frame around its Programmes.
 import { hierarchy, tree } from 'd3-hierarchy';
-import { buildLineTree, isOutsideTree } from '../model/index.js';
+import { ROWS_BELOW_PROGRAMMES, buildLineTree, isOutsideTree } from '../model/index.js';
 
 export const NODE_WIDTH = 168;
 export const NODE_HEIGHT = 60;
@@ -62,7 +62,7 @@ export function layoutScenario(scenario) {
   }
   const rows = [];
   let above = programmeBand;
-  for (const kind of ROWS_BELOW) {
+  for (const kind of ROWS_BELOW_PROGRAMMES) {
     const y = above ? above.y + above.height + BAND_GAP + BAND_PADDING + NODE_HEIGHT / 2 : treeBottom + NODE_HEIGHT + BAND_GAP + 2 * BAND_PADDING;
     const inRow = kind === 'variant' ? byProgramme(banded(kind), nodes, positions) : banded(kind);
     const row = layoutBand(inRow, positions, y);
@@ -73,9 +73,6 @@ export function layoutScenario(scenario) {
   const frames = layoutFrames(nodes, positions);
   return { positions, links, band, programmeBand, rows, frames };
 }
-
-/** The kinds that get a row of their own below the Programme band, top to bottom. */
-const ROWS_BELOW = ['variant', 'course', 'course_part'];
 
 /**
  * `variants` ordered by where their Programme is drawn, left to right (its

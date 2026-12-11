@@ -83,7 +83,7 @@ export function relationshipSection({ session, svg, nodeId }) {
 
   /** The kinds of Relationship this Node can start, with which end it is. */
   function addOptions(kind) {
-    // Part of, from whichever end this Node can be.
+    // Part of and Placed in, from whichever end this Node can be.
     const courseOptions = Object.entries(COURSE_RELATIONSHIP_ENDS).flatMap(([type, ends]) => [
       ...(ends.from.includes(kind) ? [{ type, reverse: false }] : []),
       ...(ends.to.includes(kind) ? [{ type, reverse: true }] : []),
@@ -222,7 +222,7 @@ export function relationshipSection({ session, svg, nodeId }) {
     const self = current.nodes.find((x) => x.id === nodeId);
     if (!self) return;
     const line = current.relationships.find((r) => r.type === 'line' && r.from === nodeId);
-    // Stakeholders, Programmes, Programme groups, Courses and Course parts are outside the tree: they get no Line.
+    // Nodes outside the tree (see isOutsideTree) get no Line.
     const outside = isOutsideTree(self.kind);
     lineText.textContent = outside
       ? t(`rel.noLine.${self.kind}`)

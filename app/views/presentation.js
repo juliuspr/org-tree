@@ -29,6 +29,7 @@ import { cancelPick } from './canvas-pick.js';
 
 const PLAY_INTERVAL = 1600; // ms between Hops while playing
 const CLICK_SLOP = 4; // px the pointer may move and still count as a click
+const COURSE_SECTION_KEY = { part_of: 'partOf', placed_in: 'placedIn' }; // the strings of each COURSE_RELATIONSHIP_ENDS type
 
 /**
  * @param {{
@@ -315,18 +316,29 @@ export function createPresentation({ svg, scenario, toolbarHost, panelHost, card
     };
     const members = node.kind === 'body' || node.kind === 'unit' ? membersOf(current, node.id) : [];
     // Responsible for: a Programme lists who is in charge of it, directly and through its group;
-    // a Programme group who is in charge of it; a Role or Body the Programmes and groups it is in charge of.
+    // any other Node Responsible for can point to (RESPONSIBLE_TO_KINDS) who is in charge of it;
+    // a Role or Body what it is in charge of.
     const byId = new Map(current.nodes.map((n) => [n.id, n]));
-    const programme = RESPONSIBLE_TO_KINDS.includes(node.kind);
+    const isResponsibleTarget = RESPONSIBLE_TO_KINDS.includes(node.kind);
     // "Name · Type", and for a Programme group "Name · BA, MA, VU".
     const typed = (n) => [n.name, nodeType(current, n)].filter(Boolean).join(' · ');
+    // The section for a COURSE_RELATIONSHIP_ENDS type: titled "in" when this Node is at its `to` end, else "out".
+    const courseSection = (type) =>
+      listSection(
+        t(`present.${COURSE_SECTION_KEY[type]}.${COURSE_RELATIONSHIP_ENDS[type].to.includes(node.kind) ? 'in' : 'out'}`),
+        current.relationships
+          .filter((r) => r.type === type && (r.from === node.id || r.to === node.id))
+          .map((r) => byId.get(r.from === node.id ? r.to : r.from))
+          .filter(Boolean)
+          .map(typed),
+      );
     const responsibilities =
       node.kind === 'programme'
         ? responsibleFor(current, node.id).map(({ node: by, group }) =>
             group ? t('present.throughGroup', { name: typed(by), group: group.name }) : typed(by))
         : current.relationships
-            .filter((r) => r.type === 'responsible_for' && (programme ? r.to : r.from) === node.id)
-            .map((r) => byId.get(programme ? r.from : r.to))
+            .filter((r) => r.type === 'responsible_for' && (isResponsibleTarget ? r.to : r.from) === node.id)
+            .map((r) => byId.get(isResponsibleTarget ? r.from : r.to))
             .filter(Boolean)
             .map(typed);
     const listSection = (heading, items) =>
@@ -354,26 +366,10 @@ export function createPresentation({ svg, scenario, toolbarHost, panelHost, card
       // A Variant's Programme; a Programme's Variants (#43).
       node.kind === 'variant' && programmeOf(current, node) && listSection(t('variant.programme'), [typed(programmeOf(current, node))]),
       node.kind === 'programme' && listSection(t('variant.variants'), variantsOf(current, node.id).map((v) => v.name)),
-      // Part of: a Course part lists the Courses it is Part of; a Course its Course parts.
+      // Part of and Placed in: each lists the Nodes at the other end, whichever end this Node is.
+      ...Object.keys(COURSE_RELATIONSHIP_ENDS).map(courseSection),
       listSection(
-        t(`present.partOf.${node.kind === 'course' ? 'in' : 'out'}`),
-        current.relationships
-          .filter((r) => r.type === 'part_of' && (r.from === node.id || r.to === node.id))
-          .map((r) => byId.get(r.from === node.id ? r.to : r.from))
-          .filter(Boolean)
-          .map(typed),
-      ),
-      // Placed in: a Course lists the Variants and Programmes it is Placed in; a Variant or Programme its Courses.
-      listSection(
-        t(`present.placedIn.${COURSE_RELATIONSHIP_ENDS.placed_in.to.includes(node.kind) ? 'in' : 'out'}`),
-        current.relationships
-          .filter((r) => r.type === 'placed_in' && (r.from === node.id || r.to === node.id))
-          .map((r) => byId.get(r.from === node.id ? r.to : r.from))
-          .filter(Boolean)
-          .map(typed),
-      ),
-      listSection(
-        t(programme ? 'present.inChargeOf' : 'present.responsibleFor'),
+        t(isResponsibleTarget ? 'present.inChargeOf' : 'present.responsibleFor'),
         responsibilities,
       ),
       node.kind === 'role' && documentSection('jobDescription'),
