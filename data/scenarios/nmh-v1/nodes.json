@@ -376,8 +376,8 @@
       "kind": "role",
       "name": "Messingforum (Hovedinstrument)",
       "position": {
-        "x": -1961,
-        "y": 1765
+        "x": -3311,
+        "y": 1606
       },
       "roleType": "Emneansvarlig"
     },
@@ -1294,8 +1294,8 @@
       "name": "Utøving med musikkforskning",
       "programmeType": "MA",
       "position": {
-        "x": -2250,
-        "y": 1850
+        "x": -2252,
+        "y": 1848
       },
       "students": 7
     },
