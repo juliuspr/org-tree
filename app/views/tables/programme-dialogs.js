@@ -83,9 +83,10 @@ export async function askNewProgramme(scenario, { studieleder = null } = {}) {
 /**
  * Ask whether to delete the Programme `programme`, which has `relationships`
  * Relationships (that go with it) and is used by the Pathways listed in
- * `pathways` (lines of text; it is taken out of them). Resolves to true to delete.
+ * `pathways` (lines of text; it is taken out of them). Its Variants, named in `variants`
+ * (a list of names), are deleted with it. Resolves to true to delete.
  */
-export async function confirmDeleteProgramme(programme, relationships, pathways = []) {
+export async function confirmDeleteProgramme(programme, relationships, pathways = [], variants = []) {
   const n = ++nextId;
   const dialog = h(
     'dialog',
@@ -95,6 +96,7 @@ export async function confirmDeleteProgramme(programme, relationships, pathways 
       { method: 'dialog' },
       h('h1', { id: `delete-programme-title-${n}` }, t('tables.programme.delete.title', { name: programme.name })),
       h('p', { id: `delete-programme-text-${n}` }, t('tables.programme.delete.explain', { count: relationships })),
+      ...(variants.length > 0 ? [h('p', {}, t('variant.deleteWithProgramme', { name: programme.name, variants }))] : []),
       ...(pathways.length > 0 ? [h('p', {}, t('edit.deleteUsedByPathways', { name: programme.name, pathways }))] : []),
       h(
         'div',

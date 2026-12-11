@@ -8,7 +8,7 @@
 // event that caused it, so a Tab from one field to the next lands in the
 // next field of the redrawn table (see keep-focus.js).
 import { h } from '../../dom.js';
-import { addProgramme, deleteProgramme, pathwaysUsingNode, setResponsible, studieledere, updateNode, validateScenario } from '../../model/index.js';
+import { addProgramme, deleteProgramme, removalEffects, setResponsible, studieledere, updateNode, validateScenario } from '../../model/index.js';
 import { listScenarios } from '../../api.js';
 import { isReadOnly } from '../../read-only.js';
 import { t } from '../../strings.js';
@@ -78,9 +78,9 @@ export function showTables({ session, container, topbar, params, drawnAt, compar
     async deleteProgramme(id) {
       const programme = session.scenario.nodes.find((n) => n.id === id);
       if (!programme) return;
-      const relationships = session.scenario.relationships.filter((r) => r.from === id || r.to === id).length;
-      const used = pathwaysUsingNode(session.scenario, id).map(({ signal, pathway }) => `${signal.name}: ${pathway.name}`);
-      if (!(await confirmDeleteProgramme(programme, relationships, used))) return;
+      const effects = removalEffects(session.scenario, id);
+      const used = effects.pathways.map(({ signal, pathway }) => `${signal.name}: ${pathway.name}`);
+      if (!(await confirmDeleteProgramme(programme, effects.relationships.length, used, effects.variants.map((v) => v.name)))) return;
       const current = session.scenario;
       const next = deleteProgramme(current, id, { drawnAt: drawnAt?.(current) });
       if (next !== current) commit(next);

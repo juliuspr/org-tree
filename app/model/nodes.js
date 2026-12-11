@@ -3,7 +3,8 @@
 import { TYPE_LISTS, addTypeTo, typeListOf } from './type-lists.js';
 import { newId } from './ids.js';
 import { programmeGroupTypes, responsibleForCopies } from './programme-groups.js';
-import { removeNodeFromPathways } from './signals.js';
+import { pathwaysUsingNode, removeNodeFromPathways } from './signals.js';
+import { programmeOf, variantsOf } from './variants.js';
 
 /** Every id in use in a Scenario (Nodes, Relationships, Signals, Pathways). */
 function idsIn({ nodes = [], relationships = [], signals = [] }) {
@@ -16,10 +17,12 @@ function idsIn({ nodes = [], relationships = [], signals = [] }) {
 
 /**
  * Add a Node of `kind` named `name` at the end of the Node list. A new Body or
- * Programme gets the first type of the Scenario's list. Returns { scenario, node }.
+ * Programme gets the first type of the Scenario's list. A Variant is added
+ * with its `programme`, which it needs to be valid. Returns { scenario, node }.
  */
-export function addNode(scenario, { kind, name }) {
+export function addNode(scenario, { kind, name, programme }) {
   const node = { id: newId('n', idsIn(scenario)), kind, name };
+  if (kind === 'variant') node.programme = programme;
   // A Node whose type is required starts with the first type of its list.
   if (TYPE_LISTS[kind]?.required) node[TYPE_LISTS[kind].typeField] = typeListOf(scenario, kind)[0];
   return { scenario: { ...scenario, nodes: [...(scenario.nodes ?? []), node] }, node };
@@ -63,6 +66,24 @@ export function updateNode(scenario, id, changes) {
 }
 
 /**
+ * What removeNode takes with the Node `id`, for the question asked before deleting:
+ * { variants, relationships, pathways }, the Variants removed with it (a Programme's own),
+ * every Relationship from or to it or them, and every { signal, pathway } with a Hop at
+ * it or them (each once).
+ */
+export function removalEffects(scenario, id) {
+  const node = (scenario.nodes ?? []).find((n) => n.id === id);
+  const variants = node?.kind === 'programme' ? variantsOf(scenario, id) : [];
+  const ids = new Set([id, ...variants.map((v) => v.id)]);
+  const relationships = (scenario.relationships ?? []).filter((r) => ids.has(r.from) || ids.has(r.to));
+  const seen = new Set();
+  const pathways = [...ids]
+    .flatMap((nodeId) => pathwaysUsingNode(scenario, nodeId))
+    .filter(({ pathway }) => !seen.has(pathway.id) && seen.add(pathway.id));
+  return { variants, relationships, pathways };
+}
+
+/**
  * Remove the Node `id` and every Relationship from or to it, and take it out
  * of every Pathway (which stays connected; see removeNodeFromPathways). The
  * Programmes of a removed Programme group are left ungrouped; with
@@ -70,9 +91,11 @@ export function updateNode(scenario, id, changes) {
  * every Programme in it that does not already have one from the same Role or Body.
  * With `drawnAt` (the layout's Map of centres), its unpinned Programmes are pinned where
  * they are drawn, since leaving the Programme group would move them.
+ * A removed Programme's Variants are removed with it, the same way.
  */
 export function removeNode(scenario, id, { copyResponsibleFor = false, drawnAt } = {}) {
   const node = scenario.nodes.find((n) => n.id === id);
+  if (node?.kind === 'programme') scenario = variantsOf(scenario, id).reduce((s, variant) => removeNode(s, variant.id), scenario);
   const relationships = scenario.relationships ?? [];
   const copies = copyResponsibleFor && node?.kind === 'programme_group' ? responsibleForCopies(scenario, id) : [];
   return {
@@ -86,10 +109,14 @@ export function removeNode(scenario, id, { copyResponsibleFor = false, drawnAt }
  * A Node's type: a Body's Body type, a Role's Role type, a Programme's Programme
  * type or a Unit's Unit type, or null if it has none. A Programme group's is its
  * Programmes' types, distinct and in the order of the Scenario's Programme type
- * list, joined with ", ": "BA, MA, VU".
+ * list, joined with ", ": "BA, MA, VU". A Course has no type: its code stands
+ * in for one, so same-named Courses read apart: "UTHO11". A Variant's is its
+ * Programme's name, for the same reason: "BUKL".
  */
 export function nodeType(scenario, node) {
   if (node.kind === 'programme_group') return programmeGroupTypes(scenario, node.id).join(', ') || null;
+  if (node.kind === 'course') return node.code || null;
+  if (node.kind === 'variant') return programmeOf(scenario, node)?.name || null;
   return node[TYPE_LISTS[node.kind]?.typeField] || null;
 }
 

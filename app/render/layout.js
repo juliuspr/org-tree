@@ -1,10 +1,11 @@
 // Positions every Node from the Line tree using d3-hierarchy.
 // Loose Nodes (no Line) are extra roots, laid out side by side.
-// Stakeholders, Programmes and Programme groups are outside the tree:
+// Nodes of the kinds outside the tree (OUTSIDE_TREE_KINDS) are not in it:
 // Stakeholders sit in their own band above it, Programmes in their own band
-// below it. A Programme group is a frame around its Programmes.
+// below it, and below that Variants, then Courses, then Course parts, each in
+// a row of their own. A Programme group is a frame around its Programmes.
 import { hierarchy, tree } from 'd3-hierarchy';
-import { buildLineTree } from '../model/index.js';
+import { ROWS_BELOW_PROGRAMMES, buildLineTree, isOutsideTree } from '../model/index.js';
 
 export const NODE_WIDTH = 168;
 export const NODE_HEIGHT = 60;
@@ -13,7 +14,6 @@ const GAP_Y = 64;
 
 const BAND_GAP = 56; // between a band and the tree
 const BAND_PADDING = 16;
-const OUTSIDE_TREE = ['stakeholder', 'programme', 'programme_group'];
 
 /** A Programme group's frame: padding around its Programmes, and a title strip above them. */
 export const FRAME_PADDING = 12;
@@ -27,17 +27,20 @@ export function boxSize(layout, id) {
 
 /**
  * Lay out a Scenario. Returns
- *   { positions: Map<nodeId, { x, y }>, links: [{ from, to }], band, programmeBand, frames }
+ *   { positions: Map<nodeId, { x, y }>, links: [{ from, to }], band, programmeBand, rows, frames }
  * where x, y is the centre of the Node and each link is a Line
  * (from the lower Node to the Node above it). `band` is the Stakeholder
  * band's box { x, y, width, height } and `programmeBand` the Programme
- * band's; each is null when it has no Nodes. `frames` is a
+ * band's; each is null when it has no Nodes. `rows` lists the rows below the
+ * Programme band that have Nodes, top to bottom, as [{ kind, band }]: unpinned
+ * Variants ordered by their Programme, then unpinned Courses, then unpinned
+ * Course parts, each in file order. `frames` is a
  * Map<groupId, { x, y, width, height }> with each Programme group's frame;
  * a group's position is its frame's centre.
  */
 export function layoutScenario(scenario) {
   const nodes = scenario.nodes ?? [];
-  const inTree = nodes.filter((n) => !OUTSIDE_TREE.includes(n.kind));
+  const inTree = nodes.filter((n) => !isOutsideTree(n.kind));
   const positions = new Map();
   const links = [];
   layoutTree({ ...scenario, nodes: inTree }, positions, links);
@@ -57,9 +60,33 @@ export function layoutScenario(scenario) {
   for (const node of inBand) {
     if (node.kind === 'programme_group') positions.get(node.id).y -= FRAME_TITLE / 2;
   }
+  const rows = [];
+  let above = programmeBand;
+  for (const kind of ROWS_BELOW_PROGRAMMES) {
+    const y = above ? above.y + above.height + BAND_GAP + BAND_PADDING + NODE_HEIGHT / 2 : treeBottom + NODE_HEIGHT + BAND_GAP + 2 * BAND_PADDING;
+    const inRow = kind === 'variant' ? byProgramme(banded(kind), nodes, positions) : banded(kind);
+    const row = layoutBand(inRow, positions, y);
+    if (row) rows.push({ kind, band: row });
+    above = row ?? above;
+  }
   applyPins(nodes, positions);
   const frames = layoutFrames(nodes, positions);
-  return { positions, links, band, programmeBand, frames };
+  return { positions, links, band, programmeBand, rows, frames };
+}
+
+/**
+ * `variants` ordered by where their Programme is drawn, left to right (its
+ * pinned position or its place in the Programme band), so each Programme's
+ * Variants sit together; file order among one Programme's. A Variant whose
+ * Programme is missing goes last.
+ */
+function byProgramme(variants, nodes, positions) {
+  const programmes = new Map(nodes.filter((n) => n.kind === 'programme').map((n) => [n.id, n]));
+  const x = (variant) => {
+    const programme = programmes.get(variant.programme);
+    return programme?.position?.x ?? positions.get(programme?.id)?.x ?? Infinity;
+  };
+  return variants.toSorted((a, b) => x(a) - x(b) || 0);
 }
 
 /** The group a Node of the Programme band belongs to: a Programme's group, or a group itself. */

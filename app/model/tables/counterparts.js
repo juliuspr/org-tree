@@ -7,7 +7,7 @@ import { programmesOfRole } from './parties.js';
 
 /**
  * The category a Node counts under: its Role, Body or Unit type, or its kind
- * for a Stakeholder, Programme or Programme group.
+ * for any other kind (Stakeholder, Programme, Programme group, Course…).
  */
 export function categoryOf(node) {
   switch (node.kind) {
@@ -17,12 +17,8 @@ export function categoryOf(node) {
       return node.bodyType ?? t('kind.body');
     case 'unit':
       return node.unitType ?? t('kind.unit');
-    case 'stakeholder':
-      return t('kind.stakeholder');
-    case 'programme_group':
-      return t('kind.programme_group');
     default:
-      return t('kind.programme');
+      return t(`kind.${node.kind}`);
   }
 }
 

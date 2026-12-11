@@ -5,9 +5,12 @@
 // Every change goes through the Scenario session, which saves it at once.
 import { h } from '../dom.js';
 import {
+  COURSE_RELATIONSHIP_ENDS,
   MEMBERSHIP_FUNCTIONS,
   addRelationship,
-  isProgrammeOrGroup,
+  RESPONSIBLE_FROM_KINDS,
+  RESPONSIBLE_TO_KINDS,
+  isOutsideTree,
   nodeLabel,
   relationshipsOf,
   removeRelationship,
@@ -80,13 +83,23 @@ export function relationshipSection({ session, svg, nodeId }) {
 
   /** The kinds of Relationship this Node can start, with which end it is. */
   function addOptions(kind) {
-    if (isProgrammeOrGroup(kind)) {
-      return [{ type: 'responsible_for', reverse: true }, { type: 'stakeholder_of', reverse: true }];
+    // Part of and Placed in, from whichever end this Node can be.
+    const courseOptions = Object.entries(COURSE_RELATIONSHIP_ENDS).flatMap(([type, ends]) => [
+      ...(ends.from.includes(kind) ? [{ type, reverse: false }] : []),
+      ...(ends.to.includes(kind) ? [{ type, reverse: true }] : []),
+    ]);
+    const responsibleTo = RESPONSIBLE_TO_KINDS.includes(kind);
+    if (responsibleTo || courseOptions.length > 0) {
+      return [
+        ...courseOptions,
+        ...(responsibleTo ? [{ type: 'responsible_for', reverse: true }] : []),
+        { type: 'stakeholder_of', reverse: true },
+      ];
     }
     const options = [];
     if (kind === 'role') options.push({ type: 'membership', reverse: false });
     if (kind === 'body' || kind === 'unit') options.push({ type: 'membership', reverse: true });
-    if (kind === 'role' || kind === 'body') options.push({ type: 'responsible_for', reverse: false });
+    if (RESPONSIBLE_FROM_KINDS.includes(kind)) options.push({ type: 'responsible_for', reverse: false });
     options.push({ type: 'appoints', reverse: false }, { type: 'advises', reverse: false });
     options.push({ type: 'stakeholder_of', reverse: kind !== 'stakeholder' });
     return options;
@@ -209,11 +222,10 @@ export function relationshipSection({ session, svg, nodeId }) {
     const self = current.nodes.find((x) => x.id === nodeId);
     if (!self) return;
     const line = current.relationships.find((r) => r.type === 'line' && r.from === nodeId);
-    // Stakeholders, Programmes and Programme groups are outside the tree: they get no Line.
-    const noLine = { stakeholder: 'rel.stakeholderNoLine', programme: 'rel.programmeNoLine', programme_group: 'rel.programmeGroupNoLine' };
-    const outside = Object.hasOwn(noLine, self.kind);
+    // Nodes outside the tree (see isOutsideTree) get no Line.
+    const outside = isOutsideTree(self.kind);
     lineText.textContent = outside
-      ? t(noLine[self.kind])
+      ? t(`rel.noLine.${self.kind}`)
       : line
         ? t('rel.lineTo', { name: labelOf(line.to) })
         : t('rel.noLine');

@@ -1,8 +1,8 @@
 import { t } from '../strings.js';
-import { MEMBERSHIP_FUNCTIONS, NODE_KINDS, RELATIONSHIP_TYPES } from './constants.js';
+import { COURSE_RELATIONSHIP_ENDS, MEMBERSHIP_FUNCTIONS, NODE_KINDS, RELATIONSHIP_TYPES, OUTSIDE_TREE_KINDS, RESPONSIBLE_FROM_KINDS, RESPONSIBLE_TO_KINDS } from './constants.js';
 import { TYPE_LISTS, typeListOf, typeListsFrom } from './type-lists.js';
 import { findLineCycles } from './tree.js';
-import { isProgrammeOrGroup, programmeGroupIds } from './programme-groups.js';
+import { programmeGroupIds } from './programme-groups.js';
 import { SIGNAL_RULES, listOf } from './validate-signals.js';
 
 /**
@@ -93,30 +93,33 @@ function oneLinePerNode({ relationships }, report) {
   }
 }
 
-function stakeholdersHaveNoLine({ nodes, relationships }, report) {
-  const stakeholders = new Set(nodes.filter((n) => n.kind === 'stakeholder').map((n) => n.id));
-  const reported = new Set();
-  for (const { from } of lines(relationships)) {
-    if (stakeholders.has(from) && !reported.has(from)) {
-      report('stakeholder-line', 'error.stakeholderLine', { node: from });
-      reported.add(from);
+/** What is reported for a Line that touches a Node outside the tree, by kind; `target` is whether a Line to it counts. */
+const OUTSIDE_TREE_LINE = {
+  stakeholder: { code: 'stakeholder-line', key: 'error.stakeholderLine', target: false, once: true },
+  programme: { code: 'programme-line', key: 'error.programmeLine', target: true },
+  programme_group: { code: 'programme-group-line', key: 'error.programmeGroupLine', target: true },
+  variant: { code: 'variant-line', key: 'error.variantLine', target: true },
+  course: { code: 'course-line', key: 'error.courseLine', target: true },
+  course_part: { code: 'course-part-line', key: 'error.coursePartLine', target: true },
+};
+
+/**
+ * Nodes outside the tree (OUTSIDE_TREE_KINDS) have no Line. A Stakeholder is
+ * reported once, for the Node; every other kind, per Line.
+ */
+function outsideTreeHaveNoLine({ nodes, relationships }, report) {
+  const kinds = new Map(nodes.map((n) => [n.id, n.kind]));
+  const onceDone = new Set();
+  for (const kind of OUTSIDE_TREE_KINDS) {
+    const { code, key, target, once } = OUTSIDE_TREE_LINE[kind];
+    for (const { id, from, to } of lines(relationships)) {
+      if (kinds.get(from) !== kind && !(target && kinds.get(to) === kind)) continue;
+      if (!once) report(code, key, { id });
+      else if (!onceDone.has(from)) {
+        report(code, key, { node: from });
+        onceDone.add(from);
+      }
     }
-  }
-}
-
-/** Programmes are outside the tree: no Line from or to one. */
-function programmesHaveNoLine({ nodes, relationships }, report) {
-  const programmes = new Set(nodes.filter((n) => n.kind === 'programme').map((n) => n.id));
-  for (const { id, from, to } of lines(relationships)) {
-    if (programmes.has(from) || programmes.has(to)) report('programme-line', 'error.programmeLine', { id });
-  }
-}
-
-/** Programme groups are outside the tree, like Programmes: no Line from or to one. */
-function programmeGroupsHaveNoLine({ nodes, relationships }, report) {
-  const groups = programmeGroupIds(nodes);
-  for (const { id, from, to } of lines(relationships)) {
-    if (groups.has(from) || groups.has(to)) report('programme-group-line', 'error.programmeGroupLine', { id });
   }
 }
 
@@ -127,6 +130,24 @@ function programmeGroupsExist({ nodes }, report) {
     if (group === undefined) continue;
     if (kind !== 'programme') report('group-not-programme', 'error.groupNotProgramme', { id });
     else if (!groups.has(group)) report('unknown-programme-group', 'error.unknownProgrammeGroup', { id, group });
+  }
+}
+
+/** A Variant has a `programme`, naming a Programme of the Scenario; no other kind has one. */
+function variantProgrammes({ nodes }, report) {
+  const programmes = new Set(nodes.filter((n) => n.kind === 'programme').map((n) => n.id));
+  for (const { id, kind, programme } of nodes) {
+    if (kind !== 'variant') {
+      if (programme !== undefined) report('programme-not-variant', 'error.programmeNotVariant', { id });
+    } else if (programme === undefined) report('missing-variant-programme', 'error.missingVariantProgramme', { id });
+    else if (!programmes.has(programme)) report('unknown-variant-programme', 'error.unknownVariantProgramme', { id, programme });
+  }
+}
+
+/** Only a Course has a `code`, and it is text. */
+function courseCodes({ nodes }, report) {
+  for (const { id, kind, code } of nodes) {
+    if (code !== undefined && (kind !== 'course' || typeof code !== 'string')) report('invalid-code', 'error.invalidCode', { id });
   }
 }
 
@@ -204,14 +225,36 @@ function membershipEnds({ nodes, relationships }, report) {
   }
 }
 
-/** Responsible for goes from a Role or a Body to a Programme or a Programme group. */
+/** Responsible for goes from a Role or a Body to a Programme, a Programme group, a Variant, a Course or a Course part. */
 function responsibilityEnds({ nodes, relationships }, report) {
   const kinds = new Map(nodes.map((n) => [n.id, n.kind]));
   for (const { id, type, from, to } of relationships) {
     if (type !== 'responsible_for' || !kinds.has(from) || !kinds.has(to)) continue;
-    if (!['role', 'body'].includes(kinds.get(from)) || !isProgrammeOrGroup(kinds.get(to))) {
+    if (!RESPONSIBLE_FROM_KINDS.includes(kinds.get(from)) || !RESPONSIBLE_TO_KINDS.includes(kinds.get(to))) {
       report('invalid-responsibility', 'error.invalidResponsibility', { id });
     }
+  }
+}
+
+/**
+ * Part of and Placed in (COURSE_RELATIONSHIP_ENDS) go between the kinds listed for it, and
+ * at most once from the same Node to the same Node. Codes are
+ * `invalid-<type>` and `duplicate-<type>`, with `_` written `-`.
+ */
+function courseRelationshipEnds({ nodes, relationships }, report) {
+  const kinds = new Map(nodes.map((n) => [n.id, n.kind]));
+  const seen = new Set();
+  for (const { id, type, from, to } of relationships) {
+    const ends = COURSE_RELATIONSHIP_ENDS[type];
+    if (!ends || !kinds.has(from) || !kinds.has(to)) continue;
+    const code = type.replaceAll('_', '-');
+    if (!ends.from.includes(kinds.get(from)) || !ends.to.includes(kinds.get(to))) {
+      report(`invalid-${code}`, `error.invalid.${type}`, { id });
+      continue;
+    }
+    const pair = `${type} ${from} ${to}`;
+    if (seen.has(pair)) report(`duplicate-${code}`, `error.duplicate.${type}`, { id, from, to });
+    seen.add(pair);
   }
 }
 
@@ -248,10 +291,10 @@ const RULES = [
   referencesExist,
   oneLinePerNode,
   noLineCycles,
-  stakeholdersHaveNoLine,
-  programmesHaveNoLine,
-  programmeGroupsHaveNoLine,
+  outsideTreeHaveNoLine,
   programmeGroupsExist,
+  variantProgrammes,
+  courseCodes,
   nodeTypesKnown,
   nodesHaveNames,
   nodeNumbers,
@@ -259,6 +302,7 @@ const RULES = [
   membershipEnds,
   membershipFunctions,
   responsibilityEnds,
+  courseRelationshipEnds,
   relationshipNotes,
   ...SIGNAL_RULES,
   positionsAreValid,

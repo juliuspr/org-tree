@@ -1,5 +1,6 @@
-// Editing Nodes: a toolbar to add a Role, Unit, Body, Stakeholder or Programme (pinned
-// at the centre of the view), click a Node to select it, and a side panel to edit the selected Node's fields.
+// Editing Nodes: a toolbar to add a Role, Unit, Body, Stakeholder, Programme, Variant
+// (after choosing its Programme), Course or Course part (pinned at the centre
+// of the view), click a Node to select it, and a side panel to edit the selected Node's fields.
 // Shift-click adds a Node to the selection or takes it out (a Shift-drag box,
 // marquee.js, adds several); with more than one selected the panel gives way
 // to a count, and dragging any of them moves them all (pinning.js). With two
@@ -8,8 +9,7 @@
 // Every change goes through the Scenario session, which saves it at once.
 // Only wired when the page is not read-only.
 import { h } from '../dom.js';
-import { NODE_KINDS, TYPE_LISTS, addNode, hasTeachers, addNodeType, groupProgrammes, isProgrammeOrGroup, pinNode, removeNode, typeListOf, updateNode } from '../model/index.js';
-import { pathwaysUsingNode } from '../model/index.js';
+import { NODE_KINDS, TYPE_LISTS, addNode, hasTeachers, addNodeType, groupProgrammes, isProgrammeOrGroup, nodeLabel, pinNode, removalEffects, removeNode, typeListOf, updateNode } from '../model/index.js';
 import { toggleInSelection } from '../selection.js';
 import { t } from '../strings.js';
 import { layoutScenario } from '../render/layout.js';
@@ -18,6 +18,8 @@ import { commitKeepingFrames } from './empty-frames.js';
 import { confirmDeleteProgrammeGroup } from './programme-group-delete.js';
 import { programmeGroupSection } from './programme-group-section.js';
 import { relationshipSection } from './relationship-editor.js';
+import { askVariantProgramme } from './variant-dialog.js';
+import { variantSection } from './variant-section.js';
 
 const CLICK_SLOP = 4; // px the pointer may move and still count as a click
 
@@ -39,6 +41,7 @@ export function createNodeEditor({ session, svg, toolbarHost, panelHost, countHo
   let panel = null;
   let relationships = null; // the panel's Relationships section (#4)
   let grouping = null; // the panel's Programme group section, for a Programme or a group (#23)
+  let variants = null; // the panel's Variants section, for a Programme (#43)
 
   const toolbar = h(
     'div',
@@ -74,7 +77,13 @@ export function createNodeEditor({ session, svg, toolbarHost, panelHost, countHo
     select(group.id);
   }
 
-  function add(kind) {
+  /** The Programme to offer first for a new Variant: the selected Programme, or the selected Variant's. */
+  function selectedProgramme() {
+    const node = session.scenario.nodes.find((n) => n.id === selectedId);
+    return node?.kind === 'programme' ? node.id : node?.kind === 'variant' ? node.programme : undefined;
+  }
+
+  async function add(kind) {
     let scenario = session.scenario;
     // A Node whose type is required cannot be added until its list has a type.
     if (TYPE_LISTS[kind]?.required && typeListOf(scenario, kind).length === 0) {
@@ -82,7 +91,16 @@ export function createNodeEditor({ session, svg, toolbarHost, panelHost, countHo
       if (!type?.trim()) return;
       scenario = addNodeType(scenario, kind, type);
     }
-    const added = addNode(scenario, { kind, name: t('edit.newName', { kind: t(`kind.${kind}`) }) });
+    // A Variant cannot be added without its Programme.
+    let programme;
+    if (kind === 'variant') {
+      programme = await askVariantProgramme(scenario, selectedProgramme());
+      if (!programme) return;
+      // The Scenario may have changed under the open dialog (live reload): add to the current one.
+      scenario = session.scenario;
+      if (!scenario.nodes.some((n) => n.id === programme)) return;
+    }
+    const added = addNode(scenario, { kind, name: t('edit.newName', { kind: t(`kind.${kind}`) }), programme });
     session.commit(added.scenario);
     select(added.node.id);
     // Pin it once the panel is open, which narrows the canvas: it lands in
@@ -116,6 +134,7 @@ export function createNodeEditor({ session, svg, toolbarHost, panelHost, countHo
     relationships = null;
     grouping?.destroy();
     grouping = null;
+    variants = null;
     panel?.element.remove();
     panel = null;
     const node = session.scenario.nodes.find((n) => n.id === id);
@@ -137,6 +156,10 @@ export function createNodeEditor({ session, svg, toolbarHost, panelHost, countHo
         grouping = programmeGroupSection({ session, svg, nodeId: id });
         relationships.element.before(grouping.element);
       }
+      if (node.kind === 'programme') {
+        variants = variantSection({ session, nodeId: id });
+        relationships.element.before(variants.element);
+      }
       panelHost.append(panel.element);
     } else {
       selectedId = null;
@@ -146,9 +169,10 @@ export function createNodeEditor({ session, svg, toolbarHost, panelHost, countHo
   async function remove(id) {
     const scenario = session.scenario;
     const node = scenario.nodes.find((n) => n.id === id);
-    const touching = scenario.relationships.filter((r) => r.from === id || r.to === id);
+    // A Programme's Variants are deleted with it, and their Relationships and Pathway stops (#43).
+    const { variants: ownVariants, relationships: touching, pathways } = removalEffects(scenario, id);
     const count = touching.length;
-    const used = pathwaysUsingNode(scenario, id).map(({ signal, pathway }) => `${signal.name}: ${pathway.name}`);
+    const used = pathways.map(({ signal, pathway }) => `${signal.name}: ${pathway.name}`);
     if (node.kind === 'programme_group') {
       const name = (nodeId) => scenario.nodes.find((n) => n.id === nodeId)?.name ?? nodeId;
       const relationships = touching.map((r) =>
@@ -164,6 +188,9 @@ export function createNodeEditor({ session, svg, toolbarHost, panelHost, countHo
       return;
     }
     let question = t('edit.confirmDelete', { name: node.name, count });
+    if (ownVariants.length > 0) {
+      question += `\n\n${t('variant.deleteWithProgramme', { name: node.name, variants: ownVariants.map((v) => v.name) })}`;
+    }
     if (used.length > 0) question += `\n\n${t('edit.deleteUsedByPathways', { name: node.name, pathways: used })}`;
     if (!confirm(question)) return;
     select(null);
@@ -202,6 +229,7 @@ export function createNodeEditor({ session, svg, toolbarHost, panelHost, countHo
         panel?.update(node, scenario);
         relationships?.update(scenario);
         grouping?.update(scenario);
+        variants?.update(scenario);
       }
       groupButton.hidden = !selectedProgrammes();
     },
@@ -266,6 +294,14 @@ function nodePanel(node, scenario, actions) {
     const wrapper = field(t(`field.${name}`), input, (node) => node[name] ?? '', hint);
     if (when) fields.at(-1).when = when;
     return wrapper;
+  };
+
+  // An optional one-line text field with a hint, e.g. a Course's code.
+  const hintedText = (name) => {
+    const hint = h('small', { class: 'hint', id: `node-${n}-${name}-hint` }, t(`field.${name}.hint`));
+    const input = h('input', { name, type: 'text', autocomplete: 'off', 'aria-describedby': hint.id });
+    input.addEventListener('change', () => actions.change({ [name]: input.value.trim() }));
+    return field(t(`field.${name}`), input, (node) => node[name] ?? '', hint);
   };
 
   // Job description or Mandate: text and/or link, saved together.
@@ -342,6 +378,17 @@ function nodePanel(node, scenario, actions) {
     return h('div', { class: 'field' }, h('label', { for: select.id }, t(`field.${name}`)), pickRow, newForm);
   };
 
+  // A Variant's Programme (#43): required, so the list has no "none".
+  const programmeField = () => {
+    const hint = h('small', { class: 'hint', id: `node-${n}-programme-hint` }, t('variant.programme.hint'));
+    const select = h('select', { name: 'programme', 'aria-describedby': hint.id });
+    select.addEventListener('change', () => actions.change({ programme: select.value }));
+    const wrapper = field(t('variant.programme'), select, (node) => node.programme ?? '', hint);
+    fields.at(-1).choices = (scenario) =>
+      scenario.nodes.filter((p) => p.kind === 'programme').map((p) => ({ value: p.id, label: nodeLabel(scenario, p) }));
+    return wrapper;
+  };
+
   const kindFields = {
     role: () => [
       typeFields('role'),
@@ -353,6 +400,8 @@ function nodePanel(node, scenario, actions) {
     body: () => [typeFields('body'), documentFields('mandate')],
     programme: () => [typeFields('programme'), number('students', 1)],
     unit: () => [typeFields('unit')],
+    variant: () => [programmeField()],
+    course: () => [hintedText('code')],
   };
 
   const heading = h('h2', {}, t(`kind.${node.kind}`));
@@ -376,7 +425,7 @@ function nodePanel(node, scenario, actions) {
   );
 
   function update(node, scenario) {
-    for (const { input, read, options, link, when, wrapper } of fields) {
+    for (const { input, read, options, choices, link, when, wrapper } of fields) {
       if (when) wrapper.hidden = !when(node);
       const value = read(node);
       if (link) {
@@ -392,6 +441,12 @@ function nodePanel(node, scenario, actions) {
           ...(options.optional ? [h('option', { value: '' }, t('edit.noType'))] : []),
           ...values.map((v) => h('option', { value: v }, v)),
         );
+      }
+      if (choices) {
+        // A value missing from the list (invalid data) is still shown, so it isn't lost.
+        const list = choices(scenario);
+        const all = list.some((c) => c.value === value) ? list : [{ value, label: value }, ...list];
+        input.replaceChildren(...all.map((c) => h('option', { value: c.value }, c.label)));
       }
       if (input !== document.activeElement) input.value = value;
     }

@@ -4,7 +4,7 @@
 //
 // Each concern lives in its own file; this file is the public interface.
 
-export { MEMBERSHIP_FUNCTIONS, NODE_KINDS, RELATIONSHIP_TYPES, SCENARIO_FILES } from './constants.js';
+export { COURSE_RELATIONSHIP_ENDS, MEMBERSHIP_FUNCTIONS, NODE_KINDS, OUTSIDE_TREE_KINDS, RELATIONSHIP_TYPES, ROWS_BELOW_PROGRAMMES, RESPONSIBLE_FROM_KINDS, RESPONSIBLE_TO_KINDS, SCENARIO_FILES, isOutsideTree } from './constants.js';
 export { validateScenario } from './validate.js';
 export { buildLineTree, findLineCycles } from './tree.js';
 export { scenarioFromFiles } from './files.js';
@@ -12,7 +12,7 @@ export { DEFAULT_BODY_TYPES, DEFAULT_PROGRAMME_TYPES, DEFAULT_ROLE_TYPES, DEFAUL
 export { duplicateScenario, emptyScenario, newScenarioId } from './scenarios.js';
 export { filesFromScenario } from './files.js';
 export { newId } from './ids.js';
-export { addNode, duplicateNode, updateNode, removeNode, addBodyType, addRoleType, addProgrammeType, addUnitType, addNodeType, nodeType, nodeLabel } from './nodes.js';
+export { addNode, duplicateNode, updateNode, removeNode, removalEffects, addBodyType, addRoleType, addProgrammeType, addUnitType, addNodeType, nodeType, nodeLabel } from './nodes.js';
 export { validateFileContent } from './file-shape.js';
 export {
   addRelationship,
@@ -40,4 +40,5 @@ export {
 export { isLeadershipGroup, LEADERSHIP_GROUP_TYPE, membersOf } from './groups.js';
 export { moveNodes, pinNode, pinNodes, unpinNode } from './positions.js';
 export * from './tables/index.js';
+export { isVariantAndOwnProgramme, programmeOf, variantsOf } from './variants.js';
 export { groupProgrammes, isGroupAndOwnProgramme, isProgrammeOrGroup, pinEmptiedGroups, programmeGroupIds, programmeGroupTypes, programmesOf, responsibleFor } from './programme-groups.js';

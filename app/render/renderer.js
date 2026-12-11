@@ -54,6 +54,7 @@ export function renderScenario(layer, scenario, view = {}) {
       arrowheads(),
       drawBand(layout.band, 'stakeholder-band', t('canvas.stakeholders')),
       drawBand(layout.programmeBand, 'programme-band', t('canvas.programmes')),
+      ...layout.rows.map(({ kind, band }) => drawBand(band, `${kind.replaceAll('_', '-')}-band`, t(`canvas.rows.${kind}`))),
       frames,
       lines,
       overlays,
@@ -158,7 +159,7 @@ function arrowheads() {
   );
 }
 
-/** A band Nodes outside the tree sit in: Stakeholders above it, Programmes below. */
+/** A band Nodes outside the tree sit in: Stakeholders above it, Programmes, Variants, Courses and Course parts below. */
 function drawBand(band, className, label) {
   if (!band) return null;
   return s(
@@ -263,6 +264,34 @@ const SHAPES = {
       s('polygon', { class: 'shape', points: `${l},${top} ${r - fold},${top} ${r},${top + fold} ${r},${bottom} ${l},${bottom}` }),
       s('polyline', { class: 'shape-inner', points: `${r - fold},${top} ${r - fold},${top + fold} ${r},${top + fold}` }),
     );
+  },
+  // A Programme's document folded at the other corner: one slice of a Programme.
+  variant: () => {
+    const fold = 14;
+    const [l, r, top, bottom] = [-W / 2, W / 2, -H / 2, H / 2];
+    return s(
+      'g',
+      {},
+      s('polygon', { class: 'shape', points: `${l + fold},${top} ${r},${top} ${r},${bottom} ${l},${bottom} ${l},${top + fold}` }),
+      s('polyline', { class: 'shape-inner', points: `${l + fold},${top} ${l + fold},${top + fold} ${l},${top + fold}` }),
+    );
+  },
+  // A bound book: a spine down the left edge.
+  course: () =>
+    s(
+      'g',
+      {},
+      s('rect', { class: 'shape', x: -W / 2, y: -H / 2, width: W, height: H, rx: 3 }),
+      s('line', { class: 'shape-inner', x1: -W / 2 + 8, y1: -H / 2, x2: -W / 2 + 8, y2: H / 2 }),
+    ),
+  // A piece with its corners cut off: part of something larger, shared by many Courses.
+  course_part: () => {
+    const cut = 9;
+    const [l, r, top, bottom] = [-W / 2, W / 2, -H / 2, H / 2];
+    const points = [
+      [l + cut, top], [r - cut, top], [r, top + cut], [r, bottom - cut], [r - cut, bottom], [l + cut, bottom], [l, bottom - cut], [l, top + cut],
+    ];
+    return s('polygon', { class: 'shape', points: points.map((p) => p.join(',')).join(' ') });
   },
 };
 
