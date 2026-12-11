@@ -213,7 +213,7 @@ function membershipEnds({ nodes, relationships }, report) {
   }
 }
 
-/** Responsible for goes from a Role or a Body to a Programme or a Programme group. */
+/** Responsible for goes from a Role or a Body to a Programme, a Programme group, a Course or a Course part. */
 function responsibilityEnds({ nodes, relationships }, report) {
   const kinds = new Map(nodes.map((n) => [n.id, n.kind]));
   for (const { id, type, from, to } of relationships) {

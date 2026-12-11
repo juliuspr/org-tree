@@ -11,5 +11,5 @@ test('the kinds outside the tree are Stakeholder, Programme, Programme group, Co
 
 test('a Responsible for goes from a Role or Body to a Programme or Programme group', () => {
   assert.deepEqual([...RESPONSIBLE_FROM_KINDS], ['role', 'body']);
-  assert.deepEqual([...RESPONSIBLE_TO_KINDS], ['programme', 'programme_group']);
+  assert.deepEqual([...RESPONSIBLE_TO_KINDS], ['programme', 'programme_group', 'course', 'course_part']);
 });
