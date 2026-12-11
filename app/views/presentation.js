@@ -360,6 +360,15 @@ export function createPresentation({ svg, scenario, toolbarHost, panelHost, card
           .filter(Boolean)
           .map(typed),
       ),
+      // Placed in: a Course lists the Programmes it is Placed in; a Programme its Courses.
+      listSection(
+        t(`present.placedIn.${node.kind === 'programme' ? 'in' : 'out'}`),
+        current.relationships
+          .filter((r) => r.type === 'placed_in' && (r.from === node.id || r.to === node.id))
+          .map((r) => byId.get(r.from === node.id ? r.to : r.from))
+          .filter(Boolean)
+          .map(typed),
+      ),
       listSection(
         t(programme ? 'present.inChargeOf' : 'present.responsibleFor'),
         responsibilities,

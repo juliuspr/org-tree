@@ -32,8 +32,8 @@ test('the seed Scenario covers every Node kind', async () => {
 
 test('the seed Scenario has an example of every Relationship type, a note and a Membership function', async () => {
   const { relationships } = await readJson(`scenarios/${scenarios[0].id}/relationships.json`);
-  // Part of (#38) joins Courses and Course parts, which the seed does not have.
-  const types = RELATIONSHIP_TYPES.filter((type) => type !== 'part_of');
+  // Part of and Placed in (#38) join Courses and Course parts, which the seed does not have.
+  const types = RELATIONSHIP_TYPES.filter((type) => !['part_of', 'placed_in'].includes(type));
   assert.deepEqual([...new Set(relationships.map((r) => r.type))].sort(), [...types].sort());
   assert.ok(relationships.some((r) => r.note));
   assert.ok(relationships.some((r) => r.type === 'membership' && r.function));

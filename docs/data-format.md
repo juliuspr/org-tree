@@ -163,7 +163,8 @@ Never put named people in the data: a Role is a position, not a person.
     { "id": "r-sh-studenter", "type": "stakeholder_of", "from": "n-studenter", "to": "n-studieavdelingen",
       "note": "Via the student union" },
     { "id": "r-resp-studieleder-ba", "type": "responsible_for", "from": "n-studieleder", "to": "n-ba-utoving" },
-    { "id": "r-part-forum-utho11", "type": "part_of", "from": "n-forum", "to": "n-utho11" }
+    { "id": "r-part-forum-utho11", "type": "part_of", "from": "n-forum", "to": "n-utho11" },
+    { "id": "r-placed-utho11-bukl", "type": "placed_in", "from": "n-utho11", "to": "n-bukl" }
   ]
 }
 ```
@@ -187,6 +188,7 @@ Types:
 | `stakeholder_of` | Stakeholder of: connects a Stakeholder to a Node it relates to. | From the Stakeholder to the Node. |
 | `responsible_for` | Responsible for: a Role or Body is in charge of a Programme, or of each Programme in a Programme group. | From the Role or Body to the Programme or Programme group. |
 | `part_of`        | Part of: a Course part belongs to a Course that contains it. | From the Course part to the Course. |
+| `placed_in`      | Placed in: a Course is taken by a Programme. | From the Course to the Programme. |
 
 More about each:
 
@@ -194,6 +196,7 @@ More about each:
 - **Membership** always goes from a **Role** to a **Body** or a **Unit** (a Role leading a Unit is a Membership with `"function": "leader"`). `function` is optional and is one of `leader`, `secretary`, `observer`, `member`; no other Relationship type has a `function`. A Leadership group is a Body of type `Ledergruppe` whose member Roles are linked to it by Membership.
 - **Responsible for** always goes from a **Role** or a **Body** to a **Programme** or a **Programme group**, e.g. a Studieleder or a Programutvalg to each Programme it covers, or to the Programme group that holds them; Responsible for a Programme group means Responsible for each Programme in it. A Programme may have several (a Studieleder and a Programutvalg), and one Role or Body may be Responsible for several Programmes.
 - **Part of** always goes from a **Course part** to a **Course**. A Course part shared by many Courses has one Part of to each, and at most one to the same Course. In the page, a Course part's panel lists the Courses it is Part of ("Part of…") and a Course's panel its Course parts ("Has Course part…"); add one with "Part of… (a Course)" or "Add Course part…".
+- **Placed in** always goes from a **Course** to a **Programme**. A Course shared by several Programmes has one Placed in to each, and at most one to the same Programme. In the page, a Course's panel lists the Programmes it is Placed in ("Placed in…") and a Programme's panel the Courses Placed in it ("Has Course…"); add one with "Placed in… (a Programme)" or "Add Course…". It is drawn with its own line style and can be hidden with the Relationship toggles. (Placed in to a Variant comes with Variants.)
 - **Appoints**, **Advises** and **Stakeholder of** connect any two Nodes in the direction shown above.
 - `note` is optional text on any Relationship, e.g. `"Via the student union"`. Leave it out rather than writing it empty.
 
@@ -275,7 +278,7 @@ More about Pathways:
 
 - **Hops connect.** Each Hop starts at the Node where the previous Hop ended: `hops[i].from` equals `hops[i-1].to`.
 - **Entry point and End point are not stored.** The Entry point is the first Hop's `from`, the End point the last Hop's `to`. Don't add fields for them.
-- **Any two Nodes may be connected by a Hop.** A Hop between two Nodes that no Relationship connects (of any type, in either direction) is an **Off-structure Hop**: information bypassing the structure. A Responsible for to a Programme group also connects its Role or Body to each Programme in the Programme group, so a Hop between them is not Off-structure. A Part of connects like any Relationship: a Hop between a Course part and a Course it is Part of is not Off-structure. Being in a Programme group is part of the structure too: a Hop between a Programme group and one of its own Programmes, either way, is not Off-structure. Off-structure Hops are allowed; they are drawn in red and dashed so they stand out.
+- **Any two Nodes may be connected by a Hop.** A Hop between two Nodes that no Relationship connects (of any type, in either direction) is an **Off-structure Hop**: information bypassing the structure. A Responsible for to a Programme group also connects its Role or Body to each Programme in the Programme group, so a Hop between them is not Off-structure. A Part of connects like any Relationship: a Hop between a Course part and a Course it is Part of is not Off-structure, and neither is one between a Course and a Programme it is Placed in. Being in a Programme group is part of the structure too: a Hop between a Programme group and one of its own Programmes, either way, is not Off-structure. Off-structure Hops are allowed; they are drawn in red and dashed so they stand out.
 - **Hops are the least settled part of the format.** Keep to the fields above; the shape may be refined once real Signals are entered.
 
 In the page, the "Signals" button opens a panel listing the Signals. Choose a Signal to edit it and its Pathways; the chosen Pathway is drawn on the canvas with numbered Hops, its Entry point marked and its outcome shown at its End point. "Record Pathway" adds Hops by clicking Nodes in order: on a Pathway without Hops the first click is the Entry point, and each later click adds a Hop from the End point to the clicked Node. Each Hop's channel and note are edited in the list. Hops stay connected when they are changed:
@@ -314,6 +317,7 @@ The data is invalid, and is rejected or reported, if any of these fail:
 24. A Unit's `unitType`, if present, is in the Scenario's `unitTypes`.
 25. A Part of goes from a Course part to a Course, and there is at most one Part of from the same Course part to the same Course.
 26. Only a Course has a `code`, and it is text.
+27. A Placed in goes from a Course to a Programme, and there is at most one Placed in from the same Course to the same Programme.
 
 A Node without a Line is drawn as a separate root of the tree; that is allowed.
 

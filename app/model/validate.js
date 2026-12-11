@@ -225,7 +225,7 @@ function responsibilityEnds({ nodes, relationships }, report) {
 }
 
 /**
- * Part of (COURSE_RELATIONSHIP_ENDS) goes between the kinds listed for it, and
+ * Part of and Placed in (COURSE_RELATIONSHIP_ENDS) go between the kinds listed for it, and
  * at most once from the same Node to the same Node. Codes are
  * `invalid-<type>` and `duplicate-<type>`, with `_` written `-`.
  */

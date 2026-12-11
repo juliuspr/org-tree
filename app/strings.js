@@ -61,6 +61,9 @@ const en = {
   'error.coursePartLine': ({ id }) =>
     `Line "${id}" starts or ends at a Course part: Course parts are outside the tree and have no Line.`,
   'error.invalidCode': ({ id }) => `Node "${id}" has a code: only a Course has one, and it is text.`,
+  'error.invalid.placed_in': ({ id }) => `Placed in "${id}" must go from a Course to a Programme.`,
+  'error.duplicate.placed_in': ({ id, from, to }) =>
+    `Placed in "${id}" repeats a Placed in from "${from}" to "${to}": a Course is Placed in each Programme once.`,
   'error.invalid.part_of': ({ id }) => `Part of "${id}" must go from a Course part to a Course.`,
   'error.duplicate.part_of': ({ id, from, to }) =>
     `Part of "${id}" repeats a Part of from "${from}" to "${to}": a Course part is Part of each Course once.`,
@@ -183,6 +186,7 @@ const en = {
   'relationship.stakeholder_of': 'Stakeholder of',
   'relationship.responsible_for': 'Responsible for',
   'relationship.part_of': 'Part of',
+  'relationship.placed_in': 'Placed in',
   'function.leader': 'leader',
   'function.secretary': 'secretary',
   'function.observer': 'observer',
@@ -219,6 +223,8 @@ const en = {
   'rel.in.responsible_for': ({ name }) => `${name} is Responsible for it`,
   'rel.out.part_of': ({ name }) => `Part of ${name}`,
   'rel.in.part_of': ({ name }) => `Has Course part ${name}`,
+  'rel.out.placed_in': ({ name }) => `Placed in ${name}`,
+  'rel.in.placed_in': ({ name }) => `Has Course ${name}`,
   'rel.add': 'Add a Relationship',
   'rel.addType': 'Type',
   'rel.pick': 'Pick on canvas…',
@@ -232,6 +238,8 @@ const en = {
   'rel.option.responsible_for.reverse': 'Add who is Responsible… (a Role or Body)',
   'rel.option.part_of': 'Part of… (a Course)',
   'rel.option.part_of.reverse': 'Add Course part…',
+  'rel.option.placed_in': 'Placed in… (a Programme)',
+  'rel.option.placed_in.reverse': 'Add Course…',
   'rel.function': 'Function',
   'rel.noFunction': '(none)',
   'rel.note': 'Note',
@@ -254,6 +262,8 @@ const en = {
     `${target} is a Course part: Course parts are outside the tree, so nothing can be put under one.`,
   'rel.refused.invalid-part-of': () => 'Part of goes from a Course part to a Course.',
   'rel.refused.duplicate-part-of': () => 'That Part of is already there: a Course part is Part of each Course once.',
+  'rel.refused.invalid-placed-in': () => 'Placed in goes from a Course to a Programme.',
+  'rel.refused.duplicate-placed-in': () => 'That Placed in is already there: a Course is Placed in each Programme once.',
   'rel.refused.invalid-responsibility': () => 'Responsible for goes from a Role or a Body to a Programme or a Programme group.',
   'pick.cancel': 'Cancel',
   'pick.done': 'Done',
@@ -371,6 +381,8 @@ const en = {
   'present.inChargeOf': 'Who is Responsible',
   'present.partOf.out': 'Part of',
   'present.partOf.in': 'Course parts',
+  'present.placedIn.out': 'Placed in',
+  'present.placedIn.in': 'Courses',
   'present.throughGroup': ({ name, group }) => `${name}, through the Programme group ${group}`,
   'present.noHops': 'This Pathway has no Hops yet.',
 

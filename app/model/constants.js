@@ -23,6 +23,7 @@ export const RELATIONSHIP_TYPES = Object.freeze([
   'stakeholder_of',
   'responsible_for',
   'part_of',
+  'placed_in',
 ]);
 
 /**
@@ -31,6 +32,7 @@ export const RELATIONSHIP_TYPES = Object.freeze([
  */
 export const COURSE_RELATIONSHIP_ENDS = Object.freeze({
   part_of: Object.freeze({ from: Object.freeze(['course_part']), to: Object.freeze(['course']) }),
+  placed_in: Object.freeze({ from: Object.freeze(['course']), to: Object.freeze(['programme']) }),
 });
 
 /** The functions a Role can have in a Membership. */
