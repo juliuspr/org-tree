@@ -566,6 +566,54 @@
       "type": "responsible_for",
       "from": "n-0qjqhe",
       "to": "n-y7nsix"
+    },
+    {
+      "id": "r-cv2i30",
+      "type": "line",
+      "from": "n-wadgbv",
+      "to": "n-d3iw79"
+    },
+    {
+      "id": "r-mdgn3z",
+      "type": "line",
+      "from": "n-py85kf",
+      "to": "n-d3iw79"
+    },
+    {
+      "id": "r-u7glo5",
+      "type": "line",
+      "from": "n-o7x6ao",
+      "to": "n-d3iw79"
+    },
+    {
+      "id": "r-55swuv",
+      "type": "line",
+      "from": "n-0ea9tw",
+      "to": "n-d3iw79"
+    },
+    {
+      "id": "r-3mrsru",
+      "type": "line",
+      "from": "n-mwcxx0",
+      "to": "n-d3iw79"
+    },
+    {
+      "id": "r-untrod",
+      "type": "line",
+      "from": "n-0qjqhe",
+      "to": "n-d3iw79"
+    },
+    {
+      "id": "r-dczug6",
+      "type": "line",
+      "from": "n-6icc3n",
+      "to": "n-d3iw79"
+    },
+    {
+      "id": "r-g32m8e",
+      "type": "line",
+      "from": "n-2zcd7x",
+      "to": "n-d3iw79"
     }
   ]
 }
