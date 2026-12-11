@@ -10,7 +10,7 @@
 // Which Pathways and Hops are shown is kept in app/presentation-state.js;
 // drawing them is the renderer's job (view.pathways).
 import { h } from '../dom.js';
-import { RESPONSIBLE_TO_KINDS, membersOf, nodeType, programmesOf, responsibleFor } from '../model/index.js';
+import { COURSE_RELATIONSHIP_ENDS, RESPONSIBLE_TO_KINDS, membersOf, nodeType, programmeOf, programmesOf, responsibleFor, variantsOf } from '../model/index.js';
 import {
   chooseSignal,
   comparePathway,
@@ -351,6 +351,9 @@ export function createPresentation({ svg, scenario, toolbarHost, panelHost, card
       listSection(t('present.members'), members.map(memberLabel)),
       node.kind === 'programme_group' && listSection(t('programmeGroup.programmes'), programmesOf(current, node.id).map(typed)),
       node.group && byId.has(node.group) && listSection(t('kind.programme_group'), [byId.get(node.group).name]),
+      // A Variant's Programme; a Programme's Variants (#43).
+      node.kind === 'variant' && programmeOf(current, node) && listSection(t('variant.programme'), [typed(programmeOf(current, node))]),
+      node.kind === 'programme' && listSection(t('variant.variants'), variantsOf(current, node.id).map((v) => v.name)),
       // Part of: a Course part lists the Courses it is Part of; a Course its Course parts.
       listSection(
         t(`present.partOf.${node.kind === 'course' ? 'in' : 'out'}`),
@@ -360,9 +363,9 @@ export function createPresentation({ svg, scenario, toolbarHost, panelHost, card
           .filter(Boolean)
           .map(typed),
       ),
-      // Placed in: a Course lists the Programmes it is Placed in; a Programme its Courses.
+      // Placed in: a Course lists the Variants and Programmes it is Placed in; a Variant or Programme its Courses.
       listSection(
-        t(`present.placedIn.${node.kind === 'programme' ? 'in' : 'out'}`),
+        t(`present.placedIn.${COURSE_RELATIONSHIP_ENDS.placed_in.to.includes(node.kind) ? 'in' : 'out'}`),
         current.relationships
           .filter((r) => r.type === 'placed_in' && (r.from === node.id || r.to === node.id))
           .map((r) => byId.get(r.from === node.id ? r.to : r.from))

@@ -25,8 +25,8 @@ for (const { id } of scenarios) {
 test('the seed Scenario covers every Node kind', async () => {
   const { nodes } = await readJson(`scenarios/${scenarios[0].id}/nodes.json`);
   // Programme groups are in NMH v1 (#27), not in this seed; its own test is below.
-  // Courses and Course parts (#38) are entered by the human in the running app.
-  const kinds = NODE_KINDS.filter((kind) => !['programme_group', 'course', 'course_part'].includes(kind));
+  // Variants, Courses and Course parts (#38) are entered by the human in the running app.
+  const kinds = NODE_KINDS.filter((kind) => !['programme_group', 'variant', 'course', 'course_part'].includes(kind));
   assert.deepEqual([...new Set(nodes.map((n) => n.kind))].sort(), [...kinds].sort());
 });
 

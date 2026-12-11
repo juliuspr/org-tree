@@ -98,6 +98,7 @@ const OUTSIDE_TREE_LINE = {
   stakeholder: { code: 'stakeholder-line', key: 'error.stakeholderLine', target: false, once: true },
   programme: { code: 'programme-line', key: 'error.programmeLine', target: true },
   programme_group: { code: 'programme-group-line', key: 'error.programmeGroupLine', target: true },
+  variant: { code: 'variant-line', key: 'error.variantLine', target: true },
   course: { code: 'course-line', key: 'error.courseLine', target: true },
   course_part: { code: 'course-part-line', key: 'error.coursePartLine', target: true },
 };
@@ -129,6 +130,17 @@ function programmeGroupsExist({ nodes }, report) {
     if (group === undefined) continue;
     if (kind !== 'programme') report('group-not-programme', 'error.groupNotProgramme', { id });
     else if (!groups.has(group)) report('unknown-programme-group', 'error.unknownProgrammeGroup', { id, group });
+  }
+}
+
+/** A Variant has a `programme`, naming a Programme of the Scenario; no other kind has one. */
+function variantProgrammes({ nodes }, report) {
+  const programmes = new Set(nodes.filter((n) => n.kind === 'programme').map((n) => n.id));
+  for (const { id, kind, programme } of nodes) {
+    if (kind !== 'variant') {
+      if (programme !== undefined) report('programme-not-variant', 'error.programmeNotVariant', { id });
+    } else if (programme === undefined) report('missing-variant-programme', 'error.missingVariantProgramme', { id });
+    else if (!programmes.has(programme)) report('unknown-variant-programme', 'error.unknownVariantProgramme', { id, programme });
   }
 }
 
@@ -213,7 +225,7 @@ function membershipEnds({ nodes, relationships }, report) {
   }
 }
 
-/** Responsible for goes from a Role or a Body to a Programme, a Programme group, a Course or a Course part. */
+/** Responsible for goes from a Role or a Body to a Programme, a Programme group, a Variant, a Course or a Course part. */
 function responsibilityEnds({ nodes, relationships }, report) {
   const kinds = new Map(nodes.map((n) => [n.id, n.kind]));
   for (const { id, type, from, to } of relationships) {
@@ -281,6 +293,7 @@ const RULES = [
   noLineCycles,
   outsideTreeHaveNoLine,
   programmeGroupsExist,
+  variantProgrammes,
   courseCodes,
   nodeTypesKnown,
   nodesHaveNames,

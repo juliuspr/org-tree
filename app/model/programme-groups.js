@@ -9,7 +9,7 @@ export function programmeGroupIds(nodes = []) {
   return new Set(nodes.filter((n) => n.kind === 'programme_group').map((n) => n.id));
 }
 
-/** Whether a Node `kind` is a Programme or a Programme group: the two kinds a Responsible for can point to. */
+/** Whether a Node `kind` is a Programme or a Programme group. */
 export function isProgrammeOrGroup(kind) {
   return kind === 'programme' || kind === 'programme_group';
 }

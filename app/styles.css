@@ -19,6 +19,8 @@
   --stakeholder-stroke: #6d4a8a;
   --programme: #fbeef0;
   --programme-stroke: #9a3b55;
+  --variant: #fbefe9;
+  --variant-stroke: #a4502f;
   --course: #e9f4f6;
   --course-stroke: #23707e;
   --course-part: #fdf6dc;
@@ -128,6 +130,8 @@ html, body { margin: 0; height: 100%; }
 .node-stakeholder .shape { fill: var(--stakeholder); stroke: var(--stakeholder-stroke); stroke-dasharray: 5 3; }
 .node-programme .shape { fill: var(--programme); stroke: var(--programme-stroke); }
 .node-programme .shape-inner { fill: none; stroke: var(--programme-stroke); }
+.node-variant .shape { fill: var(--variant); stroke: var(--variant-stroke); }
+.node-variant .shape-inner { fill: none; stroke: var(--variant-stroke); }
 .node-course .shape { fill: var(--course); stroke: var(--course-stroke); }
 .node-course .shape-inner { fill: none; stroke: var(--course-stroke); stroke-width: 0.75; }
 .node-course_part .shape { fill: var(--course-part); stroke: var(--course-part-stroke); }
@@ -145,6 +149,7 @@ html, body { margin: 0; height: 100%; }
 .node-type rect { fill: var(--body-stroke); }
 .node-role .node-type rect { fill: var(--role-stroke); }
 .node-programme .node-type rect { fill: var(--programme-stroke); }
+.node-variant .node-type rect { fill: var(--variant-stroke); }
 .node-course .node-type rect { fill: var(--course-stroke); }
 .node-type text { font-size: 10px; font-weight: 600; fill: #fff; }
 
@@ -354,6 +359,8 @@ dialog::backdrop { background: rgb(0 0 0 / 0.3); overflow: hidden; overscroll-be
 .stakeholder-band text { font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; fill: var(--stakeholder-stroke); }
 .programme-band rect { fill: var(--programme); fill-opacity: 0.45; stroke: var(--programme-stroke); stroke-opacity: 0.4; stroke-dasharray: 6 4; }
 .programme-band text { font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; fill: var(--programme-stroke); }
+.variant-band rect { fill: var(--variant); fill-opacity: 0.45; stroke: var(--variant-stroke); stroke-opacity: 0.4; stroke-dasharray: 6 4; }
+.variant-band text { font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; fill: var(--variant-stroke); }
 .course-band rect { fill: var(--course); fill-opacity: 0.45; stroke: var(--course-stroke); stroke-opacity: 0.4; stroke-dasharray: 6 4; }
 .course-band text { font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; fill: var(--course-stroke); }
 .course-part-band rect { fill: var(--course-part); fill-opacity: 0.45; stroke: var(--course-part-stroke); stroke-opacity: 0.4; stroke-dasharray: 6 4; }

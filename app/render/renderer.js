@@ -159,7 +159,7 @@ function arrowheads() {
   );
 }
 
-/** A band Nodes outside the tree sit in: Stakeholders above it, Programmes, Courses and Course parts below. */
+/** A band Nodes outside the tree sit in: Stakeholders above it, Programmes, Variants, Courses and Course parts below. */
 function drawBand(band, className, label) {
   if (!band) return null;
   return s(
@@ -263,6 +263,17 @@ const SHAPES = {
       {},
       s('polygon', { class: 'shape', points: `${l},${top} ${r - fold},${top} ${r},${top + fold} ${r},${bottom} ${l},${bottom}` }),
       s('polyline', { class: 'shape-inner', points: `${r - fold},${top} ${r - fold},${top + fold} ${r},${top + fold}` }),
+    );
+  },
+  // A Programme's document folded at the other corner: one slice of a Programme.
+  variant: () => {
+    const fold = 14;
+    const [l, r, top, bottom] = [-W / 2, W / 2, -H / 2, H / 2];
+    return s(
+      'g',
+      {},
+      s('polygon', { class: 'shape', points: `${l + fold},${top} ${r},${top} ${r},${bottom} ${l},${bottom} ${l},${top + fold}` }),
+      s('polyline', { class: 'shape-inner', points: `${l + fold},${top} ${l + fold},${top + fold} ${l},${top + fold}` }),
     );
   },
   // A bound book: a spine down the left edge.

@@ -2,8 +2,8 @@
 // Loose Nodes (no Line) are extra roots, laid out side by side.
 // Nodes of the kinds outside the tree (OUTSIDE_TREE_KINDS) are not in it:
 // Stakeholders sit in their own band above it, Programmes in their own band
-// below it, and below that Courses, then Course parts, each in a row of their
-// own. A Programme group is a frame around its Programmes.
+// below it, and below that Variants, then Courses, then Course parts, each in
+// a row of their own. A Programme group is a frame around its Programmes.
 import { hierarchy, tree } from 'd3-hierarchy';
 import { buildLineTree, isOutsideTree } from '../model/index.js';
 
@@ -33,7 +33,8 @@ export function boxSize(layout, id) {
  * band's box { x, y, width, height } and `programmeBand` the Programme
  * band's; each is null when it has no Nodes. `rows` lists the rows below the
  * Programme band that have Nodes, top to bottom, as [{ kind, band }]: unpinned
- * Courses, then unpinned Course parts, each in file order. `frames` is a
+ * Variants ordered by their Programme, then unpinned Courses, then unpinned
+ * Course parts, each in file order. `frames` is a
  * Map<groupId, { x, y, width, height }> with each Programme group's frame;
  * a group's position is its frame's centre.
  */
@@ -63,7 +64,8 @@ export function layoutScenario(scenario) {
   let above = programmeBand;
   for (const kind of ROWS_BELOW) {
     const y = above ? above.y + above.height + BAND_GAP + BAND_PADDING + NODE_HEIGHT / 2 : treeBottom + NODE_HEIGHT + BAND_GAP + 2 * BAND_PADDING;
-    const row = layoutBand(banded(kind), positions, y);
+    const inRow = kind === 'variant' ? byProgramme(banded(kind), nodes, positions) : banded(kind);
+    const row = layoutBand(inRow, positions, y);
     if (row) rows.push({ kind, band: row });
     above = row ?? above;
   }
@@ -73,7 +75,22 @@ export function layoutScenario(scenario) {
 }
 
 /** The kinds that get a row of their own below the Programme band, top to bottom. */
-const ROWS_BELOW = ['course', 'course_part'];
+const ROWS_BELOW = ['variant', 'course', 'course_part'];
+
+/**
+ * `variants` ordered by where their Programme is drawn, left to right (its
+ * pinned position or its place in the Programme band), so each Programme's
+ * Variants sit together; file order among one Programme's. A Variant whose
+ * Programme is missing goes last.
+ */
+function byProgramme(variants, nodes, positions) {
+  const programmes = new Map(nodes.filter((n) => n.kind === 'programme').map((n) => [n.id, n]));
+  const x = (variant) => {
+    const programme = programmes.get(variant.programme);
+    return programme?.position?.x ?? positions.get(programme?.id)?.x ?? Infinity;
+  };
+  return variants.toSorted((a, b) => x(a) - x(b) || 0);
+}
 
 /** The group a Node of the Programme band belongs to: a Programme's group, or a group itself. */
 function groupOf(node) {

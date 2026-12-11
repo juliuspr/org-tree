@@ -30,6 +30,7 @@ const en = {
   'kind.stakeholder': 'Stakeholder',
   'kind.programme': 'Programme',
   'kind.programme_group': 'Programme group',
+  'kind.variant': 'Variant',
   'kind.course': 'Course',
   'kind.course_part': 'Course part',
 
@@ -56,14 +57,20 @@ const en = {
     `Line "${id}" starts or ends at a Programme: Programmes are outside the tree and have no Line.`,
   'error.programmeGroupLine': ({ id }) =>
     `Line "${id}" starts or ends at a Programme group: Programme groups are outside the tree and have no Line.`,
+  'error.variantLine': ({ id }) =>
+    `Line "${id}" starts or ends at a Variant: Variants are outside the tree and have no Line.`,
+  'error.missingVariantProgramme': ({ id }) => `Variant "${id}" needs a Programme: a Variant belongs to exactly one Programme.`,
+  'error.unknownVariantProgramme': ({ id, programme }) =>
+    `Variant "${id}" names ${JSON.stringify(programme)} as its Programme, but that is not a Programme of this Scenario.`,
+  'error.programmeNotVariant': ({ id }) => `Node "${id}" names a Programme, but only a Variant belongs to a Programme.`,
   'error.courseLine': ({ id }) =>
     `Line "${id}" starts or ends at a Course: Courses are outside the tree and have no Line.`,
   'error.coursePartLine': ({ id }) =>
     `Line "${id}" starts or ends at a Course part: Course parts are outside the tree and have no Line.`,
   'error.invalidCode': ({ id }) => `Node "${id}" has a code: only a Course has one, and it is text.`,
-  'error.invalid.placed_in': ({ id }) => `Placed in "${id}" must go from a Course to a Programme.`,
+  'error.invalid.placed_in': ({ id }) => `Placed in "${id}" must go from a Course to a Variant or a Programme.`,
   'error.duplicate.placed_in': ({ id, from, to }) =>
-    `Placed in "${id}" repeats a Placed in from "${from}" to "${to}": a Course is Placed in each Programme once.`,
+    `Placed in "${id}" repeats a Placed in from "${from}" to "${to}": a Course is Placed in each Variant or Programme once.`,
   'error.invalid.part_of': ({ id }) => `Part of "${id}" must go from a Course part to a Course.`,
   'error.duplicate.part_of': ({ id, from, to }) =>
     `Part of "${id}" repeats a Part of from "${from}" to "${to}": a Course part is Part of each Course once.`,
@@ -71,7 +78,7 @@ const en = {
     `Programme "${id}" names ${JSON.stringify(group)} as its Programme group, but that is not a Programme group of this Scenario.`,
   'error.groupNotProgramme': ({ id }) => `Node "${id}" names a Programme group, but only a Programme can be in a Programme group.`,
   'error.invalidResponsibility': ({ id }) =>
-    `Responsible for "${id}" must go from a Role or a Body to a Programme or a Programme group.`,
+    `Responsible for "${id}" must go from a Role or a Body to a Programme, a Programme group, a Variant, a Course or a Course part.`,
   'error.invalidFile': ({ file }) =>
     `The ${file} file does not have the expected shape (see docs/data-format.md).`,
   'error.unreadableFile': ({ file }) => `The ${file} file is not valid JSON.`,
@@ -193,6 +200,7 @@ const en = {
   'function.member': 'member',
   'canvas.stakeholders': 'Stakeholders',
   'canvas.programmes': 'Programmes',
+  'canvas.rows.variant': 'Variants',
   'canvas.rows.course': 'Courses',
   'canvas.rows.course_part': 'Course parts',
   'canvas.relationshipTypes': 'Relationships shown',
@@ -202,6 +210,7 @@ const en = {
   'rel.noLine.stakeholder': 'Stakeholders are outside the tree and have no Line.',
   'rel.noLine.programme': 'Programmes are outside the tree and have no Line.',
   'rel.noLine.programme_group': 'Programme groups are outside the tree and have no Line.',
+  'rel.noLine.variant': 'Variants are outside the tree and have no Line.',
   'rel.noLine.course': 'Courses are outside the tree and have no Line.',
   'rel.noLine.course_part': 'Course parts are outside the tree and have no Line.',
   'rel.setLine': 'Set Line…',
@@ -234,11 +243,11 @@ const en = {
   'rel.option.advises': 'Advises…',
   'rel.option.stakeholder_of': 'Stakeholder of…',
   'rel.option.stakeholder_of.reverse': 'Add Stakeholder…',
-  'rel.option.responsible_for': 'Responsible for… (a Programme)',
+  'rel.option.responsible_for': 'Responsible for… (a Programme, Variant, Course or Course part)',
   'rel.option.responsible_for.reverse': 'Add who is Responsible… (a Role or Body)',
   'rel.option.part_of': 'Part of… (a Course)',
   'rel.option.part_of.reverse': 'Add Course part…',
-  'rel.option.placed_in': 'Placed in… (a Programme)',
+  'rel.option.placed_in': 'Placed in… (a Variant or Programme)',
   'rel.option.placed_in.reverse': 'Add Course…',
   'rel.function': 'Function',
   'rel.noFunction': '(none)',
@@ -256,15 +265,18 @@ const en = {
     `${target} is a Programme: Programmes are outside the tree, so nothing can be put under one.`,
   'rel.refused.programme-group-line': ({ target }) =>
     `${target} is a Programme group: Programme groups are outside the tree, so nothing can be put under one.`,
+  'rel.refused.variant-line': ({ target }) =>
+    `${target} is a Variant: Variants are outside the tree, so nothing can be put under one.`,
   'rel.refused.course-line': ({ target }) =>
     `${target} is a Course: Courses are outside the tree, so nothing can be put under one.`,
   'rel.refused.course-part-line': ({ target }) =>
     `${target} is a Course part: Course parts are outside the tree, so nothing can be put under one.`,
   'rel.refused.invalid-part-of': () => 'Part of goes from a Course part to a Course.',
   'rel.refused.duplicate-part-of': () => 'That Part of is already there: a Course part is Part of each Course once.',
-  'rel.refused.invalid-placed-in': () => 'Placed in goes from a Course to a Programme.',
-  'rel.refused.duplicate-placed-in': () => 'That Placed in is already there: a Course is Placed in each Programme once.',
-  'rel.refused.invalid-responsibility': () => 'Responsible for goes from a Role or a Body to a Programme or a Programme group.',
+  'rel.refused.invalid-placed-in': () => 'Placed in goes from a Course to a Variant or a Programme.',
+  'rel.refused.duplicate-placed-in': () => 'That Placed in is already there: a Course is Placed in each Variant or Programme once.',
+  'rel.refused.invalid-responsibility': () =>
+    'Responsible for goes from a Role or a Body to a Programme, a Programme group, a Variant, a Course or a Course part.',
   'pick.cancel': 'Cancel',
   'pick.done': 'Done',
 
@@ -356,6 +368,18 @@ const en = {
   'programmeGroup.delete.copy': 'Copy each Responsible for to the Programme group onto every Programme in it (skipping any a Programme already has)',
   'programmeGroup.delete.confirm': 'Delete Programme group',
   'programmeGroup.inChargeThrough': ({ name, group }) => `${name} is Responsible for it, through the Programme group ${group}`,
+
+  // Variants (#43)
+  'variant.programme': 'Programme',
+  'variant.programme.hint': 'The Programme this Variant belongs to.',
+  'variant.add.title': 'New Variant',
+  'variant.add.explain': 'A Variant belongs to one Programme. Choose it:',
+  'variant.add.confirm': 'Add Variant',
+  'variant.add.noProgrammes': 'Add a Programme first: a Variant belongs to one Programme.',
+  'variant.variants': 'Variants',
+  'variant.none': 'No Variants.',
+  'variant.deleteWithProgramme': ({ name, variants }) =>
+    `Its ${variants.length === 1 ? 'Variant' : `${variants.length} Variants`} (${variants.join(', ')}) ${variants.length === 1 ? 'is' : 'are'} deleted with ${name}, with every Relationship from or to ${variants.length === 1 ? 'it' : 'them'}.`,
 
   // Presentation mode (#5)
   'present.button': 'Present',
