@@ -1152,6 +1152,321 @@
         "x": -2617,
         "y": 1378
       }
+    },
+    {
+      "id": "n-ebljms",
+      "kind": "programme_group",
+      "name": "Videreutdanninger",
+      "position": {
+        "x": -1750,
+        "y": 1850
+      }
+    },
+    {
+      "id": "n-cxy02g",
+      "kind": "programme",
+      "name": "Musikk 1, 11.–13. trinn",
+      "programmeType": "VU",
+      "position": {
+        "x": -3000,
+        "y": 1850
+      },
+      "group": "n-65jf3g",
+      "students": 6
+    },
+    {
+      "id": "n-3as440",
+      "kind": "programme",
+      "name": "Veilederutdanning for praksisveiledere",
+      "programmeType": "VU",
+      "position": {
+        "x": -3000,
+        "y": 1930
+      },
+      "group": "n-65jf3g",
+      "students": 10
+    },
+    {
+      "id": "n-keanpt",
+      "kind": "programme",
+      "name": "Digital didaktikk i musikkundervisning",
+      "programmeType": "VU",
+      "position": {
+        "x": -3000,
+        "y": 2010
+      },
+      "group": "n-65jf3g"
+    },
+    {
+      "id": "n-ap5tse",
+      "kind": "programme",
+      "name": "Kulturelt mangfold i musikkundervisning",
+      "programmeType": "VU",
+      "position": {
+        "x": -3000,
+        "y": 2090
+      },
+      "group": "n-65jf3g",
+      "students": 8
+    },
+    {
+      "id": "n-f8k7s9",
+      "kind": "programme",
+      "name": "Musikkpedagogikk",
+      "programmeType": "MA",
+      "position": {
+        "x": -2750,
+        "y": 1850
+      },
+      "students": 23
+    },
+    {
+      "id": "n-z8zdlq",
+      "kind": "programme",
+      "name": "PPU",
+      "programmeType": "Other",
+      "position": {
+        "x": -2750,
+        "y": 1930
+      },
+      "students": 48
+    },
+    {
+      "id": "n-7w4rwg",
+      "kind": "programme",
+      "name": "Musikkpedagogikk",
+      "programmeType": "BA",
+      "position": {
+        "x": -2750,
+        "y": 2010
+      },
+      "students": 53
+    },
+    {
+      "id": "n-fuhsbh",
+      "kind": "programme",
+      "name": "Kulturledelse",
+      "programmeType": "VU",
+      "position": {
+        "x": -2750,
+        "y": 2090
+      },
+      "students": 24
+    },
+    {
+      "id": "n-g3n3vs",
+      "kind": "programme",
+      "name": "Kulturelt entreprenørskap",
+      "programmeType": "VU",
+      "position": {
+        "x": -2750,
+        "y": 2170
+      },
+      "students": 27
+    },
+    {
+      "id": "n-4a832y",
+      "kind": "programme",
+      "name": "FRIBA",
+      "programmeType": "BA",
+      "position": {
+        "x": -2500,
+        "y": 1850
+      },
+      "group": "n-y7nsix",
+      "students": 20
+    },
+    {
+      "id": "n-vid8nd",
+      "kind": "programme",
+      "name": "FRIMA",
+      "programmeType": "MA",
+      "position": {
+        "x": -2500,
+        "y": 1930
+      },
+      "group": "n-y7nsix",
+      "students": 7
+    },
+    {
+      "id": "n-4owqaz",
+      "kind": "programme",
+      "name": "Utøving med musikkforskning",
+      "programmeType": "MA",
+      "position": {
+        "x": -2250,
+        "y": 1850
+      },
+      "students": 7
+    },
+    {
+      "id": "n-n4zpe0",
+      "kind": "programme",
+      "name": "Akkompagnement og kammermusikk",
+      "programmeType": "MA",
+      "position": {
+        "x": -2250,
+        "y": 1930
+      },
+      "students": 2
+    },
+    {
+      "id": "n-jy3s40",
+      "kind": "programme",
+      "name": "Operarepetitør",
+      "programmeType": "MA",
+      "position": {
+        "x": -2250,
+        "y": 2010
+      },
+      "students": 2
+    },
+    {
+      "id": "n-kohqdp",
+      "kind": "programme",
+      "name": "NoCom – Den komponerende musiker",
+      "programmeType": "MA",
+      "position": {
+        "x": -2250,
+        "y": 2090
+      },
+      "students": 6
+    },
+    {
+      "id": "n-mosoc1",
+      "kind": "programme",
+      "name": "ECMAster",
+      "programmeType": "MA",
+      "position": {
+        "x": -2250,
+        "y": 2170
+      }
+    },
+    {
+      "id": "n-jshrvm",
+      "kind": "programme",
+      "name": "Artist Diploma",
+      "programmeType": "Other",
+      "position": {
+        "x": -2250,
+        "y": 2250
+      },
+      "students": 4
+    },
+    {
+      "id": "n-dww0rg",
+      "kind": "programme",
+      "name": "Location recording",
+      "programmeType": "VU",
+      "position": {
+        "x": -1750,
+        "y": 1930
+      },
+      "group": "n-ebljms",
+      "students": 9
+    },
+    {
+      "id": "n-q4jwcb",
+      "kind": "programme",
+      "name": "Jazzkomposisjon",
+      "programmeType": "VU",
+      "position": {
+        "x": -1750,
+        "y": 2010
+      },
+      "group": "n-ebljms",
+      "students": 4
+    },
+    {
+      "id": "n-e04pdn",
+      "kind": "programme",
+      "name": "Samtidsmusikk",
+      "programmeType": "VU",
+      "position": {
+        "x": -1750,
+        "y": 2090
+      },
+      "group": "n-ebljms",
+      "students": 6
+    },
+    {
+      "id": "n-w9lech",
+      "kind": "programme",
+      "name": "Improvisasjonsbasert samtidsmusikk",
+      "programmeType": "VU",
+      "position": {
+        "x": -1750,
+        "y": 2170
+      },
+      "group": "n-ebljms",
+      "students": 3
+    },
+    {
+      "id": "n-diuiow",
+      "kind": "programme",
+      "name": "Live Electronics",
+      "programmeType": "VU",
+      "position": {
+        "x": -1750,
+        "y": 2250
+      },
+      "group": "n-ebljms",
+      "students": 5
+    },
+    {
+      "id": "n-gzvda1",
+      "kind": "programme",
+      "name": "Musikk og helse",
+      "programmeType": "VU",
+      "position": {
+        "x": -1500,
+        "y": 1850
+      },
+      "students": 38
+    },
+    {
+      "id": "n-xum143",
+      "kind": "programme",
+      "name": "Rytmisk ensembleledelse",
+      "programmeType": "VU",
+      "position": {
+        "x": -1500,
+        "y": 1930
+      },
+      "students": 6
+    },
+    {
+      "id": "n-8jsrvo",
+      "kind": "programme",
+      "name": "Barnekorledelse",
+      "programmeType": "VU",
+      "position": {
+        "x": -1500,
+        "y": 2010
+      }
+    },
+    {
+      "id": "n-zu5dy4",
+      "kind": "programme",
+      "name": "Musikkteori og musikkhistorie",
+      "programmeType": "VU",
+      "position": {
+        "x": -1500,
+        "y": 2090
+      },
+      "students": 2
+    },
+    {
+      "id": "n-ckfd5k",
+      "kind": "programme",
+      "name": "Praksisorientert musikkanalyse",
+      "programmeType": "MA",
+      "position": {
+        "x": -850,
+        "y": 1375
+      },
+      "group": "n-du0mq0",
+      "students": 9
     }
   ]
 }
