@@ -124,7 +124,9 @@ export function createPresentation({ svg, scenario, toolbarHost, panelHost, card
   }
   const forward = () => {
     stop();
-    update(stepForward(state, scenario()), { animate: true });
+    const current = scenario();
+    if (progress(state, current).atEnd) return;
+    update(stepForward(state, current), { animate: true });
   };
   const back = () => {
     stop();
