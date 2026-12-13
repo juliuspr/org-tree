@@ -86,11 +86,15 @@ export function createStore(dataDir) {
     /**
      * Copy Scenario `id` into a new Scenario that keeps every Node id. The
      * name defaults to `defaultName(original name)`, the description to the
-     * original's. Returns the new index entry, or null for an unknown id.
+     * original's. Returns the new index entry, { errors } for unreadable
+     * files, or null for an unknown id.
      */
     async duplicateScenario(id, { name, description }, defaultName) {
       const original = await this.readScenario(id);
       if (!original) return null;
+      const errors = Object.values(original.files).flatMap((file) => file.error ? [file.error] : []);
+      if (errors.length > 0) return { errors };
+
       const scenario = scenarioFromFiles(
         Object.fromEntries(Object.entries(original.files).map(([file, f]) => [file, f.content])),
       );
