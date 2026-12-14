@@ -18,7 +18,9 @@
     "Direktør",
     "Leder",
     "Emneansvarlig",
-    "Hovedlærer TUP"
+    "Hovedlærer TUP",
+    "Seksjonssjef",
+    "Avdelingsdirektør"
   ],
   "programmeTypes": [
     "BA",
@@ -75,32 +77,72 @@
     {
       "id": "n-eulpqv",
       "kind": "role",
-      "name": "Avdelingsdirektør",
+      "name": "Studier og FoU",
       "position": {
         "x": 1921,
         "y": 219
       },
-      "roleType": "Direktør"
+      "roleType": "Avdelingsdirektør"
     },
     {
       "id": "n-eh9jgq",
       "kind": "role",
-      "name": "Seksjonssjef",
+      "name": "IT og Drift",
       "position": {
-        "x": 1697,
-        "y": 382
+        "x": 2147,
+        "y": 219
       },
-      "roleType": "Direktør"
+      "roleType": "Seksjonssjef"
     },
     {
       "id": "n-lgtady",
       "kind": "role",
-      "name": "Seksjonssjef",
+      "name": "Bibliotek",
       "position": {
-        "x": 2022,
-        "y": 384
+        "x": 2343,
+        "y": 221
       },
-      "roleType": "Direktør"
+      "roleType": "Seksjonssjef"
+    },
+    {
+      "id": "n-pdo57d",
+      "kind": "role",
+      "name": "Kommunikasjon",
+      "position": {
+        "x": 2541,
+        "y": 220
+      },
+      "roleType": "Seksjonssjef"
+    },
+    {
+      "id": "n-py8xxz",
+      "kind": "role",
+      "name": "Arkiv, HR",
+      "position": {
+        "x": 2737,
+        "y": 219
+      },
+      "roleType": "Seksjonssjef"
+    },
+    {
+      "id": "n-qj9bxe",
+      "kind": "role",
+      "name": "#1",
+      "position": {
+        "x": 1533,
+        "y": 387
+      },
+      "roleType": "Seksjonssjef"
+    },
+    {
+      "id": "n-p3midv",
+      "kind": "role",
+      "name": "#2",
+      "position": {
+        "x": 1726,
+        "y": 386
+      },
+      "roleType": "Seksjonssjef"
     },
     {
       "id": "n-7trqwn",
@@ -773,8 +815,78 @@
       "name": "Formidling",
       "bodyType": "Ledergruppe",
       "position": {
-        "x": 1001,
-        "y": 430
+        "x": 1000,
+        "y": 426
+      }
+    },
+    {
+      "id": "n-poed50",
+      "kind": "body",
+      "name": "Eksamenskontor",
+      "bodyType": "Komité",
+      "position": {
+        "x": 1496,
+        "y": 607
+      }
+    },
+    {
+      "id": "n-c3b93i",
+      "kind": "body",
+      "name": "Opptakskontor",
+      "bodyType": "Komité",
+      "position": {
+        "x": 1713,
+        "y": 608
+      }
+    },
+    {
+      "id": "n-vbybti",
+      "kind": "body",
+      "name": "Internasjonaltkontor",
+      "bodyType": "Komité",
+      "position": {
+        "x": 1923,
+        "y": 608
+      }
+    },
+    {
+      "id": "n-abai34",
+      "kind": "body",
+      "name": "FoU-enhet",
+      "bodyType": "Komité",
+      "position": {
+        "x": 2137,
+        "y": 605
+      }
+    },
+    {
+      "id": "n-fokt7t",
+      "kind": "body",
+      "name": "Kommunikasjon",
+      "bodyType": "Komité",
+      "position": {
+        "x": 2339,
+        "y": 602
+      }
+    },
+    {
+      "id": "n-q2ka8x",
+      "kind": "body",
+      "name": "Drift",
+      "bodyType": "Komité",
+      "position": {
+        "x": 2547,
+        "y": 600
+      }
+    },
+    {
+      "id": "n-lauboe",
+      "kind": "body",
+      "name": "IT",
+      "bodyType": "Komité",
+      "position": {
+        "x": 2745,
+        "y": 597
       }
     },
     {
@@ -1564,6 +1676,15 @@
       "position": {
         "x": -2858,
         "y": 1649
+      }
+    },
+    {
+      "id": "n-99j7dn",
+      "kind": "unit",
+      "name": "New Unit",
+      "position": {
+        "x": 1497,
+        "y": 697
       }
     }
   ]
