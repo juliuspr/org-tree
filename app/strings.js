@@ -498,6 +498,7 @@ const en = {
   'tables.roles.fte': 'FTE share',
   'tables.roles.perStudent': '% per student',
   'tables.roles.teachers': 'Undervisere',
+  'tables.roles.perTeacher': '% per Underviser',
   'tables.roles.overhead': 'comm. overhead',
   'tables.roles.perOverhead': '% per unit of overhead',
   'tables.roles.contactFte': 'Fagkontakt + Programkontakt FTE share',

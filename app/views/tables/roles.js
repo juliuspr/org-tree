@@ -74,11 +74,8 @@ function sheetOf(ctx, sheet) {
       kpi('fte', [fteCell(ctx, role), deltaMarker(ctx, role.id, 'fte')].flat()),
       kpi('students', [figures.students, deltaMarker(ctx, role.id, 'students')]),
       kpi('perStudent', figure(figures.perStudent)),
-    ),
-    h(
-      'div',
-      { class: 'kpis' },
       kpi('teachers', countCell(ctx, role, 'teachers', t('tables.undervisereOf', { name: role.name }))),
+      kpi('perTeacher', figure(figures.perTeacher)),
       kpi('overhead', [figures.overhead, deltaMarker(ctx, role.id, 'overhead')]),
       kpi('perOverhead', figure(figures.perOverhead)),
       role.roleType === STUDIELEDER && kpi('contactFte', percent(figures.contactFte), t('tables.roles.contactFteTitle')),

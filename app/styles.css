@@ -791,9 +791,9 @@ a.link:hover, .t button.link:hover { text-decoration: underline; }
 .sheet h3 input { font: inherit; border: 1px solid transparent; background: transparent; width: 100%; }
 .sheet h3 input:hover, .sheet h3 input:focus { border-color: var(--accent); background: #fff; }
 .kpis { display: flex; gap: 1.5rem; flex-wrap: wrap; margin: 0.6rem 0 1rem; }
-.kpis + .kpis { margin-top: -0.4rem; padding-top: 0.6rem; border-top: 1px solid var(--border); }
 .kpi b { display: block; font-size: 1.4rem; font-variant-numeric: tabular-nums; }
-.kpi input { width: 4.5rem; font: inherit; font-size: 1.3rem; text-align: right; border: 1px solid var(--border); }
+.kpi input { width: 4.5rem; font: inherit; font-size: 1.3rem; text-align: right; border: 1px solid transparent; background: transparent; }
+.kpi input:hover, .kpi input:focus { border-color: var(--accent); background: #fff; }
 .kpi span { font-size: 0.75rem; color: var(--muted); }
 .sheet table.programmes { margin-bottom: 1rem; }
 .who { columns: 2; font-size: 0.85rem; }

@@ -16,6 +16,7 @@ const sum = (items, value) => items.reduce((total, item) => total + value(item),
  *   counts         how many counterparts there are of each category
  *   studieplaner   how many Programmes it is Responsible for
  *   teachers       its Undervisere, counted only on Roles that have them (hasTeachers)
+ *   perTeacher     its FTE share in percentage points per Underviser (null without Undervisere)
  *   overhead       communication overhead: counterparts plus Undervisere
  *   perOverhead its FTE share in percentage points per unit of overhead (null without overhead)
  *   contactFte     for a Studieleder, the FTE share of the contacts of its Programmes, each once; 0 for others
@@ -41,6 +42,7 @@ export function roleFigures(scenario, role) {
     counts,
     studieplaner: programmes.length,
     teachers,
+    perTeacher: teachers > 0 ? (fte * 100) / teachers : null,
     overhead,
     perOverhead: overhead > 0 ? (fte * 100) / overhead : null,
     contactFte,

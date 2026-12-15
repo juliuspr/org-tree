@@ -69,16 +69,17 @@ test('the figures of a Studieleder: students through the Programme group, share 
   assert.deepEqual(figures.counts, { Fagkontakt: 1, Fagseksjon: 1, Ledergruppe: 1, Programutvalg: 1, Stakeholder: 1 });
   assert.equal(figures.studieplaner, 3);
   assert.equal(figures.teachers, 3);
+  close(figures.perTeacher, 50 / 3);
   assert.equal(figures.overhead, 8); // 5 counterparts + 3 Undervisere
   close(figures.perOverhead, 6.25);
   assert.equal(figures.contactFte, 0.1); // the Fagkontakt counted once, though it serves two Programmes
   close(figures.total, 0.6);
 });
 
-test('a Role without students or counterparts has no share per student or per unit of overhead', () => {
+test('a Role without students, Undervisere or counterparts has no share per student, per Underviser or per unit of overhead', () => {
   const lone = { nodes: [{ id: 'sl', kind: 'role', name: 'SL', roleType: 'Studieleder', fte: 0.5 }], relationships: [] };
   const figures = roleFigures(lone, lone.nodes[0]);
-  assert.deepEqual([figures.students, figures.perStudent, figures.overhead, figures.perOverhead], [0, null, 0, null]);
+  assert.deepEqual([figures.students, figures.perStudent, figures.teachers, figures.perTeacher, figures.overhead, figures.perOverhead], [0, null, 0, null, 0, null]);
 });
 
 test('Undervisere count only on Roles that have them (hasTeachers)', () => {

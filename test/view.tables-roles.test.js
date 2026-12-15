@@ -142,12 +142,11 @@ test('a Scenario without such Roles says so', () => {
 
 const kpiLabels = (root) => dom.find(root, (el) => el.attrs.class === 'kpi').map((kpi) => dom.textOf(kpi.children[1]));
 
-test('the figures come in two groups: FTE share, students, % per student; then Undervisere and overhead, and the contacts\' FTE share last', () => {
+test('the figures are one row: FTE share, students, % per student, Undervisere, % per Underviser, overhead, and the contacts\' FTE share last', () => {
   const groups = dom.find(renderRoles(calls().ctx), (el) => el.attrs.class === 'kpis');
   assert.deepEqual(groups.map(kpiLabels), [
-    ['FTE share', 'students', '% per student'],
-    ['Undervisere', 'comm. overhead', '% per unit of overhead', 'Fagkontakt + Programkontakt FTE share'],
+    ['FTE share', 'students', '% per student', 'Undervisere', '% per Underviser', 'comm. overhead', '% per unit of overhead', 'Fagkontakt + Programkontakt FTE share'],
   ]);
-  const contacts = dom.find(groups[1], (el) => el.attrs.class === 'kpi').at(-1);
+  const contacts = dom.find(groups[0], (el) => el.attrs.class === 'kpi').at(-1);
   assert.match(contacts.attrs.title, /Fagkontakt and Programkontakt Roles Responsible for this Studieleder's Programmes, added up, each counted once/);
 });
