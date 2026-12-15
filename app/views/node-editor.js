@@ -5,14 +5,15 @@
 // marquee.js, adds several); with more than one selected the panel gives way
 // to a count, and dragging any of them moves them all (pinning.js). With two
 // or more Programmes selected, "Group Programmes" puts them in a new
-// Programme group (#23).
+// Programme group (#23). Four buttons line the selection up: align top,
+// align left, space evenly across and down (arrangeNodes).
 // Every change goes through the Scenario session, which saves it at once.
 // Only wired when the page is not read-only.
-import { h } from '../dom.js';
-import { TYPE_LISTS, addNode, addNodeType, groupProgrammes, isProgrammeOrGroup, pinNode, removalEffects, removeNode, setTypeDocument, typeListOf, updateNode } from '../model/index.js';
+import { h, s } from '../dom.js';
+import { TYPE_LISTS, addNode, arrangeNodes, addNodeType, groupProgrammes, isProgrammeOrGroup, pinNode, removalEffects, removeNode, setTypeDocument, typeListOf, updateNode } from '../model/index.js';
 import { toggleInSelection } from '../selection.js';
 import { t } from '../strings.js';
-import { layoutScenario } from '../render/layout.js';
+import { boxSize, layoutScenario } from '../render/layout.js';
 import { addMenu } from './add-menu.js';
 import { commitKeepingFrames } from './empty-frames.js';
 import { createNodePanel } from './node-panel.js';
@@ -23,6 +24,15 @@ import { askVariantProgramme } from './variant-dialog.js';
 import { variantSection } from './variant-section.js';
 
 const CLICK_SLOP = 4; // px the pointer may move and still count as a click
+
+// The arrange buttons: what each does (see arrangeNodes), how many Nodes it
+// needs, and its icon's lines and boxes in a 16 × 16 square.
+const ARRANGE_BUTTONS = [
+  { arrangement: 'top', needs: 2, lines: [[1, 2, 15, 2]], boxes: [[3, 4, 4, 10], [9, 4, 4, 6]] },
+  { arrangement: 'left', needs: 2, lines: [[2, 1, 2, 15]], boxes: [[4, 3, 10, 4], [4, 9, 6, 4]] },
+  { arrangement: 'spaceX', needs: 3, lines: [], boxes: [[1, 4, 3, 8], [6.5, 4, 3, 8], [12, 4, 3, 8]] },
+  { arrangement: 'spaceY', needs: 3, lines: [], boxes: [[4, 1, 8, 3], [4, 6.5, 8, 3], [4, 12, 8, 3]] },
+];
 
 /**
  * @param {{
@@ -49,7 +59,24 @@ export function createNodeEditor({ session, svg, toolbarHost, panelHost, countHo
   // With several Nodes selected: how many, and what can be done with them.
   const countText = h('span', { 'aria-live': 'polite' });
   const groupButton = h('button', { type: 'button', onclick: () => groupSelection(), hidden: true }, t('programmeGroup.create'));
-  const count = h('div', { class: 'selection-count edit-only', hidden: true }, countText, groupButton);
+  const arrangeButtons = ARRANGE_BUTTONS.map(({ arrangement, needs, lines, boxes }) => {
+    const label = t(`edit.arrange.${arrangement}`);
+    const icon = s(
+      'svg',
+      { viewBox: '0 0 16 16', width: 16, height: 16, 'aria-hidden': 'true' },
+      lines.map(([x1, y1, x2, y2]) => s('line', { x1, y1, x2, y2, stroke: 'currentColor', 'stroke-width': 1.5 })),
+      boxes.map(([x, y, width, height]) => s('rect', { x, y, width, height, fill: 'currentColor' })),
+    );
+    const button = h('button', { type: 'button', class: 'icon', title: label, 'aria-label': label, onclick: () => arrange(arrangement) }, icon);
+    return { button, needs };
+  });
+  const count = h(
+    'div',
+    { class: 'selection-count edit-only', hidden: true },
+    countText,
+    arrangeButtons.map(({ button }) => button),
+    groupButton,
+  );
   countHost.append(count);
 
   /** The selected Nodes, if they are two or more Programmes and nothing else. */
@@ -69,6 +96,13 @@ export function createNodeEditor({ session, svg, toolbarHost, panelHost, countHo
     const { scenario, group } = groupProgrammes(session.scenario, programmes.map((p) => p.id), name);
     commitKeepingFrames(session, scenario);
     select(group.id);
+  }
+
+  /** Line up or space out the selected Nodes as they are drawn now, and pin them there. */
+  function arrange(arrangement) {
+    const layout = layoutScenario(session.scenario);
+    const drawn = Object.fromEntries([...layout.positions].map(([id, p]) => [id, { ...p, ...boxSize(layout, id) }]));
+    session.commit(arrangeNodes(session.scenario, selection, arrangement, drawn));
   }
 
   /** The Programme to offer first for a new Variant: the selected Programme, or the selected Variant's. */
@@ -118,6 +152,7 @@ export function createNodeEditor({ session, svg, toolbarHost, panelHost, countHo
     count.hidden = selection.length < 2;
     countText.textContent = t('edit.selectedCount', { count: selection.length });
     groupButton.hidden = !selectedProgrammes();
+    for (const { button, needs } of arrangeButtons) button.disabled = selection.length < needs;
     onSelect();
   }
 

@@ -32,6 +32,57 @@ export function moveNodes(nodesFile, ids, offset, from) {
   return pinNodes(nodesFile, positions);
 }
 
+/**
+ * Tidy the Nodes `ids` and pin them where they land. `arrangement` is
+ * 'top' or 'left' (line up their top or left edges with the highest or
+ * leftmost), or 'spaceX' or 'spaceY' (keep the outermost two and make the gaps
+ * between edges equal across or down). `drawn` is { [id]: { x, y, width, height } },
+ * each Node's centre and size as drawn now. A Programme group brings its
+ * Programmes along; a Programme whose group is also among `ids` is left to it.
+ * Aligning needs two Nodes and spacing three: with fewer, nothing changes.
+ */
+export function arrangeNodes(nodesFile, ids, arrangement, drawn) {
+  const groupOf = new Map((nodesFile?.nodes ?? []).map((n) => [n.id, n.group]));
+  const boxes = ids.filter((id) => drawn[id] && !ids.includes(groupOf.get(id))).map((id) => ({ id, ...drawn[id] }));
+  const offsets = ARRANGEMENTS[arrangement](boxes);
+  if (!offsets) return nodesFile;
+  const from = Object.fromEntries(Object.entries(drawn).map(([id, { x, y }]) => [id, { x, y }]));
+  return Object.entries(offsets).reduce((file, [id, offset]) => moveNodes(file, [id], offset, from), nodesFile);
+}
+
+// Each takes the boxes to arrange and returns { [id]: offset }, or null when there are too few.
+const ARRANGEMENTS = {
+  top: (boxes) => align(boxes, 'y', 'height'),
+  left: (boxes) => align(boxes, 'x', 'width'),
+  spaceX: (boxes) => spaceEvenly(boxes, 'x', 'width'),
+  spaceY: (boxes) => spaceEvenly(boxes, 'y', 'height'),
+};
+
+function align(boxes, axis, size) {
+  if (boxes.length < 2) return null;
+  const edge = Math.min(...boxes.map((b) => b[axis] - b[size] / 2));
+  return Object.fromEntries(boxes.map((b) => [b.id, along(axis, edge + b[size] / 2 - b[axis])]));
+}
+
+function spaceEvenly(boxes, axis, size) {
+  if (boxes.length < 3) return null;
+  const sorted = [...boxes].sort((a, b) => a[axis] - b[axis]);
+  const first = sorted[0];
+  const last = sorted.at(-1);
+  const span = last[axis] + last[size] / 2 - (first[axis] - first[size] / 2);
+  const gap = (span - sorted.reduce((sum, b) => sum + b[size], 0)) / (sorted.length - 1);
+  let edge = first[axis] - first[size] / 2;
+  return Object.fromEntries(
+    sorted.map((b) => {
+      const offset = along(axis, edge + b[size] / 2 - b[axis]);
+      edge += b[size] + gap;
+      return [b.id, offset];
+    }),
+  );
+}
+
+const along = (axis, distance) => (axis === 'x' ? { x: distance, y: 0 } : { x: 0, y: distance });
+
 /** Unpin Node `id`: drop its position so the automatic layout places it. */
 export function unpinNode(nodesFile, id) {
   return mapNode(nodesFile, id, ({ position, ...node }) => node);
