@@ -11,17 +11,25 @@
     "Viserektor",
     "Studieleder",
     "Fagseksjonsleder",
-    "Fagkontakt"
+    "Fagkontakt",
+    "Rådgiver"
   ],
+  "bodyTypeMandates": {
+    "Styre": {
+      "text": "Highest authority of the college."
+    }
+  },
+  "roleTypeJobDescriptions": {
+    "Rådgiver": {
+      "text": "Advises students on admission, exams and complaints."
+    }
+  },
   "nodes": [
     {
       "id": "n-styret",
       "kind": "body",
       "name": "Styret",
-      "bodyType": "Styre",
-      "mandate": {
-        "text": "Highest authority of the college."
-      }
+      "bodyType": "Styre"
     },
     {
       "id": "n-rektor",
@@ -74,9 +82,7 @@
       "name": "Rådgiver",
       "fte": 4,
       "headcount": 5,
-      "jobDescription": {
-        "text": "Advises students on admission, exams and complaints."
-      }
+      "roleType": "Rådgiver"
     },
     {
       "id": "n-fakultet",

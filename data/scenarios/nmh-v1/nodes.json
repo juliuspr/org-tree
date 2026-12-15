@@ -35,6 +35,11 @@
     "Seksjon",
     "Fagseksjon"
   ],
+  "roleTypeJobDescriptions": {
+    "Fagseksjonsleder": {
+      "text": "test1"
+    }
+  },
   "nodes": [
     {
       "id": "n-fdotgc",
@@ -899,10 +904,7 @@
         "x": -1130,
         "y": -340
       },
-      "roleType": "Fagseksjonsleder",
-      "jobDescription": {
-        "text": "test1"
-      }
+      "roleType": "Fagseksjonsleder"
     },
     {
       "id": "n-z1p3o5",
