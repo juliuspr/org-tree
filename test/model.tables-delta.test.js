@@ -2,7 +2,7 @@
 // (matched by Node id) in a baseline Scenario.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { roleDelta } from '../app/model/index.js';
+import { DELTA_KEYS, roleDelta } from '../app/model/index.js';
 
 const scenario = ({ fte = 0.5, students = 10, extra = [], teachers = 1 } = {}) => ({
   nodes: [
@@ -30,13 +30,8 @@ test('an equal figure is "same"', () => {
   assert.deepEqual(roleDelta(scenario(), scenario(), 'sl', 'students'), { status: 'same', change: 0, previous: 10 });
 });
 
-test('sum is FTE share plus contacts, overhead counts Undervisere', () => {
-  const contact = { id: 'fk', kind: 'role', name: 'Fagkontakt X', roleType: 'Fagkontakt', fte: 0.1 };
-  const withContact = scenario({ extra: [contact] });
-  withContact.relationships.push({ id: 'r2', type: 'responsible_for', from: 'fk', to: 'p' });
-  const total = roleDelta(withContact, scenario({ extra: [contact] }), 'sl', 'total');
-  assert.equal(total.status, 'up');
-  assert.ok(Math.abs(total.change - 0.1) < 1e-9);
+test('Δ covers FTE share, students and overhead, and no summed total (ADR 0006); overhead counts Undervisere', () => {
+  assert.deepEqual(DELTA_KEYS, ['fte', 'students', 'overhead']);
   assert.deepEqual(roleDelta(scenario({ teachers: 4 }), scenario({ teachers: 1 }), 'sl', 'overhead'), { status: 'up', change: 3, previous: 1 });
 });
 

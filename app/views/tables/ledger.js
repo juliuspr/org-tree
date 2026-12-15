@@ -1,23 +1,28 @@
 // The Programme ledger table: one row per Programme in a section per
-// Studieleder (see model/tables/ledger.js). Name, students and FTE share are
-// editable cells. A Programme group is a row of its own above its Programmes,
-// and a Programme outside a group is styled as such a heading row itself;
-// a grouped Programme shows its Programutvalg "via" the Programme group.
+// Studieleder (see model/tables/ledger.js). A Programme's name and students
+// and a Studieleder's FTE share are editable cells; a Studieleder's name is a
+// link to its Role sheet, where it is edited. A Programme group is a row of
+// its own above its Programmes, and a Programme outside a group is styled as
+// such a heading row itself; a grouped Programme shows its Programutvalg "via"
+// the Programme group. The Fagkontakter that Advise the Studieleder share one cell merged across its
+// rows; their FTE share is listed, not summed (ADR 0006). A Fagkontakt or
+// Programkontakt is a link to its Role sheet with its FTE share as text: it is
+// edited there.
 import { h } from '../../dom.js';
 import { nodeLabel, nodeType, programmeLedger, programutvalgBodies, studieledere } from '../../model/index.js';
 import { typeTagAttrs } from '../../render/type-tone.js';
 import { t } from '../../strings.js';
-import { countCell, fteCell, nameCell, responsibleCell } from './cells.js';
+import { countCell, fteCell, nameCell, responsibleCell, sheetLink } from './cells.js';
 import { deltaMarker, nodeNewMarker } from './delta.js';
 import { figure, percent } from './format.js';
 
-const COLUMNS = ['programme', 'students', 'studentsSum', 'studieleder', 'fte', 'contacts', 'total', 'perStudent', 'moveStudieleder', 'programutvalg'];
-const NUMERIC = new Set(['students', 'studentsSum', 'fte', 'contacts', 'total', 'perStudent']);
+const COLUMNS = ['programme', 'students', 'studentsSum', 'studieleder', 'fte', 'perStudent', 'fagkontakter', 'contacts', 'moveStudieleder', 'programutvalg'];
+const NUMERIC = new Set(['students', 'studentsSum', 'fte', 'perStudent']); // the contacts columns are lists of names
 
 /** The ledger of `ctx.scenario`; `ctx` is { scenario, editable, update, refresh } (see cells.js). */
 export function renderLedger(ctx) {
   const { sections, totals } = programmeLedger(ctx.scenario);
-  const sums = [t('tables.ledger.sums'), totals.students, null, null, percent(totals.fte), percent(totals.contactFte), percent(totals.total), null, null, null];
+  const sums = [t('tables.ledger.sums'), totals.students, null, null, percent(totals.fte), null, percent(totals.fagkontaktFte), percent(totals.programkontaktFte), null, null];
   return h(
     'div',
     {},
@@ -40,10 +45,10 @@ function sectionRows(ctx, section) {
   const merged = (class_, ...content) => h('td', { class: class_, rowspan: rows.length }, ...content);
   const own = {
     studentsSum: merged('n', h('b', {}, section.students), studieleder && deltaMarker(ctx, studieleder.id, 'students')),
-    studieleder: merged('name', studieleder ? [h('div', { class: 'tagrow' }, h('span', { class: 'tag role' }, t('tables.ledger.roleTag')), h('span', typeTagAttrs(ctx.scenario, studieleder, 'tag role-type'), nodeType(ctx.scenario, studieleder)), nameCell(ctx, studieleder)), addButton(ctx, studieleder)] : h('span', { class: 'muted' }, t('tables.ledger.noStudieleder'))),
+    studieleder: merged('name', studieleder ? [h('div', { class: 'tagrow' }, h('span', { class: 'tag role' }, t('tables.ledger.roleTag')), h('span', typeTagAttrs(ctx.scenario, studieleder, 'tag role-type'), nodeType(ctx.scenario, studieleder)), sheetLink(ctx, studieleder)), addButton(ctx, studieleder)] : h('span', { class: 'muted' }, t('tables.ledger.noStudieleder'))),
     fte: merged('n', studieleder && [fteCell(ctx, studieleder), deltaMarker(ctx, studieleder.id, 'fte')].flat()),
-    total: merged('n', studieleder && [h('b', {}, percent(section.total)), deltaMarker(ctx, studieleder.id, 'total')]),
     perStudent: merged('n', studieleder && figure(section.perStudent)),
+    fagkontakter: merged(null, section.fagkontakter.map((f) => contact(ctx, f))),
   };
   const scope = (row) => (row.kind === 'group' ? `${studieleder?.id ?? ''}/` : ''); // a Programme group row shows in each section its Programmes are in
   return rows.map((row, i) => {
@@ -56,15 +61,18 @@ function sectionRows(ctx, section) {
       i === 0 && own.studentsSum,
       i === 0 && own.studieleder,
       i === 0 && own.fte,
-      // A group's contacts show on each of its Programmes.
-      cell('contacts', row.kind === 'programme' && row.contacts.map((c) => h('div', { class: 'contact' }, h('span', { class: 'muted' }, c.name), ' ', fteCell(ctx, c, `${row.programme.id}/`), nodeNewMarker(ctx, c.id)))),
-      i === 0 && own.total,
       i === 0 && own.perStudent,
+      i === 0 && own.fagkontakter,
+      // A group's contacts show on each of its Programmes.
+      cell('contacts', row.kind === 'programme' && row.contacts.map((c) => contact(ctx, c))),
       cell('moveStudieleder', row.kind !== 'empty' && partyCell(ctx, row, 'studieleder', studieledere(ctx.scenario), scope(row))),
       cell('programutvalg', row.kind !== 'empty' && partyCell(ctx, row, 'programutvalg', programutvalgBodies(ctx.scenario), scope(row))),
     );
   });
 }
+
+/** A Fagkontakt or Programkontakt: a link to its Role sheet, its FTE share as text. */
+const contact = (ctx, role) => h('div', { class: 'contact' }, sheetLink(ctx, role), ' ', percent(role.fte ?? 0), nodeNewMarker(ctx, role.id));
 
 /** Whether `row` heads rows of its own: a Programme group, or a Programme outside one (a group of one). */
 const heads = (row) => row.kind === 'group' || (row.kind === 'programme' && !row.group);

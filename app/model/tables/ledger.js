@@ -1,7 +1,8 @@
 // The Programme ledger: one row per Programme, in a section per Studieleder.
 // A Programme group is a row of its own, followed by its Programmes, under
 // the Studieleder that is Responsible for them.
-import { partiesOf, programmes, studieledere } from './parties.js';
+import { FAGKONTAKT } from './constants.js';
+import { advisingFagkontakter, partiesOf, programmes, studieledere } from './parties.js';
 
 const sum = (items, value) => items.reduce((total, item) => total + value(item), 0);
 const studentsOf = (list) => sum(list, (p) => p.students ?? 0);
@@ -12,15 +13,18 @@ const distinct = (nodes) => [...new Map(nodes.map((n) => [n.id, n])).values()];
  *   studieledere  the Studieleder Roles
  *   sections      one per Studieleder, in file order, then one with
  *                 `studieleder: null` for Programmes without one (if any):
- *                 { studieleder, rows, students, fte, contactFte, total, perStudent }
- *                 `total` is the Studieleder's FTE share plus that of the
- *                 contacts of the section's Programmes, each counted once
- *                 in the section; `perStudent` is the Studieleder's own FTE
- *                 share in percentage points per student (null without
+ *                 { studieleder, rows, students, fte, fagkontakter, perStudent }
+ *                 `fagkontakter` are the Fagkontakt Roles that Advise the
+ *                 Studieleder (see advisingFagkontakter; none without one);
+ *                 a Fagkontakt is shared, so its FTE share is listed, not
+ *                 added (ADR 0006). `perStudent` is the Studieleder's own
+ *                 FTE share in percentage points per student (null without
  *                 students or a Studieleder).
- *   totals        { students, fte, contactFte, total } over the whole
- *                 Scenario, each contact counted once even if it serves
- *                 Programmes under several Studieledere
+ *   totals        { students, fte, fagkontaktFte, programkontaktFte } over
+ *                 the whole Scenario: the FTE share of the Studieledere, of
+ *                 every Fagkontakt (also one advising no Studieleder) and of
+ *                 the Programkontakter Responsible for Programmes, apart,
+ *                 each Role once; there is no combined total
  *
  * A row is a Programme { kind: 'programme', programme, group, students,
  * studieleder, studielederVia, programutvalg, programutvalgVia, contacts }
@@ -54,17 +58,14 @@ export function programmeLedger(scenario) {
         rows.push({ kind: 'group', group, students: studentsOf(inGroup), ...parties.get(group.id) }, ...inGroup.map(programmeRow));
       }
     }
-    const contacts = distinct(members.flatMap((p) => parties.get(p.id).contacts));
     const fte = studieleder?.fte ?? 0;
-    const contactFte = sum(contacts, (c) => c.fte ?? 0);
     const students = studentsOf(members);
     return {
       studieleder,
       rows,
       students,
       fte,
-      contactFte,
-      total: fte + contactFte,
+      fagkontakter: studieleder ? advisingFagkontakter(scenario, studieleder.id) : [],
       perStudent: studieleder && students > 0 ? (fte * 100) / students : null,
     };
   };
@@ -75,7 +76,12 @@ export function programmeLedger(scenario) {
   const unled = all.filter((p) => !parties.get(p.id).studieleder);
   if (unled.length > 0) sections.push(sectionFor(null, unled));
 
-  const contactFte = sum(distinct(all.flatMap((p) => parties.get(p.id).contacts)), (c) => c.fte ?? 0);
-  const fte = sum(leaders, (sl) => sl.fte ?? 0);
-  return { studieledere: leaders, sections, totals: { students: studentsOf(all), fte, contactFte, total: fte + contactFte } };
+  const fteOf = (roles) => sum(roles, (r) => r.fte ?? 0);
+  const fagkontakter = (scenario.nodes ?? []).filter((n) => n.kind === 'role' && n.roleType === FAGKONTAKT);
+  const programkontakter = distinct(all.flatMap((p) => parties.get(p.id).contacts)); // a Programme's Contacts are its Programkontakter
+  return {
+    studieledere: leaders,
+    sections,
+    totals: { students: studentsOf(all), fte: fteOf(leaders), fagkontaktFte: fteOf(fagkontakter), programkontaktFte: fteOf(programkontakter) },
+  };
 }

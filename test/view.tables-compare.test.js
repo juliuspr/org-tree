@@ -105,10 +105,10 @@ test('a Node missing from the baseline is marked "new"', async () => {
 });
 
 test('in the ledger a Programme and a contact missing from the baseline are marked "new"', async () => {
-  const roleTypes = ['Studieleder', 'Fagkontakt'];
-  const fk = { id: 'fk', kind: 'role', name: 'Kontakt', roleType: 'Fagkontakt', fte: 0.1 };
+  const roleTypes = ['Studieleder', 'Programkontakt'];
+  const pk = { id: 'pk', kind: 'role', name: 'Kontakt', roleType: 'Programkontakt', fte: 0.1 };
   const p2 = { id: 'p2', kind: 'programme', name: 'Rock', programmeType: 'BA', students: 3 };
-  const now = make({ extra: [fk] });
+  const now = make({ extra: [pk] });
   now.roleTypes = roleTypes;
   now.nodes.push(p2);
   const before = make();
@@ -121,6 +121,18 @@ test('in the ledger a Programme and a contact missing from the baseline are mark
   assert.equal(marked('Rock').length, 1);
   assert.equal(marked('Kontakt').length, 0); // a contact is a name, not an input
   assert.ok(rows.some((row) => dom.textOf(row).includes('Kontakt') && dom.find(row, isNew).length > 0));
+  view.destroy();
+});
+
+test('in the ledger a Fagkontakt missing from the baseline is marked "new" beside it in its section\'s Fagkontakt cell', async () => {
+  const now = make();
+  now.roleTypes = ['Studieleder', 'Fagkontakt'];
+  now.nodes.push({ id: 'fk', kind: 'role', name: 'Messing', roleType: 'Fagkontakt', fte: 0.1 });
+  now.relationships.push({ id: 'a1', type: 'advises', from: 'fk', to: 'sl1' });
+  const { container, view } = await open(now, { view: 'ledger', baseline: 'plan' }, { plan: () => make() });
+  const isNew = (el) => /\bnew\b/.test(el.attrs.class ?? '');
+  const marked = dom.find(container, (el) => el.attrs.class === 'contact' && dom.textOf(el).includes('Messing') && dom.find(el, isNew).length > 0);
+  assert.equal(marked.length, 1);
   view.destroy();
 });
 

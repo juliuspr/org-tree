@@ -20,7 +20,7 @@ const scenario = () => ({
     { id: 'r1', type: 'responsible_for', from: 'sl1', to: 'p-jazz' },
     { id: 'r2', type: 'responsible_for', from: 'sl1', to: 'g' },
     { id: 'r3', type: 'responsible_for', from: 'pu', to: 'g' },
-    { id: 'r4', type: 'responsible_for', from: 'fk', to: 'p-jazz' },
+    { id: 'r4', type: 'advises', from: 'fk', to: 'sl1' },
   ],
   signals: [],
 });
@@ -97,7 +97,7 @@ test('the heading shows the Role type beside the name, and the name\'s label nam
 });
 
 const whoOf = (ctx) => dom.find(renderRoles(ctx), (el) => el.attrs.class === 'who')[0];
-const notes = (root) => Object.fromEntries(dom.find(root, (el) => el.tag === 'li').map((li) => [dom.textOf(li).replace(/\s*i$/, ''), dom.find(li, (el) => el.attrs.class === 'info')[0]]));
+const notes = (root) => Object.fromEntries(dom.find(root, (el) => el.tag === 'li').map((li) => [dom.textOf(li).replace(/\s+/g, ' ').replace(/\s*i$/, ''), dom.find(li, (el) => el.attrs.class === 'info')[0]]));
 
 test('everyone the Role deals with is listed by category, the connection only under an i; resource Roles and Bodies are links', () => {
   const who = whoOf(calls().ctx);
@@ -107,8 +107,8 @@ test('everyone the Role deals with is listed by category, the connection only un
   assert.doesNotMatch(text, /·|Responsible for/); // no visible connection text
   const info = notes(who);
   assert.equal(info['Programutvalg A'].attrs['data-note'], 'Responsible for Programme group Komposisjon'); // a Body Responsible for the Programme group
-  assert.equal(info['Fagkontakt X'].attrs['data-note'], 'Responsible for Programme Jazz (BA)');
-  assert.equal(info['Fagkontakt X'].attrs['aria-label'], 'Responsible for Programme Jazz (BA)');
+  assert.equal(info['Fagkontakt X 10 %'].attrs['data-note'], 'Advises Studieleder Studieleder A');
+  assert.equal(info['Fagkontakt X 10 %'].attrs['aria-label'], 'Advises Studieleder Studieleder A');
   assert.deepEqual(links(who), [['Fagkontakt X', '#/scenario/now/tables?view=roles&sheet=fk'], ['Programutvalg A', '#/scenario/now/tables?view=roles&sheet=pu']]);
 });
 
@@ -148,9 +148,8 @@ test('"remove" is on rows the Role is Responsible for itself, and removes only t
   assert.deepEqual(log.edits[1].nodes, scenario().nodes);
 });
 
-test('a Fagkontakt sheet has no Studieleder-only figure', () => {
-  const sl = dom.textOf(renderRoles(calls().ctx));
-  assert.match(sl, /Fagkontakt \+ Programkontakt FTE share/);
+test('no sheet adds Fagkontakter into a contacts FTE share (ADR 0006); a Fagkontakt sheet has no Studieleder-only figure', () => {
+  assert.doesNotMatch(dom.textOf(renderRoles(calls().ctx)), /Fagkontakt \+ Programkontakt FTE share/);
   assert.doesNotMatch(dom.textOf(renderRoles(calls({ role: 'fk' }).ctx)), /Fagkontakt \+ Programkontakt FTE share/);
   assert.doesNotMatch(dom.textOf(renderRoles(calls({ role: 'fk' }).ctx)), /Studieplaner/);
 });
@@ -172,17 +171,34 @@ test('a Scenario without such Roles says so', () => {
 
 const kpiLabels = (root) => dom.find(root, (el) => el.attrs.class === 'kpi').map((kpi) => dom.textOf(kpi.children[1]));
 
-test('the figures are one row: FTE share, students, % per student, Undervisere, % per Underviser, overhead, Studieplaner, and the contacts\' FTE share last', () => {
+test('the figures are one row: FTE share, students, % per student, Undervisere, % per Underviser, overhead, Studieplaner', () => {
   const groups = dom.find(renderRoles(calls().ctx), (el) => el.attrs.class === 'kpis');
   assert.deepEqual(groups.map(kpiLabels), [
-    ['FTE share', 'students', '% per student', 'Undervisere', '% per Underviser', 'comm. overhead', '% per unit of overhead', 'Studieplaner', 'Fagkontakt + Programkontakt FTE share'],
+    ['FTE share', 'students', '% per student', 'Undervisere', '% per Underviser', 'comm. overhead', '% per unit of overhead', 'Studieplaner'],
   ]);
   const info = (kpi) => dom.find(kpi, (el) => el.attrs.class === 'info')[0];
   const kpis = dom.find(groups[0], (el) => el.attrs.class === 'kpi');
-  assert.match(info(kpis[1]).attrs['data-note'], /students of every Programme this Role is Responsible for, added up/);
+  assert.match(info(kpis[1]).attrs['data-note'], /students of every Programme this Role is Responsible for \(for a Fagkontakt: of the Studieledere it Advises\), each Programme once, added up/);
   assert.equal(info(kpis[1]).attrs['aria-label'], info(kpis[1]).attrs['data-note']);
   assert.equal(info(kpis[0]), undefined);
   assert.match(info(kpis[5]).attrs['data-note'], /A Studieleder that deals with a Fagkontakt leaves its Undervisere out/);
   assert.match(info(kpis[7]).attrs['data-note'], /Variants of each Programme/);
-  assert.match(info(kpis.at(-1)).attrs['data-note'], /Fagkontakt and Programkontakt Roles Responsible for this Studieleder's Programmes, added up, each counted once/);
+});
+
+test("a Fagkontakt's sheet lists the Programmes of the Studieledere it advises, with their students, and offers no remove", () => {
+  const table = dom.find(renderRoles(calls({ sheet: 'fk' }).ctx), (el) => el.tag === 'table')[0];
+  const rows = dom.find(table, (el) => el.tag === 'tbody')[0].children;
+  assert.equal(rows.length, 3); // Jazz, the Programme group Komposisjon, Komposisjon BA
+  assert.ok(cell(table, 'p-jazz:students'));
+  assert.ok(cell(table, 'p-ba:students'));
+  assert.deepEqual(buttons(table), []);
+});
+
+test("on a Fagkontakt's sheet a Programme's i names the Studieleder it is served through, not a Responsible for; without one the sheet says so", () => {
+  const table = dom.find(renderRoles(calls({ sheet: 'fk' }).ctx), (el) => el.tag === 'table')[0];
+  const notes = dom.find(table, (el) => el.attrs.class === 'info').map((el) => el.attrs['data-note']);
+  assert.deepEqual(notes, ['Through Studieleder Studieleder A, whom it Advises', 'Through Studieleder Studieleder A, whom it Advises']);
+  const s = scenario();
+  s.relationships = s.relationships.filter((r) => r.from !== 'fk');
+  assert.match(dom.textOf(renderRoles(calls({ sheet: 'fk' }, { scenario: s }).ctx)), /Advises no Studieleder, so serves no Programmes\./);
 });

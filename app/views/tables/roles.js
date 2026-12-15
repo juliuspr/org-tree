@@ -10,11 +10,10 @@
 // share, Undervisere and students are editable; "remove" on a Programme
 // removes only this Node's Responsible for to it.
 import { h } from '../../dom.js';
-import { bodySheet, nodeLabel, removeResponsibleFor, roleSheet, sheetList, STUDIELEDER } from '../../model/index.js';
+import { bodySheet, FAGKONTAKT, isResourceRole, nodeLabel, removeResponsibleFor, roleSheet, sheetList, STUDIELEDER } from '../../model/index.js';
 import { typeTagAttrs } from '../../render/type-tone.js';
-import { scenarioHash } from '../../route.js';
 import { t } from '../../strings.js';
-import { countCell, fteCell, nameCell } from './cells.js';
+import { countCell, fteCell, nameCell, sheetLink } from './cells.js';
 import { deltaMarker } from './delta.js';
 import { figure, percent } from './format.js';
 
@@ -51,12 +50,6 @@ function kindedName(scenario, node) {
 
 /** A small "i" whose `note` shows in a tooltip drawn by the page (Orca's browser does not show `title` tooltips). */
 const info = (note) => h('span', { class: 'info', 'data-note': note, 'aria-label': note, tabindex: 0 }, 'i');
-
-/** The link to the Sheet of `node`, a resource Role or a Body. */
-function sheetLink(ctx, node, text = node.name) {
-  const { view: _view, role: _role, sheet: _sheet, ...others } = ctx.params ?? {};
-  return h('a', { class: 'link', href: scenarioHash(ctx.scenarioId, 'tables', { ...others, view: 'roles', sheet: node.id }), title: t('tables.roles.goTo', { name: node.name }) }, text);
-}
 
 /** A figure with its label; `note`, when given, explains it on an "i" beside the label. */
 const kpi = (label, content, note = null) => h('div', { class: 'kpi' }, h('b', {}, content), h('span', {}, label), note && info(note));
@@ -125,7 +118,6 @@ function sheetOf(ctx, sheet) {
       kpi(label('overhead'), [figures.overhead, deltaMarker(ctx, role.id, 'overhead')], t('tables.roles.overheadTitle')),
       kpi(label('perOverhead'), figure(figures.perOverhead)),
       role.roleType === STUDIELEDER && kpi(label('studieplaner'), figures.studieplaner, t('tables.roles.studieplanerTitle')),
-      role.roleType === STUDIELEDER && kpi(label('contactFte'), percent(figures.contactFte), t('tables.roles.contactFteTitle')),
     ),
     programmes(ctx, role, rows),
     counterparts(ctx, role, sheet.counterparts),
@@ -159,7 +151,7 @@ function bodySheetOf(ctx, { body, figures, members, rows, counterparts: categori
 
 // `role` is the Role or Body whose Sheet it is.
 function programmes(ctx, role, rows) {
-  if (rows.length === 0) return h('p', { class: 'muted' }, t('tables.roles.noProgrammes'));
+  if (rows.length === 0) return h('p', { class: 'muted' }, t(role.roleType === FAGKONTAKT ? 'tables.roles.noStudieledere' : 'tables.roles.noProgrammes'));
   return h(
     'table',
     { class: 't programmes' },
@@ -179,7 +171,7 @@ function programmeRow(ctx, role, row) {
       {},
       group
         ? h('b', {}, nodeLabel(ctx.scenario, target))
-        : h('div', { class: `tagrow${row.group ? ' in-group' : ''}` }, h('span', typeTagAttrs(ctx.scenario, target, 'tag'), target.programmeType), nameCell(ctx, target), row.group && row.relationship === null && info(t('programmeGroup.inChargeThrough', { name: kindedName(ctx.scenario, role), group: row.group.name }))),
+        : h('div', { class: `tagrow${row.group ? ' in-group' : ''}` }, h('span', typeTagAttrs(ctx.scenario, target, 'tag'), target.programmeType), nameCell(ctx, target), throughNote(ctx, role, row)),
     ),
     h('td', { class: 'n' }, group ? h('b', {}, row.students) : [countCell(ctx, target, 'students', t('tables.studentsOf', { name: target.name })), deltaMarker(ctx, target.id, 'students')]),
     h(
@@ -189,6 +181,13 @@ function programmeRow(ctx, role, row) {
     ),
     h('td', {}, removeButton(ctx, role, target, row.relationship)),
   );
+}
+
+// A Fagkontakt's row comes through a Studieleder it Advises (ADR 0006); any
+// other Role's or Body's row without its own Responsible for, through the Programme group.
+function throughNote(ctx, role, row) {
+  if (row.through) return info(t('tables.roles.servedThrough', { name: kindedName(ctx.scenario, row.through) }));
+  return row.group && row.relationship === null && info(t('programmeGroup.inChargeThrough', { name: kindedName(ctx.scenario, role), group: row.group.name }));
 }
 
 // A Programme that is Responsible for only through its Programme group has no
@@ -229,7 +228,7 @@ function counterparts(ctx, role, categories) {
           'ul',
           {},
           items.map(({ node, connections, hasSheet }) =>
-            h('li', {}, hasSheet ? sheetLink(ctx, node) : node.name, ' ', info([...new Set(connections.map((c) => connectionText(ctx.scenario, role, c)))].join('; '))),
+            h('li', {}, hasSheet ? sheetLink(ctx, node) : node.name, isResourceRole(node) && [' ', percent(node.fte ?? 0)], ' ', info([...new Set(connections.map((c) => connectionText(ctx.scenario, role, c)))].join('; '))),
           ),
         ),
       ),

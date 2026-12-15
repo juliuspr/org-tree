@@ -79,8 +79,8 @@ test('a row has its students, its Programme group, and the other contacts of the
   const rows = roleSheet(scenario(), 'sl1').rows;
   assert.deepEqual(rows.map((row) => row.students), [5, 16, 10, 6]);
   assert.deepEqual(rows.map((row) => row.group?.id ?? null), [null, 'g', 'g', 'g']);
-  assert.deepEqual(rows[0].contacts.map((c) => c.id), ['fk', 'pk']);
-  assert.deepEqual(rows[2].contacts.map((c) => c.id), ['fk']);
+  assert.deepEqual(rows[0].contacts.map((c) => c.id), ['pk']); // a Fagkontakt Responsible for it is not a Contact
+  assert.deepEqual(rows[2].contacts, []);
   assert.equal(rows[1].contacts, undefined); // a Programme group row has no contacts of its own
 });
 
@@ -108,10 +108,50 @@ test('a Programme Responsible for directly is listed under its Programme group\'
   ]);
 });
 
-test('a Fagkontakt sheet lists the Programmes it is Responsible for and leaves itself out of their contacts', () => {
-  const rows = roleSheet(scenario(), 'fk').rows;
-  assert.deepEqual(rows.map(describe), [['programme', 'p-ba', 'r4'], ['programme', 'p-jazz', 'r5']]);
-  assert.deepEqual(rows[1].contacts.map((c) => c.id), ['pk']);
+// ADR 0006: a Fagkontakt Advises the Studieledere it serves.
+const advising = () => {
+  const s = scenario();
+  s.nodes.push(
+    { id: 'sl2', kind: 'role', name: 'Studieleder B', roleType: 'Studieleder', fte: 0.4 },
+    { id: 'p-folk', kind: 'programme', name: 'Folkemusikk', programmeType: 'BA', students: 7 },
+  );
+  s.relationships = [
+    ...s.relationships.filter((r) => r.from !== 'fk'),
+    { id: 'a1', type: 'advises', from: 'fk', to: 'sl1' },
+    { id: 'a2', type: 'advises', from: 'fk', to: 'p-ma' }, // to a Programme: does not count
+    { id: 'a3', type: 'advises', from: 'fk', to: 'rektor' }, // to a Role that is no Studieleder: does not count
+    { id: 'a4', type: 'advises', from: 'fk', to: 'sl2' },
+    { id: 'r9', type: 'responsible_for', from: 'sl2', to: 'p-folk' },
+    { id: 'r10', type: 'responsible_for', from: 'sl2', to: 'p-jazz' }, // also sl1's: counted once
+    { id: 'r11', type: 'advises', from: 'sl2', to: 'fk' }, // the other way: not a Studieleder it advises
+  ];
+  return s;
+};
+
+test("a Fagkontakt's Programmes are those of the Studieledere it advises, each once; its students and share per student follow", () => {
+  const { figures } = roleSheet(advising(), 'fk');
+  assert.deepEqual(figures.programmes.map((p) => p.id), ['p-jazz', 'p-ba', 'p-ma', 'p-folk']);
+  assert.equal(figures.students, 28); // 5 + 10 + 6 + 7, Jazz once
+  assert.ok(Math.abs(figures.perStudent - 10 / 28) < 1e-9);
+});
+
+test("a Fagkontakt's sheet shows those Programmes grouped as on the Studieleder's sheet, with no Responsible for of its own to remove", () => {
+  const rows = roleSheet(advising(), 'fk').rows;
+  assert.deepEqual(rows.map(describe), [
+    ['programme', 'p-jazz', null],
+    ['group', 'g', null],
+    ['programme', 'p-ba', null],
+    ['programme', 'p-ma', null],
+    ['programme', 'p-folk', null],
+  ]);
+  assert.deepEqual(rows[0].contacts.map((c) => c.id), ['pk']);
+});
+
+test("a Fagkontakt's counterparts are read from its own Relationships, not widened through the Programmes it serves", () => {
+  const s = advising();
+  const { figures } = roleSheet(s, 'fk');
+  assert.deepEqual(figures.counterparts.map((c) => c.node.id), ['sl1', 'p-ma', 'rektor', 'sl2']);
+  assert.equal(figures.overhead, 4);
 });
 
 test('the counterparts are grouped by category, in category order, each with how it connects', () => {
@@ -166,4 +206,9 @@ test('removing the Responsible for to a Programme group leaves the group and its
 
 test('removing what the Role is not Responsible for changes nothing', () => {
   assert.deepEqual(removeResponsibleFor(scenario(), 'sl1', 'p-ba').relationships, scenario().relationships);
+});
+
+test("each row of a Fagkontakt's sheet names the Studieleder it comes through", () => {
+  assert.deepEqual(roleSheet(advising(), 'fk').rows.map((row) => row.through.id), ['sl1', 'sl1', 'sl1', 'sl1', 'sl2']);
+  assert.equal(roleSheet(advising(), 'sl1').rows[0].through, undefined);
 });

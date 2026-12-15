@@ -9,18 +9,20 @@ import { startTestServer } from './helpers/server.js';
 
 const nodesFile = {
   bodyTypes: [],
-  roleTypes: ['Studieleder', 'Fagkontakt'],
+  roleTypes: ['Studieleder', 'Fagkontakt', 'Programkontakt'],
   programmeTypes: ['BA'],
   nodes: [
     { id: 'n-sl', kind: 'role', name: 'Studieleder Jazz', roleType: 'Studieleder', fte: 0.5 },
     { id: 'n-fk', kind: 'role', name: 'Fagkontakt Jazz', roleType: 'Fagkontakt', fte: 0.1 },
+    { id: 'n-pk', kind: 'role', name: 'Programkontakt Jazz', roleType: 'Programkontakt', fte: 0.1 },
     { id: 'n-p', kind: 'programme', name: 'Jazz', programmeType: 'BA', students: 10 },
   ],
 };
 const relationshipsFile = {
   relationships: [
     { id: 'r-1', type: 'responsible_for', from: 'n-sl', to: 'n-p' },
-    { id: 'r-2', type: 'responsible_for', from: 'n-fk', to: 'n-p' },
+    { id: 'r-2', type: 'advises', from: 'n-fk', to: 'n-sl' },
+    { id: 'r-3', type: 'responsible_for', from: 'n-pk', to: 'n-p' },
   ],
 };
 
@@ -49,7 +51,7 @@ test('Undervisere set in the load table are saved, and undone and redone; blank 
   await session.commit(updateNode(session.scenario, 'n-sl', { teachers: 3 }));
   assert.equal((await onDisk()).nodes.content.nodes[0].teachers, 3);
   assert.equal(loadRow().values.teachers, 3);
-  assert.equal(loadRow().values.overhead, 1); // the Fagkontakt; it deals with the Undervisere
+  assert.equal(loadRow().values.overhead, 2); // the Fagkontakt and the Programkontakt; the Fagkontakt deals with the Undervisere
   await session.undo();
   assert.equal('teachers' in (await onDisk()).nodes.content.nodes[0], false);
   await session.redo();
@@ -70,11 +72,11 @@ test('Undervisere that are not a whole number are refused and the Scenario goes 
 test('"remove" in the Role sheet saves a Scenario without that Responsible for only, and undo brings it back', async () => {
   await session.commit(removeResponsibleFor(session.scenario, 'n-sl', 'n-p'));
   const files = await onDisk();
-  assert.deepEqual(files.relationships.content.relationships.map((r) => r.id), ['r-2']);
+  assert.deepEqual(files.relationships.content.relationships.map((r) => r.id), ['r-2', 'r-3']);
   assert.deepEqual(files.nodes.content.nodes, nodesFile.nodes); // the Programme and the Roles stay
   assert.deepEqual(roleSheet(session.scenario, 'n-sl').rows, []);
-  assert.deepEqual(roleSheet(session.scenario, 'n-fk').rows.map((r) => r.programme.id), ['n-p']);
+  assert.deepEqual(roleSheet(session.scenario, 'n-pk').rows.map((r) => r.programme.id), ['n-p']);
   await session.undo();
-  assert.deepEqual((await onDisk()).relationships.content.relationships.map((r) => r.id), ['r-1', 'r-2']);
+  assert.deepEqual((await onDisk()).relationships.content.relationships.map((r) => r.id), ['r-1', 'r-2', 'r-3']);
   assert.deepEqual(notices, []);
 });

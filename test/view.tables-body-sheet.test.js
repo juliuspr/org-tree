@@ -6,11 +6,11 @@ import { renderRoles } from '../app/views/tables/roles.js';
 
 const scenario = () => ({
   bodyTypes: ['Programutvalg', 'Styre'],
-  roleTypes: ['Studieleder', 'Fagkontakt'],
+  roleTypes: ['Studieleder', 'Programkontakt'],
   programmeTypes: ['BA', 'MA'],
   nodes: [
     { id: 'sl1', kind: 'role', name: 'Komposisjon', roleType: 'Studieleder', fte: 0.5 },
-    { id: 'fk', kind: 'role', name: 'Fagkontakt X', roleType: 'Fagkontakt', fte: 0.1 },
+    { id: 'pk', kind: 'role', name: 'Programkontakt X', roleType: 'Programkontakt', fte: 0.1 },
     { id: 'stud', kind: 'role', name: 'Studentrepresentant' },
     { id: 'pu', kind: 'body', name: 'PU Komposisjon', bodyType: 'Programutvalg' },
     { id: 'styre', kind: 'body', name: 'Styret', bodyType: 'Styre' },
@@ -22,7 +22,7 @@ const scenario = () => ({
     { id: 'm1', type: 'membership', from: 'sl1', to: 'pu', function: 'leader' },
     { id: 'm2', type: 'membership', from: 'stud', to: 'pu' },
     { id: 'r1', type: 'responsible_for', from: 'pu', to: 'g' },
-    { id: 'r2', type: 'responsible_for', from: 'fk', to: 'p-ba' },
+    { id: 'r2', type: 'responsible_for', from: 'pk', to: 'p-ba' },
     { id: 'r3', type: 'appoints', from: 'styre', to: 'pu' },
   ],
   signals: [],
@@ -82,7 +82,7 @@ test('the Programmes table lists the Programme group above its Programmes, with 
   const rows = dom.find(table, (el) => el.tag === 'tbody')[0].children;
   assert.equal(rows.length, 3);
   assert.ok(cell(table, 'p-ba:students'));
-  assert.deepEqual(links(rows[1]), [['Fagkontakt X', '#/scenario/now/tables?view=roles&sheet=fk']]);
+  assert.deepEqual(links(rows[1]), [['Programkontakt X', '#/scenario/now/tables?view=roles&sheet=pk']]);
   const info = dom.find(rows[1], (el) => el.attrs.class === 'info')[0];
   assert.equal(info.attrs['data-note'], 'Body PU Komposisjon (Programutvalg) is Responsible for it, through the Programme group Komposisjon');
 });
@@ -90,7 +90,7 @@ test('the Programmes table lists the Programme group above its Programmes, with 
 test('Deals with leaves out the members, and links the Bodies and resource Roles', () => {
   const who = byClass(renderRoles(ctxFor('pu')), 'who');
   assert.doesNotMatch(dom.textOf(who), /Studentrepresentant|Studieleder/);
-  assert.deepEqual(links(who), [['Fagkontakt X', '#/scenario/now/tables?view=roles&sheet=fk'], ['Styret', '#/scenario/now/tables?view=roles&sheet=styre']]);
+  assert.deepEqual(links(who), [['Programkontakt X', '#/scenario/now/tables?view=roles&sheet=pk'], ['Styret', '#/scenario/now/tables?view=roles&sheet=styre']]);
 });
 
 test('a Body with no members and no Programmes says so', () => {

@@ -13,6 +13,9 @@ const scenario = () => ({
     { id: 'sl-b', kind: 'role', name: 'Studieleder B', roleType: 'Studieleder', fte: 0.25 },
     { id: 'fk', kind: 'role', name: 'Fagkontakt X', roleType: 'Fagkontakt', fte: 0.1 },
     { id: 'pk', kind: 'role', name: 'Programkontakt Y', roleType: 'Programkontakt', fte: 0.2 },
+    { id: 'fk-both', kind: 'role', name: 'Fagkontakt Z', roleType: 'Fagkontakt', fte: 0.05 },
+    { id: 'fk-programme', kind: 'role', name: 'Fagkontakt P', roleType: 'Fagkontakt', fte: 0.01 },
+    { id: 'fk-alone', kind: 'role', name: 'Fagkontakt Q', roleType: 'Fagkontakt', fte: 0.02 },
     { id: 'pu', kind: 'body', name: 'PU A', bodyType: 'Programutvalg' },
     { id: 'g', kind: 'programme_group', name: 'Komposisjon' },
     { id: 'p-ba', kind: 'programme', name: 'Komposisjon', programmeType: 'BA', group: 'g', students: 10 },
@@ -25,7 +28,14 @@ const scenario = () => ({
     { id: 'r1', type: 'responsible_for', from: 'sl-a', to: 'g' },
     { id: 'r2', type: 'responsible_for', from: 'pu', to: 'g' },
     { id: 'r3', type: 'responsible_for', from: 'sl-a', to: 'p-solo' },
-    { id: 'r4', type: 'responsible_for', from: 'fk', to: 'p-solo' },
+    { id: 'r4', type: 'advises', from: 'fk', to: 'sl-a' },
+    { id: 'a1', type: 'advises', from: 'fk-both', to: 'sl-b' },
+    { id: 'a2', type: 'advises', from: 'fk-both', to: 'sl-a' },
+    { id: 'a3', type: 'advises', from: 'fk-both', to: 'sl-a' }, // twice: listed once
+    { id: 'a4', type: 'advises', from: 'fk-programme', to: 'p-solo' }, // to a Programme: not listed
+    { id: 'a5', type: 'advises', from: 'fk-programme', to: 'g' }, // to a Programme group: not listed
+    { id: 'a6', type: 'advises', from: 'fk-programme', to: 'pk' }, // to a Role that is no Studieleder: not listed
+    { id: 'a7', type: 'advises', from: 'sl-b', to: 'fk' }, // the other way: not listed under sl-b
     { id: 'r5', type: 'responsible_for', from: 'pk', to: 'p-ba' },
     { id: 'r6', type: 'responsible_for', from: 'sl-b', to: 'p-b' },
   ],
@@ -65,12 +75,12 @@ test('a grouped Programme shows its Studieleder and Programutvalg "via" the grou
   assert.equal(groupRow.programutvalg.id, 'pu');
 });
 
-test('a Programme lists the Fagkontakt and Programkontakt Responsible for it, directly or through its group', () => {
+test('a Programme lists the Programkontakt Responsible for it, directly or through its group; a Fagkontakt is not a Contact', () => {
   const [a] = programmeLedger(scenario()).sections;
   const [, ba, ma, solo] = a.rows;
   assert.deepEqual(ba.contacts.map((c) => c.id), ['pk']);
   assert.deepEqual(ma.contacts, []);
-  assert.deepEqual(solo.contacts.map((c) => c.id), ['fk']);
+  assert.deepEqual(solo.contacts, []);
 });
 
 test('students sum up per group and per Studieleder; a missing count is 0', () => {
@@ -81,28 +91,30 @@ test('students sum up per group and per Studieleder; a missing count is 0', () =
   assert.equal(none.students, 3);
 });
 
-test("a Studieleder's FTE share, contacts' FTE share, their sum and the share per student", () => {
+test("a Studieleder's FTE share and share per student; a section has no contacts' sum and no total (ADR 0006)", () => {
   const [a, b] = programmeLedger(scenario()).sections;
   assert.equal(a.fte, 0.5);
-  assert.ok(Math.abs(a.contactFte - 0.3) < 1e-9);
-  assert.ok(Math.abs(a.total - 0.8) < 1e-9);
   assert.ok(Math.abs(a.perStudent - (0.5 * 100) / 35) < 1e-9);
   assert.equal(b.perStudent, null); // no students
+  for (const key of ['contactFte', 'total']) assert.ok(!(key in a), key);
 });
 
-test('a contact serving several Programmes of a Studieleder counts once in the sum', () => {
+test('each section lists the Fagkontakter that Advise its Studieleder, each once, in Relationship order; one advising two Studieledere is in both', () => {
+  const [a, b, none] = programmeLedger(scenario()).sections;
+  assert.deepEqual(a.fagkontakter.map((f) => f.id), ['fk', 'fk-both']);
+  assert.deepEqual(b.fagkontakter.map((f) => f.id), ['fk-both']);
+  assert.deepEqual(none.fagkontakter, []); // the section without a Studieleder has none
+});
+
+test('the totals: students, and the FTE share of the Studieledere, the Fagkontakter and the Programkontakter apart, each Role once; no combined total', () => {
   const s = scenario();
-  s.relationships.push({ id: 'r7', type: 'responsible_for', from: 'fk', to: 'p-ba' });
-  const [a] = programmeLedger(s).sections;
-  assert.ok(Math.abs(a.contactFte - 0.3) < 1e-9); // fk 0.1 + pk 0.2, though fk is on two Programmes
-});
-
-test('the totals cover every Programme and every Studieleder', () => {
-  const { totals } = programmeLedger(scenario());
+  s.relationships.push({ id: 'r7', type: 'responsible_for', from: 'pk', to: 'p-solo' }); // pk on two Programmes: once
+  const { totals } = programmeLedger(s);
   assert.equal(totals.students, 38);
   assert.equal(totals.fte, 0.75);
-  assert.ok(Math.abs(totals.contactFte - 0.3) < 1e-9);
-  assert.ok(Math.abs(totals.total - 1.05) < 1e-9);
+  assert.ok(Math.abs(totals.fagkontaktFte - 0.18) < 1e-9); // every Fagkontakt once: 0.1 + 0.05 + 0.01 + 0.02, also those advising no Studieleder
+  assert.ok(Math.abs(totals.programkontaktFte - 0.2) < 1e-9);
+  assert.deepEqual(Object.keys(totals).sort(), ['fagkontaktFte', 'fte', 'programkontaktFte', 'students']);
 });
 
 test('a Studieleder with no Programmes still has a section, with no rows', () => {

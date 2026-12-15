@@ -1,7 +1,7 @@
 // The figures of a resource Role, and the Studieleder load table built from
 // them: one row per Studieleder.
 import { categoryOf, counterpartsOf } from './counterparts.js';
-import { partiesOf, programmesOfRole, studieledere } from './parties.js';
+import { programmesServed, studieledere } from './parties.js';
 import { variantsOf } from '../variants.js';
 import { FAGKONTAKT, LOAD_CATEGORY_ORDER, STUDIELEDER, hasTeachers } from './constants.js';
 
@@ -9,11 +9,13 @@ const sum = (items, value) => items.reduce((total, item) => total + value(item),
 
 /**
  * What a Role carries, counted through Programme groups:
- *   programmes     the Programmes it is Responsible for
+ *   programmes     the Programmes it is Responsible for; for a Fagkontakt, those of the
+ *                  Studieledere it Advises (see programmesServed)
  *   students       their students
  *   fte            its FTE share (0 without one)
  *   perStudent     its FTE share in percentage points per student (null without students)
- *   counterparts   the Nodes it deals with (see counterpartsOf)
+ *   counterparts   the Nodes it deals with (see counterpartsOf; a Fagkontakt's are not
+ *                  widened through the Programmes it serves)
  *   counts         how many counterparts there are of each category
  *   studieplaner   the Variants of the Programmes it is Responsible for, 1 for a Programme without any
  *   teachers       its Undervisere, counted only on Roles that have them (hasTeachers)
@@ -21,11 +23,10 @@ const sum = (items, value) => items.reduce((total, item) => total + value(item),
  *   overhead       communication overhead: counterparts plus Undervisere, except for a
  *                  Studieleder that deals with a Fagkontakt (the Fagkontakt deals with them)
  *   perOverhead    its FTE share in percentage points per unit of overhead (null without overhead)
- *   contactFte     for a Studieleder, the FTE share of the contacts of its Programmes, each once; 0 for others
- *   total          fte + contactFte
+ * A Fagkontakt's FTE share is shared between Studieledere, so it is not added to theirs (ADR 0006).
  */
 export function roleFigures(scenario, role) {
-  const programmes = programmesOfRole(scenario, role.id);
+  const programmes = programmesServed(scenario, role);
   const students = sum(programmes, (p) => p.students ?? 0);
   const fte = role.fte ?? 0;
   const counterparts = counterpartsOf(scenario, role.id);
@@ -34,8 +35,6 @@ export function roleFigures(scenario, role) {
   const teachers = hasTeachers(role) ? (role.teachers ?? 0) : 0;
   const viaFagkontakt = role.roleType === STUDIELEDER && (counts[FAGKONTAKT] ?? 0) > 0;
   const overhead = counterparts.length + (viaFagkontakt ? 0 : teachers);
-  const contacts = role.roleType === STUDIELEDER ? [...new Map(programmes.flatMap((p) => partiesOf(scenario, p.id).contacts).map((c) => [c.id, c])).values()] : [];
-  const contactFte = sum(contacts, (c) => c.fte ?? 0);
   return {
     programmes,
     students,
@@ -48,8 +47,6 @@ export function roleFigures(scenario, role) {
     perTeacher: teachers > 0 ? (fte * 100) / teachers : null,
     overhead,
     perOverhead: overhead > 0 ? (fte * 100) / overhead : null,
-    contactFte,
-    total: fte + contactFte,
   };
 }
 

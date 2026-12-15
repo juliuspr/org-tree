@@ -6,14 +6,15 @@ import { installFakeDom } from './helpers/fake-dom.js';
 import { h } from '../app/dom.js';
 import { renderLedger } from '../app/views/tables/ledger.js';
 import { showTables } from '../app/views/tables/tables-view.js';
+import { gapsNote } from '../app/views/tables/gaps-note.js';
 
 const scenario = () => ({
   bodyTypes: ['Programutvalg'],
-  roleTypes: ['Studieleder', 'Fagkontakt'],
+  roleTypes: ['Studieleder', 'Programkontakt'],
   programmeTypes: ['BA', 'MA'],
   nodes: [
     { id: 'sl', kind: 'role', name: 'Studieleder A', roleType: 'Studieleder', fte: 0.5 },
-    { id: 'fk', kind: 'role', name: 'Fagkontakt X', roleType: 'Fagkontakt', fte: 0.1 },
+    { id: 'pk', kind: 'role', name: 'Programkontakt X', roleType: 'Programkontakt', fte: 0.1 },
     { id: 'g', kind: 'programme_group', name: 'Komposisjon' },
     { id: 'p-ba', kind: 'programme', name: 'Komposisjon', programmeType: 'BA', group: 'g', students: 10 },
     { id: 'p-solo', kind: 'programme', name: 'Jazz', programmeType: 'BA', students: 5 },
@@ -21,8 +22,8 @@ const scenario = () => ({
   relationships: [
     { id: 'r1', type: 'responsible_for', from: 'sl', to: 'g' },
     { id: 'r2', type: 'responsible_for', from: 'sl', to: 'p-solo' },
-    { id: 'r3', type: 'responsible_for', from: 'fk', to: 'p-solo' },
-    { id: 'r4', type: 'responsible_for', from: 'fk', to: 'p-ba' },
+    { id: 'r3', type: 'responsible_for', from: 'pk', to: 'p-solo' },
+    { id: 'r4', type: 'responsible_for', from: 'pk', to: 'p-ba' },
   ],
   signals: [],
 });
@@ -40,6 +41,7 @@ const calls = () => {
     log,
     ctx: {
       scenario: scenario(),
+      scenarioId: 'now',
       editable: true,
       update: (...a) => log.updates.push(a),
       setResponsible: (...a) => {
@@ -60,11 +62,18 @@ test('the ledger body holds table rows, and no stray text from arrays or nothing
   assert.doesNotMatch(dom.textOf(table), /\[object|null|undefined/);
 });
 
-test('a contact shown on two Programmes has an input key of its own in each row', () => {
+const links = (root) => dom.find(root, (el) => el.tag === 'a').map((a) => [dom.textOf(a), a.attrs.href]);
+
+test('a contact on a Programme row is a link to its Role sheet and its FTE share as text, not an input', () => {
   const { ctx } = calls();
-  const keys = dom.find(renderLedger(ctx), (el) => el.dataset.cell?.endsWith('fk:fte')).map((el) => el.dataset.cell);
-  assert.equal(keys.length, 2);
-  assert.equal(new Set(keys).size, 2);
+  const table = renderLedger(ctx);
+  assert.equal(dom.find(table, (el) => el.dataset.cell?.endsWith('pk:fte')).length, 0);
+  const contactCells = dom.find(table, (el) => el.tag === 'td' && dom.find(el, (a) => a.tag === 'a' && a.attrs.href?.endsWith('sheet=pk')).length > 0);
+  assert.equal(contactCells.length, 2); // Komposisjon BA and Jazz
+  for (const td of contactCells) {
+    assert.deepEqual(links(td), [['Programkontakt X', '#/scenario/now/tables?view=roles&sheet=pk']]);
+    assert.match(dom.textOf(td), /^Programkontakt X\s+10 %$/);
+  }
 });
 
 test('a typed students value is saved; blank clears it; a refused or unreadable value is put back', () => {
@@ -164,12 +173,12 @@ test('the Programme and Role type tags take the type colours of the canvas', () 
   );
 });
 
-test('the Studieleder cell reads "Role Studieleder <name>", the name still editable', () => {
+test('the Studieleder cell reads "Role Studieleder <name>", the name a link to its Role sheet, not an input', () => {
   const { ctx } = calls();
   const [cell] = dom.find(renderLedger(ctx), (el) => el.attrs.class === 'tagrow' && dom.find(el, (c) => c.attrs.class === 'tag role').length > 0);
   assert.equal(dom.find(cell, (el) => (el.attrs.class ?? '').split(' ').includes('role-type')).map((el) => dom.textOf(el)).join(), 'Studieleder');
-  const [input] = dom.find(cell, (el) => el.tag === 'input');
-  assert.equal(input.attrs.value, 'Studieleder A');
+  assert.deepEqual(dom.find(cell, (el) => el.tag === 'input'), []);
+  assert.deepEqual(links(cell), [['Studieleder A', '#/scenario/now/tables?view=roles&sheet=sl']]);
 });
 
 test('read-only: the ledger has no inputs', () => {
@@ -383,4 +392,82 @@ test('a Programme group row shows no student total of its own; the section sum h
   const [tbody] = dom.find(renderLedger(ctx), (el) => el.tag === 'tbody');
   const [groupRow] = tbody.children; // Studieleder A: the Komposisjon group row first
   assert.equal(dom.textOf(groupRow.children[1]), '');
+});
+
+test('the gaps note warns about a Fagkontakt that is Responsible for something, and says "No gaps" only without one', () => {
+  const complete = scenario();
+  assert.match(dom.textOf(gapsNote(complete)), /^No gaps: .*no Fagkontakt is Responsible for anything/);
+  const s = scenario();
+  s.nodes.push({ id: 'fk', kind: 'role', name: 'Fagkontakt X', roleType: 'Fagkontakt', fte: 0.1 });
+  s.relationships.push({ id: 'r9', type: 'responsible_for', from: 'fk', to: 'p-solo' });
+  const text = dom.textOf(gapsNote(s));
+  assert.doesNotMatch(text, /No gaps/);
+  assert.match(text, /1 Fagkontakt is Responsible for something: it should Advise its Studieledere instead/);
+  assert.match(text, /Fagkontakt X/);
+});
+
+// ADR 0006: a Fagkontakt Advises Studieledere; the ledger lists it per section and does not sum it.
+const advised = () => {
+  const s = scenario();
+  s.roleTypes = ['Studieleder', 'Programkontakt', 'Fagkontakt'];
+  s.nodes.push(
+    { id: 'fk', kind: 'role', name: 'Fagkontakt Messing', roleType: 'Fagkontakt', fte: 0.1 },
+    { id: 'sl2', kind: 'role', name: 'Studieleder B', roleType: 'Studieleder', fte: 0.25 },
+    { id: 'p-x', kind: 'programme', name: 'Dirigering', programmeType: 'MA', students: 2 },
+  );
+  s.relationships.push(
+    { id: 'a1', type: 'advises', from: 'fk', to: 'sl' },
+    { id: 'a2', type: 'advises', from: 'fk', to: 'sl2' },
+    { id: 'r9', type: 'responsible_for', from: 'sl2', to: 'p-x' },
+  );
+  return s;
+};
+const enclosingTd = (root, el) => dom.find(root, (td) => td.tag === 'td' && dom.find(td, (x) => x === el).length > 0)[0];
+
+test("a Fagkontakt that advises a Studieleder is in that section's one Fagkontakt cell, merged across its rows: a link to its Role sheet and its FTE share as text", () => {
+  const { ctx } = calls();
+  ctx.scenario = advised();
+  const table = renderLedger(ctx);
+  assert.equal(dom.find(table, (el) => el.dataset.cell?.endsWith('fk:fte')).length, 0);
+  const cells = dom.find(table, (el) => el.tag === 'td' && dom.find(el, (a) => a.tag === 'a' && a.attrs.href?.endsWith('sheet=fk')).length > 0);
+  assert.deepEqual(cells.map((td) => td.attrs.rowspan), ['3', '1']); // the group row, Komposisjon BA, Jazz; then Dirigering
+  for (const td of cells) {
+    assert.deepEqual(links(td), [['Fagkontakt Messing', '#/scenario/now/tables?view=roles&sheet=fk']]);
+    assert.match(dom.textOf(td), /^Fagkontakt Messing\s+10 %$/);
+  }
+});
+
+test('the Fagkontakter and Programkontakt columns are lists of names, aligned left like text, not right like figures', () => {
+  const { ctx } = calls();
+  ctx.scenario = advised();
+  const table = renderLedger(ctx);
+  const cells = dom.find(table, (el) => el.tag === 'td' && dom.find(el, (a) => a.tag === 'a' && /sheet=(fk|pk)$/.test(a.attrs.href ?? '')).length > 0);
+  assert.equal(cells.length, 4); // Fagkontakt in two sections, Programkontakt on two Programmes
+  for (const td of cells) assert.ok(!(td.attrs.class ?? '').split(' ').includes('n'), td.attrs.class);
+  const heads = dom.find(table, (el) => el.tag === 'th').filter((th) => /Fagkontakter|Programkontakt/.test(dom.textOf(th)));
+  assert.equal(heads.length, 2);
+  for (const th of heads) assert.ok(!(th.attrs.class ?? '').split(' ').includes('n'), th.attrs.class);
+});
+
+test('the ledger has no Sum column; the sums row has the Studieledere, Fagkontakter and Programkontakter apart', () => {
+  const { ctx } = calls();
+  ctx.scenario = advised();
+  const table = renderLedger(ctx);
+  const heads = dom.find(table, (el) => el.tag === 'th').map((th) => dom.textOf(th));
+  assert.ok(!heads.includes('Sum'), heads.join(' | '));
+  assert.ok(heads.includes('Fagkontakter, shared: listed, not summed'), heads.join(' | '));
+  assert.ok(heads.includes('Programkontakt'), heads.join(' | '));
+  const [foot] = dom.find(table, (el) => el.tag === 'tfoot');
+  const sums = foot.children[0].children.map((td) => dom.textOf(td));
+  assert.equal(sums.length, heads.length);
+  const at = (head) => sums[heads.indexOf(head)];
+  assert.equal(at('Students'), '17');
+  assert.equal(at('FTE share'), '75 %');
+  assert.equal(at('Fagkontakter, shared: listed, not summed'), '10 %');
+  assert.equal(at('Programkontakt'), '10 %');
+});
+
+test("the ledger's note says that Fagkontakter are shared, listed per Studieleder and not summed", () => {
+  const { ctx } = calls();
+  assert.match(dom.textOf(renderLedger(ctx)), /A Fagkontakt is shared: it is listed under each Studieleder it Advises, and its FTE share is not added to any section/);
 });

@@ -741,6 +741,9 @@ table.t { border-collapse: collapse; background: var(--panel); font-size: 0.85re
 .t td.n { white-space: nowrap; }
 .t tfoot td { font-weight: 700; background: #eef0f2; }
 .t tr.sub td { background: #f7f8f9; }
+/* A heading row (a Programme group, a lone Programme) is as low as its content: a fixed height makes the
+   browser give the height of a tall merged cell beside it to the Programme rows below instead. */
+.t tbody tr.sub { height: 1px; }
 /* The first row of a Studieleder's section in the ledger: a heavier rule sets the sections apart. */
 .t tbody tr.section-start td { border-top: 2px solid #8a9199; }
 .t td.name { min-width: 15rem; }
