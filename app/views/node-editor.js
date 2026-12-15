@@ -9,7 +9,7 @@
 // Every change goes through the Scenario session, which saves it at once.
 // Only wired when the page is not read-only.
 import { h } from '../dom.js';
-import { NODE_KINDS, TYPE_LISTS, addNode, hasTeachers, addNodeType, groupProgrammes, isProgrammeOrGroup, nodeLabel, pinNode, removalEffects, removeNode, typeListOf, updateNode } from '../model/index.js';
+import { NODE_KINDS, TYPE_LISTS, addNode, hasTeachers, addNodeType, groupProgrammes, isProgrammeOrGroup, nodeLabel, nodesOfSameType, pinNode, removalEffects, removeNode, setTypeDocument, typeDocumentOf, typeListOf, updateNode } from '../model/index.js';
 import { toggleInSelection } from '../selection.js';
 import { t } from '../strings.js';
 import { layoutScenario } from '../render/layout.js';
@@ -147,6 +147,11 @@ export function createNodeEditor({ session, svg, toolbarHost, panelHost, countHo
           const withType = addNodeType(session.scenario, node.kind, value);
           session.commit(updateNode(withType, selectedId, { [TYPE_LISTS[node.kind].typeField]: value }));
         },
+        // Set the Job description or Mandate of this Node's type, which every Node of the type shares.
+        changeTypeDocument: (doc) => {
+          const type = session.scenario.nodes.find((n) => n.id === selectedId)?.[TYPE_LISTS[node.kind].typeField];
+          if (type) session.commit(setTypeDocument(session.scenario, node.kind, type, doc));
+        },
         remove: () => remove(selectedId),
         close: () => select(null),
       });
@@ -263,8 +268,9 @@ let nextPanel = 0;
  */
 function nodePanel(node, scenario, actions) {
   const n = ++nextPanel;
-  const fields = []; // { input, read: (node) => value }
-  const collapsibles = []; // { sync, isEmpty: (node) => boolean }
+  const fields = []; // { input, read: (node, scenario) => value }
+  const syncs = []; // (node, scenario) => void, for what depends on more than one field
+  const collapsibles = []; // { sync, isEmpty: (node, scenario) => boolean }
   const optional = (label, content, isEmpty) => {
     const { element, sync } = collapsible(label, content);
     collapsibles.push({ sync, isEmpty });
@@ -304,8 +310,11 @@ function nodePanel(node, scenario, actions) {
     return field(t(`field.${name}`), input, (node) => node[name] ?? '', hint);
   };
 
-  // Job description or Mandate: text and/or link, saved together.
-  const documentFields = (name) => {
+  // The Job description or Mandate of a Node's type (see TYPE_LISTS): text and/or link, saved
+  // together for the type, so every Node of it shares them. Without a type there is nothing to
+  // write it for, and the section says so.
+  const typeDocumentFields = (kind) => {
+    const { documentField: name, typeField } = TYPE_LISTS[kind];
     const textInput = h('textarea', { name: `${name}-text`, rows: 4 });
     const urlInput = h('input', {
       name: `${name}-url`,
@@ -316,22 +325,33 @@ function nodePanel(node, scenario, actions) {
       autocapitalize: 'none',
       spellcheck: 'false',
     });
-    const save = () => actions.change({ [name]: { text: textInput.value, url: urlInput.value } });
+    const save = () => actions.changeTypeDocument({ text: textInput.value, url: urlInput.value });
     textInput.addEventListener('change', save);
     urlInput.addEventListener('change', save);
     const link = h('a', { target: '_blank', rel: 'noopener noreferrer' }, t('edit.openLink'));
-    fields.push({ input: link, read: (node) => node[name]?.url ?? '', link: true });
-    return optional(
+    const read = (key) => (node, scenario) => typeDocumentOf(scenario, node)?.[key] ?? '';
+    fields.push({ input: link, read: read('url'), link: true });
+    const shared = h('small', { class: 'hint' });
+    const noType = h('p', { class: 'hint' }, t(`document.needsType.${kind}`));
+    const section = optional(
       t(`field.${name}`),
       h(
         'fieldset',
         {},
         h('legend', {}, t(`field.${name}`)),
-        field(t('field.text'), textInput, (node) => node[name]?.text ?? ''),
-        field(t('field.url'), urlInput, (node) => node[name]?.url ?? '', link),
+        field(t('field.text'), textInput, read('text')),
+        field(t('field.url'), urlInput, read('url'), link),
+        shared,
       ),
-      (node) => !node[name]?.text && !node[name]?.url,
+      (node, scenario) => !typeDocumentOf(scenario, node),
     );
+    syncs.push((node, scenario) => {
+      const typed = Boolean(node[typeField]);
+      section.hidden = !typed;
+      noType.hidden = typed;
+      shared.textContent = typed ? t(`document.shared.${kind}`, { count: nodesOfSameType(scenario, node), type: node[typeField] }) : '';
+    });
+    return h('div', {}, section, noType);
   };
 
   // The type of a Node of kind `kind` (see TYPE_LISTS): pick one from the
@@ -395,9 +415,9 @@ function nodePanel(node, scenario, actions) {
       number('fte', 'any'),
       number('headcount', 1),
       number('teachers', 1, { when: hasTeachers }),
-      documentFields('jobDescription'),
+      typeDocumentFields('role'),
     ],
-    body: () => [typeFields('body'), documentFields('mandate')],
+    body: () => [typeFields('body'), typeDocumentFields('body')],
     programme: () => [typeFields('programme'), number('students', 1)],
     unit: () => [typeFields('unit')],
     variant: () => [programmeField()],
@@ -427,7 +447,7 @@ function nodePanel(node, scenario, actions) {
   function update(node, scenario) {
     for (const { input, read, options, choices, link, when, wrapper } of fields) {
       if (when) wrapper.hidden = !when(node);
-      const value = read(node);
+      const value = read(node, scenario);
       if (link) {
         input.hidden = value === '';
         input.href = value || '#';
@@ -450,7 +470,8 @@ function nodePanel(node, scenario, actions) {
       }
       if (input !== document.activeElement) input.value = value;
     }
-    for (const { sync, isEmpty } of collapsibles) sync(isEmpty(node));
+    for (const { sync, isEmpty } of collapsibles) sync(isEmpty(node, scenario));
+    for (const sync of syncs) sync(node, scenario);
   }
   update(node, scenario);
 

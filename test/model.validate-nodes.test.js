@@ -72,17 +72,3 @@ test("a Role's Position share (FTE) and Number of people are non-negative number
   assert.match(error.message, /Number of people is -2/);
 });
 
-test('a Job description or Mandate is { text, url } with string values', () => {
-  const role = (jobDescription) => scenario([{ id: 'r', kind: 'role', name: 'R', jobDescription }]);
-  const body = (mandate) =>
-    scenario([{ id: 'b', kind: 'body', name: 'B', bodyType: 'Komité', mandate }]);
-  assert.deepEqual(codes(role({ text: 'Does things' })), []);
-  assert.deepEqual(codes(role({ url: 'https://example.org/instruks.pdf' })), []);
-  assert.deepEqual(codes(body({ text: 'Decides', url: 'https://example.org' })), []);
-
-  assert.deepEqual(codes(role('Does things')), ['invalid-document']);
-  assert.deepEqual(codes(body({ text: 3 })), ['invalid-document']);
-  const [error] = validateScenario(body({ url: ['x'] }));
-  assert.deepEqual(error.params, { id: 'b', field: 'mandate' });
-  assert.match(error.message, /Mandate/);
-});

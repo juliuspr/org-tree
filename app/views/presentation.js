@@ -26,6 +26,7 @@ import {
 } from '../presentation-state.js';
 import { t } from '../strings.js';
 import { cancelPick } from './canvas-pick.js';
+import { hasTypeDocument, readTypeDocument } from './type-document-dialog.js';
 
 const PLAY_INTERVAL = 1600; // ms between Hops while playing
 const CLICK_SLOP = 4; // px the pointer may move and still count as a click
@@ -303,17 +304,14 @@ export function createPresentation({ svg, scenario, toolbarHost, panelHost, card
 
   function cardContent(node, current) {
     const row = (label, value) => value !== undefined && value !== null && value !== '' && [h('dt', {}, label), h('dd', {}, String(value))];
-    const documentSection = (name) => {
-      const doc = node[name];
-      if (!doc?.text && !doc?.url) return null;
-      return h(
+    // The Job description or Mandate of the Node's type opens as a page of its own.
+    const documentSection = () =>
+      hasTypeDocument(current, node) &&
+      h(
         'section',
         { class: 'card-document' },
-        h('h3', {}, t(`field.${name}`)),
-        doc.text && h('p', {}, doc.text),
-        doc.url && h('a', { href: doc.url, target: '_blank', rel: 'noopener noreferrer' }, t('edit.openLink')),
+        h('button', { type: 'button', onclick: () => readTypeDocument(current, node) }, t(`document.read.${node.kind}`)),
       );
-    };
     const members = node.kind === 'body' || node.kind === 'unit' ? membersOf(current, node.id) : [];
     // Responsible for: a Programme lists who is in charge of it, directly and through its group;
     // any other Node Responsible for can point to (RESPONSIBLE_TO_KINDS) who is in charge of it;
@@ -372,8 +370,7 @@ export function createPresentation({ svg, scenario, toolbarHost, panelHost, card
         t(isResponsibleTarget ? 'present.inChargeOf' : 'present.responsibleFor'),
         responsibilities,
       ),
-      node.kind === 'role' && documentSection('jobDescription'),
-      node.kind === 'body' && documentSection('mandate'),
+      documentSection(),
     ];
   }
 

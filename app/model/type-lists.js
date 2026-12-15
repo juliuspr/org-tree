@@ -21,7 +21,10 @@ export const DEFAULT_UNIT_TYPES = Object.freeze(['Seksjon', 'Fagseksjon']);
  * Scenario starts with, `required` whether every such Node needs a type, and
  * `defaultsWhenMissing` whether a Scenario read without the list gets
  * `defaults` (otherwise the list is empty). `code` and `message` are the
- * validation error's code and strings key.
+ * validation error's code and strings key. A Role type and a Body type also
+ * have a document, shared by every Node of the type: `documentField` names it
+ * (the Job description or Mandate, which a Node itself no longer carries) and
+ * `documentsField` the Scenario's map from type name to document.
  */
 export const TYPE_LISTS = Object.freeze({
   body: {
@@ -30,6 +33,8 @@ export const TYPE_LISTS = Object.freeze({
     defaults: DEFAULT_BODY_TYPES,
     required: true,
     defaultsWhenMissing: false,
+    documentField: 'mandate',
+    documentsField: 'bodyTypeMandates',
     code: 'unknown-body-type',
     message: 'error.unknownBodyType',
   },
@@ -39,6 +44,8 @@ export const TYPE_LISTS = Object.freeze({
     defaults: DEFAULT_ROLE_TYPES,
     required: false,
     defaultsWhenMissing: false,
+    documentField: 'jobDescription',
+    documentsField: 'roleTypeJobDescriptions',
     code: 'unknown-role-type',
     message: 'error.unknownRoleType',
   },
@@ -84,4 +91,39 @@ export function typeListsFrom(source) {
   return Object.fromEntries(
     Object.entries(TYPE_LISTS).map(([kind, { listField }]) => [listField, typeListOf(source, kind)]),
   );
+}
+
+/** The kinds whose type has a document (Job description, Mandate), each with its TYPE_LISTS spec. */
+export const TYPE_DOCUMENT_KINDS = Object.freeze(Object.keys(TYPE_LISTS).filter((kind) => TYPE_LISTS[kind].documentsField));
+
+/** The Scenario's document map fields, e.g. ['bodyTypeMandates', 'roleTypeJobDescriptions']. */
+export const TYPE_DOCUMENT_FIELDS = Object.freeze(TYPE_DOCUMENT_KINDS.map((kind) => TYPE_LISTS[kind].documentsField));
+
+/** The document maps `source` has, as { field: map }; a missing or empty map is left out. */
+export function typeDocumentsFrom(source) {
+  return Object.fromEntries(
+    TYPE_DOCUMENT_FIELDS.filter((field) => source?.[field] !== undefined && !isEmptyMap(source[field])).map((field) => [field, source[field]]),
+  );
+}
+
+/**
+ * The Job description or Mandate of `node`'s type ({ text?, url? }), or null: a Node
+ * without a type, a type without one, and a kind with no documents all have none.
+ */
+export function typeDocumentOf(scenario, node) {
+  const spec = TYPE_LISTS[node?.kind];
+  const type = spec && node[spec.typeField];
+  const doc = spec?.documentsField && type ? scenario?.[spec.documentsField]?.[type] : undefined;
+  return doc && typeof doc === 'object' ? doc : null;
+}
+
+/** How many Nodes have the kind and type of `node`, itself included; 0 when it has no type. */
+export function nodesOfSameType(scenario, node) {
+  const field = TYPE_LISTS[node?.kind]?.typeField;
+  const type = field && node[field];
+  return type ? (scenario?.nodes ?? []).filter((n) => n.kind === node.kind && n[field] === type).length : 0;
+}
+
+function isEmptyMap(value) {
+  return value !== null && typeof value === 'object' && !Array.isArray(value) && Object.keys(value).length === 0;
 }

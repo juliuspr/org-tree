@@ -46,8 +46,7 @@ export function duplicateNode(scenario, id, position) {
 
 /**
  * Change fields of the Node `id`. A field set to undefined, null or a blank
- * string is removed; so is a Job description or Mandate whose text and url
- * are both blank (and blank parts of one).
+ * string is removed.
  */
 export function updateNode(scenario, id, changes) {
   return {
@@ -56,9 +55,8 @@ export function updateNode(scenario, id, changes) {
       if (node.id !== id) return node;
       const next = { ...node };
       for (const [field, value] of Object.entries(changes)) {
-        const clean = isDocument(value) ? cleanDocument(value) : value;
-        if (isBlank(clean)) delete next[field];
-        else next[field] = clean;
+        if (isBlank(value)) delete next[field];
+        else next[field] = value;
       }
       return next;
     }),
@@ -155,6 +153,20 @@ export function addNodeType(scenario, kind, type) {
   return addTypeTo(scenario, kind, type);
 }
 
+/**
+ * Set the Job description or Mandate of `type`, a Role type or Body type (`kind`): shared
+ * by every Node of the type. A document whose text and url are both blank is removed.
+ * Other kinds of type have no document: the Scenario is returned as it is.
+ */
+export function setTypeDocument(scenario, kind, type, doc) {
+  const field = TYPE_LISTS[kind]?.documentsField;
+  if (!field) return scenario;
+  const others = { ...scenario[field] };
+  delete others[type];
+  const clean = cleanDocument(doc);
+  return { ...scenario, [field]: clean ? { ...others, [type]: clean } : others };
+}
+
 function pinnedWhereDrawn(node, drawnAt) {
   const at = drawnAt?.get(node.id);
   if (node.position || !at) return node;
@@ -167,10 +179,6 @@ function ungrouped({ group, ...node }) {
 
 function isBlank(value) {
   return value === undefined || value === null || (typeof value === 'string' && value.trim() === '');
-}
-
-function isDocument(value) {
-  return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
 
 function cleanDocument(doc) {

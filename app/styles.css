@@ -619,6 +619,34 @@ dialog::backdrop { background: rgb(0 0 0 / 0.3); overflow: hidden; overscroll-be
 .node-card .description { color: var(--muted); }
 .node-card a { color: var(--accent); font-size: 0.9rem; }
 .node-card ul { margin: 0; padding-left: 1.2rem; }
+.node-card .card-document button {
+  margin-top: 0.8rem; padding: 0.4rem 0.8rem; font: inherit; color: #fff; background: var(--accent);
+  border: 1px solid var(--accent); border-radius: 6px; cursor: pointer;
+}
+.node-card .card-document button:hover { filter: brightness(1.1); }
+
+/* Reading a Job description or Mandate: a page in a modal */
+.document-dialog {
+  width: min(40rem, calc(100% - 2rem)); max-height: calc(100% - 4rem); padding: 0;
+  color: var(--ink); background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+  box-shadow: 0 12px 40px rgb(0 0 0 / 0.25);
+}
+.document-dialog article { padding: 1.6rem 2rem 1.2rem; }
+.document-dialog header { margin-bottom: 1.2rem; padding-bottom: 1rem; border-bottom: 3px solid var(--accent); }
+.document-dialog .document-kind { margin: 0; color: var(--accent); font-size: 0.8rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+.document-dialog h1 { margin: 0.2rem 0 0.3rem; font-size: 1.9rem; line-height: 1.15; }
+.document-dialog .document-applies { margin: 0; color: var(--muted); font-size: 0.9rem; }
+.document-dialog .document-text { font-size: 1.05rem; line-height: 1.6; max-width: 36rem; }
+.document-dialog .document-text p { margin: 0 0 0.9em; white-space: pre-line; }
+.document-dialog .document-link {
+  display: inline-block; margin: 0.2rem 0 0.8rem; padding: 0.4rem 0.9rem; color: var(--accent);
+  border: 1px solid var(--accent); border-radius: 6px; text-decoration: none;
+}
+.document-dialog .document-link:hover { background: var(--accent); color: #fff; }
+.document-dialog .dialog-actions button {
+  padding: 0.4rem 1rem; font: inherit; color: #fff; background: var(--accent);
+  border: 1px solid var(--accent); border-radius: 6px; cursor: pointer;
+}
 .card-facts { display: grid; grid-template-columns: auto 1fr; gap: 0.15rem 0.8rem; margin: 0.4rem 0; }
 .card-facts dt { color: var(--muted); }
 .card-facts dd { margin: 0; font-weight: 600; }

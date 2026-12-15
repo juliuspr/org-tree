@@ -87,8 +87,14 @@ const en = {
     `Node "${id}": ${t(`field.${field}`)} is ${JSON.stringify(value)}; it must be ${
       field === 'fte' ? 'a number' : 'a whole number'
     } of 0 or more.`,
-  'error.invalidDocument': ({ id, field }) =>
-    `Node "${id}" has a ${t(`field.${field}`)} that is not text and/or a link.`,
+  'error.invalidDocument': ({ field, type }) =>
+    type === undefined
+      ? `The ${t(`field.${field}`)} list is not an object from type to document.`
+      : `The ${t(`field.${field}`)} of "${type}" is not text and/or a link.`,
+  'error.unknownDocumentType': ({ field, type }) =>
+    `The ${t(`field.${field}`)} is for "${type}", which is not in this Scenario's type list.`,
+  'error.documentOnNode': ({ id, field }) =>
+    `Node "${id}" has its own ${t(`field.${field}`)}; it belongs to the ${field === 'jobDescription' ? 'Role' : 'Body'} type, not to a single Node.`,
   'error.invalidMembership': ({ id }) =>
     `Membership "${id}" must go from a Role to a Body or a Unit.`,
   'error.invalidFunction': ({ id, function: fn }) =>
@@ -108,6 +114,8 @@ const en = {
   'field.teachers.hint': 'How many Undervisere this Role covers.',
   'field.jobDescription': 'Job description',
   'field.mandate': 'Mandate',
+  'field.roleTypeJobDescriptions': 'Job description',
+  'field.bodyTypeMandates': 'Mandate',
   'field.bodyType': 'Body type',
   'field.roleType': 'Role type',
   'field.programmeType': 'Programme type',
@@ -175,6 +183,16 @@ const en = {
   'edit.cancel': 'Cancel',
   'edit.noType': '(none)',
   'edit.openLink': 'Open link',
+  'document.needsType.role': 'Choose a Role type to write its Job description: it is shared by every Role of the type.',
+  'document.needsType.body': 'Choose a Body type to write its Mandate: it is shared by every Body of the type.',
+  'document.shared.role': ({ count, type }) => `Shared by ${count} ${count === 1 ? 'Role' : 'Roles'} of the type ${type}.`,
+  'document.shared.body': ({ count, type }) => `Shared by ${count} ${count === 1 ? 'Body' : 'Bodies'} of the type ${type}.`,
+  'document.read.role': 'Read Job description',
+  'document.read.body': 'Read Mandate',
+  'document.appliesTo.role': ({ count }) => `Applies to ${count} ${count === 1 ? 'Role' : 'Roles'}`,
+  'document.appliesTo.body': ({ count }) => `Applies to ${count} ${count === 1 ? 'Body' : 'Bodies'}`,
+  'document.open': 'Open document',
+  'document.close': 'Close',
   'edit.addField': ({ field }) => `+ ${field}`,
   'edit.dismiss': 'Dismiss',
   'edit.selectedCount': ({ count }) => `${count} selected`,

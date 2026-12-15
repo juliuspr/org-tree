@@ -8,11 +8,11 @@ export { COURSE_RELATIONSHIP_ENDS, MEMBERSHIP_FUNCTIONS, NODE_KINDS, OUTSIDE_TRE
 export { validateScenario } from './validate.js';
 export { buildLineTree, findLineCycles } from './tree.js';
 export { scenarioFromFiles } from './files.js';
-export { DEFAULT_BODY_TYPES, DEFAULT_PROGRAMME_TYPES, DEFAULT_ROLE_TYPES, DEFAULT_UNIT_TYPES, TYPE_LISTS, typeListOf } from './type-lists.js';
+export { DEFAULT_BODY_TYPES, DEFAULT_PROGRAMME_TYPES, DEFAULT_ROLE_TYPES, DEFAULT_UNIT_TYPES, TYPE_LISTS, nodesOfSameType, typeDocumentOf, typeListOf } from './type-lists.js';
 export { duplicateScenario, emptyScenario, newScenarioId } from './scenarios.js';
 export { filesFromScenario } from './files.js';
 export { newId } from './ids.js';
-export { addNode, duplicateNode, updateNode, removeNode, removalEffects, addBodyType, addRoleType, addProgrammeType, addUnitType, addNodeType, nodeType, nodeLabel } from './nodes.js';
+export { addNode, duplicateNode, updateNode, removeNode, removalEffects, addBodyType, addRoleType, addProgrammeType, addUnitType, addNodeType, setTypeDocument, nodeType, nodeLabel } from './nodes.js';
 export { validateFileContent } from './file-shape.js';
 export {
   addRelationship,

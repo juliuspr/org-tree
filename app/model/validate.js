@@ -1,6 +1,6 @@
 import { t } from '../strings.js';
 import { COURSE_RELATIONSHIP_ENDS, MEMBERSHIP_FUNCTIONS, NODE_KINDS, RELATIONSHIP_TYPES, OUTSIDE_TREE_KINDS, RESPONSIBLE_FROM_KINDS, RESPONSIBLE_TO_KINDS } from './constants.js';
-import { TYPE_LISTS, typeListOf, typeListsFrom } from './type-lists.js';
+import { TYPE_LISTS, typeDocumentsFrom, typeListOf, typeListsFrom } from './type-lists.js';
 import { findLineCycles } from './tree.js';
 import { programmeGroupIds } from './programme-groups.js';
 import { SIGNAL_RULES, listOf } from './validate-signals.js';
@@ -22,6 +22,7 @@ export function validateScenario(scenario) {
 function normalise(scenario) {
   return {
     ...typeListsFrom(scenario),
+    ...typeDocumentsFrom(scenario),
     nodes: scenario?.nodes ?? [],
     relationships: scenario?.relationships ?? [],
     signals: scenario?.signals ?? [],
@@ -198,20 +199,32 @@ function nodeNumbers({ nodes }, report) {
   }
 }
 
-/** Job description (Role) and Mandate (Body): { text?, url? } with string values. */
-function documentsWellFormed({ nodes }, report) {
-  const fields = { role: 'jobDescription', body: 'mandate' };
-  for (const node of nodes) {
-    const field = fields[node.kind];
-    const value = field && node[field];
-    if (value === undefined) continue;
-    const ok =
-      value !== null &&
-      typeof value === 'object' &&
-      !Array.isArray(value) &&
-      ['text', 'url'].every((key) => value[key] === undefined || typeof value[key] === 'string');
-    if (!ok) report('invalid-document', 'error.invalidDocument', { id: node.id, field });
+/**
+ * The Job descriptions of Role types and Mandates of Body types: each map is an object from a
+ * type in the Scenario's list to { text?, url? } with string values. A Role or Body does not
+ * carry one itself: it belongs to its type.
+ */
+function documentsWellFormed(scenario, report) {
+  for (const [kind, spec] of Object.entries(TYPE_LISTS)) {
+    const { documentsField: field, documentField, listField } = spec;
+    if (!field) continue;
+    const map = scenario[field];
+    if (map !== undefined && !isObject(map)) report('invalid-document', 'error.invalidDocument', { field });
+    for (const [type, doc] of isObject(map) ? Object.entries(map) : []) {
+      const ok = isObject(doc) && ['text', 'url'].every((key) => doc[key] === undefined || typeof doc[key] === 'string');
+      if (!ok) report('invalid-document', 'error.invalidDocument', { field, type });
+      else if (!scenario[listField].includes(type)) report('unknown-document-type', 'error.unknownDocumentType', { field, type });
+    }
+    for (const node of scenario.nodes) {
+      if (node.kind === kind && node[documentField] !== undefined) {
+        report('document-on-node', 'error.documentOnNode', { id: node.id, field: documentField });
+      }
+    }
   }
+}
+
+function isObject(value) {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
 
 /** A Membership goes from a Role to a Body or a Unit. */

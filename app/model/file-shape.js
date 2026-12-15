@@ -1,9 +1,9 @@
 // The outer shape of each Scenario file (docs/data-format.md): checked before
 // the file's content is assembled into a Scenario and validated.
 import { t } from '../strings.js';
-import { TYPE_LIST_FIELDS } from './type-lists.js';
+import { TYPE_DOCUMENT_FIELDS, TYPE_LIST_FIELDS } from './type-lists.js';
 
-// For each file, its list fields. A missing list reads as empty.
+// For each file, its list fields (the nodes file also has the document maps). A missing list reads as empty.
 const LISTS = {
   nodes: { ...Object.fromEntries(TYPE_LIST_FIELDS.map((field) => [field, 'string'])), nodes: 'object' },
   relationships: { relationships: 'object' },
@@ -17,8 +17,10 @@ const LISTS = {
  */
 export function validateFileContent(file, content) {
   const lists = LISTS[file];
+  const maps = file === 'nodes' ? TYPE_DOCUMENT_FIELDS : [];
   const ok =
     lists &&
+    maps.every((field) => content?.[field] === undefined || isObject(content[field])) &&
     isObject(content) &&
     Object.entries(lists).every(
       ([field, type]) =>

@@ -63,11 +63,11 @@ test('addNode adds a Node of each kind with a fresh id, leaving the Scenario val
 
 test('duplicateNode copies a Node with a fresh id, pinned, right after the original', () => {
   const before = base();
-  before.nodes[1].jobDescription = { text: 'Leder' };
+  before.nodes[1].custom = { text: 'Leder' };
   const { scenario, node } = duplicateNode(before, 'n-rector', { x: 100.2, y: 50 });
   assert.notEqual(node.id, 'n-rector');
   assert.deepEqual(node, { ...before.nodes[1], id: node.id, position: { x: 100, y: 50 } });
-  assert.notEqual(node.jobDescription, before.nodes[1].jobDescription, 'nested fields are copied, not shared');
+  assert.notEqual(node.custom, before.nodes[1].custom, 'nested fields are copied, not shared');
   assert.equal(scenario.nodes[2], node);
   assert.equal(scenario.nodes.length, 5);
   assert.equal(scenario.relationships, before.relationships, 'Relationships are not copied');
@@ -82,7 +82,6 @@ test('updateNode sets fields and drops the ones cleared', () => {
     description: 'Deputy',
     fte: undefined,
     headcount: 2,
-    jobDescription: { text: '', url: 'https://example.org/instruks.pdf' },
   });
   assert.deepEqual(scenario.nodes[1], {
     id: 'n-rector',
@@ -90,13 +89,9 @@ test('updateNode sets fields and drops the ones cleared', () => {
     name: 'Prorektor',
     description: 'Deputy',
     headcount: 2,
-    jobDescription: { url: 'https://example.org/instruks.pdf' },
   });
 
-  const cleared = updateNode(scenario, 'n-rector', {
-    description: '',
-    jobDescription: { text: '', url: '' },
-  });
+  const cleared = updateNode(scenario, 'n-rector', { description: '' });
   assert.deepEqual(cleared.nodes[1], { id: 'n-rector', kind: 'role', name: 'Prorektor', headcount: 2 });
   assert.equal(base().nodes[1].name, 'Rektor');
 });

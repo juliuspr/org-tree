@@ -53,12 +53,16 @@ Lists the Scenarios in the order the picker shows them.
   "roleTypes": ["Rektor", "Viserektor", "Studieleder", "Fagseksjonsleder", "Fagkontakt"],
   "programmeTypes": ["BA", "MA", "VU", "Other"],
   "unitTypes": ["Seksjon", "Fagseksjon"],
+  "bodyTypeMandates": {
+    "Styre": { "text": "Highest authority of the college.", "url": "https://example.org/mandat.pdf" }
+  },
+  "roleTypeJobDescriptions": {
+    "Rådgiver": { "text": "Advises students on exams." }
+  },
   "nodes": [
-    { "id": "n-styret", "kind": "body", "name": "Styret", "bodyType": "Styre",
-      "mandate": { "text": "Highest authority of the college.", "url": "https://example.org/mandat.pdf" } },
+    { "id": "n-styret", "kind": "body", "name": "Styret", "bodyType": "Styre" },
     { "id": "n-rektor", "kind": "role", "name": "Rektor", "roleType": "Rektor", "fte": 1, "headcount": 1 },
-    { "id": "n-radgiver", "kind": "role", "name": "Rådgiver", "fte": 4, "headcount": 5,
-      "jobDescription": { "text": "Advises students on exams." } },
+    { "id": "n-radgiver", "kind": "role", "name": "Rådgiver", "roleType": "Rådgiver", "fte": 4, "headcount": 5 },
     { "id": "n-studieavdelingen", "kind": "unit", "name": "Studieavdelingen",
       "position": { "x": 420, "y": 300 } },
     { "id": "n-studenter", "kind": "stakeholder", "name": "Studenter" },
@@ -75,6 +79,8 @@ Lists the Scenarios in the order the picker shows them.
   ]
 }
 ```
+
+`bodyTypeMandates` and `roleTypeJobDescriptions` hold the Mandate of a Body type and the Job description of a Role type: an object from a type in the list to `{ "text": "...", "url": "..." }`, either or both, each a string. `text` is the purpose or responsibilities written out; `url` links to the official document. Every Body or Role of the type shares it; a Role or Body does not have one of its own, and a Role with no type has no Job description. Both are optional, and a missing one reads as empty.
 
 `bodyTypes` is the Scenario's list of Body types, `roleTypes` its list of Role types and `programmeTypes` its list of Programme types and `unitTypes` its list of Unit types. Add a value to the list before using it on a Body, Role, Programme or Unit; values can be added, not renamed or removed. A new Scenario starts with the lists above. A nodes file without `programmeTypes` reads as if it had the four values above, and one without `unitTypes` as if it had `Seksjon` and `Fagseksjon`.
 
@@ -106,14 +112,12 @@ A **Role** (`"kind": "role"`) may also have:
 | `fte`            | Position share (FTE): a number of 0 or more, the total across all holders (e.g. `4` for four full-time Rådgivere, `0.5` for one half-time Prorektor). |
 | `headcount`      | Number of people: a whole number of 0 or more, how many people hold the Role. |
 | `teachers`       | Undervisere: a whole number of 0 or more. Has a meaning only for a Role of type `Studieleder`, `Fagkontakt` or `Programkontakt`; the page shows it only on those. |
-| `jobDescription` | Job description: `{ "text": "...", "url": "..." }`, either or both, each a string. `text` is the responsibilities written out; `url` links to the official document. |
 
 A **Body** (`"kind": "body"`) has:
 
 | Field      | Required | Meaning |
 | ---------- | -------- | ------- |
 | `bodyType` | yes      | One of the Scenario's `bodyTypes`. Shown as a tag on the Node. |
-| `mandate`  | no       | Mandate: `{ "text": "...", "url": "..." }`, either or both, each a string; same shape as a Job description. |
 
 A **Programme** (`"kind": "programme"`) has:
 
@@ -314,8 +318,8 @@ The data is invalid, and is rejected or reported, if any of these fail:
 8. A Body's `bodyType` is in the Scenario's `bodyTypes`, and a Role's `roleType`, if present, is in its `roleTypes`.
 9. Every Node has a `name` that is not blank.
 10. A Role's `fte` is a number of 0 or more; its `headcount` and `teachers`, and a Programme's `students`, are whole numbers of 0 or more.
-11. A Role's `jobDescription` and a Body's `mandate` are objects whose `text` and `url`, if present, are strings.
-12. Each file has the shape shown above: an object whose lists (`bodyTypes`, `roleTypes`, `programmeTypes`, `unitTypes`, `nodes`, `relationships`, `signals`) are lists. A missing list counts as empty, except `programmeTypes` and `unitTypes`, which get their default lists when missing.
+11. Each entry of `roleTypeJobDescriptions` and `bodyTypeMandates` is an object whose `text` and `url`, if present, are strings, under a type in the Scenario's `roleTypes` or `bodyTypes`. A Role has no `jobDescription` and a Body no `mandate` of its own.
+12. Each file has the shape shown above: an object whose lists (`bodyTypes`, `roleTypes`, `programmeTypes`, `unitTypes`, `nodes`, `relationships`, `signals`) are lists, and `bodyTypeMandates` and `roleTypeJobDescriptions` are objects. A missing list counts as empty, except `programmeTypes` and `unitTypes`, which get their default lists when missing.
 13. A Membership goes from a Role to a Body or a Unit.
 14. Only a Membership has a `function`, and it is one of `leader`, `secretary`, `observer`, `member`.
 15. A Relationship's `note`, if present, is text.
