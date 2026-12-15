@@ -17,7 +17,7 @@ import { deltaMarker, nodeNewMarker } from './delta.js';
 import { figure, percent } from './format.js';
 
 const COLUMNS = ['programme', 'students', 'studentsSum', 'studieleder', 'fte', 'perStudent', 'fagkontakter', 'contacts', 'moveStudieleder', 'programutvalg'];
-const NUMERIC = new Set(['students', 'studentsSum', 'fte', 'perStudent', 'fagkontakter', 'contacts']);
+const NUMERIC = new Set(['students', 'studentsSum', 'fte', 'perStudent']); // the contacts columns are lists of names
 
 /** The ledger of `ctx.scenario`; `ctx` is { scenario, editable, update, refresh } (see cells.js). */
 export function renderLedger(ctx) {
@@ -48,7 +48,7 @@ function sectionRows(ctx, section) {
     studieleder: merged('name', studieleder ? [h('div', { class: 'tagrow' }, h('span', { class: 'tag role' }, t('tables.ledger.roleTag')), h('span', typeTagAttrs(ctx.scenario, studieleder, 'tag role-type'), nodeType(ctx.scenario, studieleder)), sheetLink(ctx, studieleder)), addButton(ctx, studieleder)] : h('span', { class: 'muted' }, t('tables.ledger.noStudieleder'))),
     fte: merged('n', studieleder && [fteCell(ctx, studieleder), deltaMarker(ctx, studieleder.id, 'fte')].flat()),
     perStudent: merged('n', studieleder && figure(section.perStudent)),
-    fagkontakter: merged('n', section.fagkontakter.map((f) => contact(ctx, f))),
+    fagkontakter: merged(null, section.fagkontakter.map((f) => contact(ctx, f))),
   };
   const scope = (row) => (row.kind === 'group' ? `${studieleder?.id ?? ''}/` : ''); // a Programme group row shows in each section its Programmes are in
   return rows.map((row, i) => {

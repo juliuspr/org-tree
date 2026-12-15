@@ -437,6 +437,18 @@ test("a Fagkontakt that advises a Studieleder is in that section's one Fagkontak
   }
 });
 
+test('the Fagkontakter and Programkontakt columns are lists of names, aligned left like text, not right like figures', () => {
+  const { ctx } = calls();
+  ctx.scenario = advised();
+  const table = renderLedger(ctx);
+  const cells = dom.find(table, (el) => el.tag === 'td' && dom.find(el, (a) => a.tag === 'a' && /sheet=(fk|pk)$/.test(a.attrs.href ?? '')).length > 0);
+  assert.equal(cells.length, 4); // Fagkontakt in two sections, Programkontakt on two Programmes
+  for (const td of cells) assert.ok(!(td.attrs.class ?? '').split(' ').includes('n'), td.attrs.class);
+  const heads = dom.find(table, (el) => el.tag === 'th').filter((th) => /Fagkontakter|Programkontakt/.test(dom.textOf(th)));
+  assert.equal(heads.length, 2);
+  for (const th of heads) assert.ok(!(th.attrs.class ?? '').split(' ').includes('n'), th.attrs.class);
+});
+
 test('the ledger has no Sum column; the sums row has the Studieledere, Fagkontakter and Programkontakter apart', () => {
   const { ctx } = calls();
   ctx.scenario = advised();
