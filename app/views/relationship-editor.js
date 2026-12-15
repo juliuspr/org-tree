@@ -11,6 +11,7 @@ import {
   RESPONSIBLE_FROM_KINDS,
   RESPONSIBLE_TO_KINDS,
   isOutsideTree,
+  isShownRelationshipType,
   nodeLabel,
   relationshipsOf,
   removeRelationship,
@@ -102,7 +103,7 @@ export function relationshipSection({ session, svg, nodeId }) {
     if (RESPONSIBLE_FROM_KINDS.includes(kind)) options.push({ type: 'responsible_for', reverse: false });
     options.push({ type: 'appoints', reverse: false }, { type: 'advises', reverse: false });
     options.push({ type: 'stakeholder_of', reverse: kind !== 'stakeholder' });
-    return options;
+    return options.filter((o) => isShownRelationshipType(o.type));
   }
 
   function pickLine() {
@@ -237,7 +238,7 @@ export function relationshipSection({ session, svg, nodeId }) {
 
     // Rebuild the list only when its rows change, so a field being edited
     // keeps focus; otherwise just bring notes and functions up to date.
-    const others = relationshipsOf(current, nodeId).filter((r) => r !== line);
+    const others = relationshipsOf(current, nodeId).filter((r) => r !== line && isShownRelationshipType(r.type));
     others.sort((a, b) => (a.type === 'line') - (b.type === 'line')); // Nodes below this one last
     const signature = JSON.stringify(others.map((r) => [r.id, r.type, r.from, r.to, labelOf(r.from), labelOf(r.to)]));
     if (signature !== list.dataset.signature) {

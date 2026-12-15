@@ -6,7 +6,7 @@ import { t } from '../strings.js';
 import { focusGroup, groupDecorations } from './groups.js';
 import { arrowCurve } from './geometry.js';
 import { boxSize, FRAME_TITLE, layoutScenario, NODE_HEIGHT, NODE_WIDTH } from './layout.js';
-import { RELATIONSHIP_TYPES, findPathway, isGroupAndOwnProgramme, nodeType } from '../model/index.js';
+import { RELATIONSHIP_TYPES, findPathway, isGroupAndOwnProgramme, isShownRelationshipType, nodeType } from '../model/index.js';
 import { drawPathways } from './pathway.js';
 
 const W = NODE_WIDTH;
@@ -78,7 +78,8 @@ function elbow(child, parent) {
 /**
  * The secondary Relationships (everything except Line), drawn over the tree
  * as gently curved arrows, one class per type (`rel rel-<type>`) so each type
- * has its own style and can be hidden with a class on the canvas. Returns
+ * has its own style and can be hidden with a class on the canvas. Types the
+ * UI leaves out (isShownRelationshipType) are not drawn. Returns
  * { overlays, labels }; the labels go above the Nodes so they stay readable.
  */
 function drawOverlays(scenario, layout, byId) {
@@ -87,7 +88,7 @@ function drawOverlays(scenario, layout, byId) {
   const labels = s('g', { class: 'overlays overlay-labels' }); // drawn above the Nodes
   const seen = new Map(); // pair of Nodes → how many drawn so far, to fan them out
   for (const r of scenario.relationships ?? []) {
-    if (r.type === 'line' || r.from === r.to) continue;
+    if (r.type === 'line' || r.from === r.to || !isShownRelationshipType(r.type)) continue;
     const a = positions.get(r.from);
     const b = positions.get(r.to);
     if (!a || !b) continue;

@@ -225,6 +225,7 @@ const en = {
   'canvas.rows.course': 'Courses',
   'canvas.rows.course_part': 'Course parts',
   'canvas.relationshipTypes': 'Relationships shown',
+  'canvas.relationshipTypesCount': ({ shown, total }) => `Relationships shown (${shown} of ${total})`,
   'canvas.showAll': 'Show all',
   'canvas.showNone': 'Show none',
   'rel.heading': 'Relationships',

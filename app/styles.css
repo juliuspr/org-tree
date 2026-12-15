@@ -383,7 +383,8 @@ dialog::backdrop { background: rgb(0 0 0 / 0.3); overflow: hidden; overscroll-be
 .canvas.hide-stakeholder_of .overlays .rel-stakeholder_of,
 .canvas.hide-responsible_for .overlays .rel-responsible_for,
 .canvas.hide-part_of .overlays .rel-part_of,
-.canvas.hide-placed_in .overlays .rel-placed_in { display: none; }
+.canvas.hide-placed_in .overlays .rel-placed_in,
+.canvas.hide-line .lines { display: none; }
 
 .stakeholder-band rect { fill: var(--stakeholder); fill-opacity: 0.45; stroke: var(--stakeholder-stroke); stroke-opacity: 0.4; stroke-dasharray: 6 4; }
 .stakeholder-band text { font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; fill: var(--stakeholder-stroke); }
@@ -422,17 +423,23 @@ dialog::backdrop { background: rgb(0 0 0 / 0.3); overflow: hidden; overscroll-be
   left: 1rem;
   bottom: 1rem;
   margin: 0;
-  padding: 0.4rem 0.7rem 0.5rem;
+  padding: 0.4rem 0.7rem;
   background: var(--panel);
   border: 1px solid var(--border);
   border-radius: 6px;
   font-size: 0.85rem;
 }
 .read-only .relationship-toggles { bottom: 3.2rem; }
-.relationship-toggles legend { padding: 0 0.3rem; font-weight: 600; font-size: 0.8rem; color: var(--muted); }
+.relationship-toggles summary { font-weight: 600; font-size: 0.8rem; color: var(--muted); cursor: pointer; }
+.relationship-toggles fieldset { margin: 0.4rem 0 0.1rem; padding: 0; border: none; }
+.relationship-toggles .toggle-all { display: flex; gap: 0.3rem; margin-bottom: 0.35rem; }
+.relationship-toggles .toggle-all button {
+  padding: 0.1rem 0.45rem; font: inherit; font-size: 0.8rem;
+  background: var(--panel); border: 1px solid var(--border); border-radius: 6px; cursor: pointer;
+}
+.relationship-toggles .toggle-all button:hover { border-color: var(--accent); }
 .relationship-toggles ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.15rem; }
 .toggle-row { display: flex; align-items: center; gap: 0.4rem; }
-.relationship-toggles li > span.toggle-row { padding-left: 1.3rem; }
 
 /* Click-to-pick (app/views/canvas-pick.js) */
 .canvas.picking, .canvas.picking .node { cursor: crosshair; }

@@ -29,6 +29,14 @@ export const RELATIONSHIP_TYPES = Object.freeze([
   'placed_in',
 ]);
 
+/** The Relationship types left out of the UI for now: not drawn, listed or offered. The data may still hold them. */
+export const HIDDEN_RELATIONSHIP_TYPES = Object.freeze(['appoints']);
+
+/** Whether the UI shows Relationships of `type`. */
+export function isShownRelationshipType(type) {
+  return !HIDDEN_RELATIONSHIP_TYPES.includes(type);
+}
+
 /**
  * The Relationship types between Courses, Course parts, Variants and Programmes: the kinds each
  * may start from and point to. Each is unique per (from, to) pair.

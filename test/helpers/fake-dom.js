@@ -10,7 +10,7 @@
 //   dom.restore();
 //
 // Only what the tests need: attributes, children, listeners, `data-*`
-// (as `dataset`), `hidden` (reflecting its attribute), `textContent`, `contains`,
+// (as `dataset`), `hidden` and `classList` (reflecting their attributes), `textContent`, `contains`,
 // `querySelectorAll` ('[data-cell]' or tag names such as 'input, textarea'),
 // `focus`, `select` and `dispatchEvent`.
 
@@ -45,6 +45,24 @@ export class El {
   set hidden(value) {
     if (value) this.attrs.hidden = '';
     else delete this.attrs.hidden;
+  }
+
+  /** Reads and writes the `class` attribute, as in a browser. */
+  get classList() {
+    const names = () => new Set((this.attrs.class ?? '').split(' ').filter(Boolean));
+    const write = (set) => (this.attrs.class = [...set].join(' '));
+    return {
+      contains: (name) => names().has(name),
+      add: (...more) => write(new Set([...names(), ...more])),
+      remove: (...less) => write(new Set([...names()].filter((n) => !less.includes(n)))),
+      toggle: (name, on = !names().has(name)) => {
+        const set = names();
+        if (on) set.add(name);
+        else set.delete(name);
+        write(set);
+        return on;
+      },
+    };
   }
 
   /** Setting it replaces the children with that text, as in a browser. */
