@@ -173,12 +173,12 @@ test('the Programme and Role type tags take the type colours of the canvas', () 
   );
 });
 
-test('the Studieleder cell reads "Role Studieleder <name>", the name still editable', () => {
+test('the Studieleder cell reads "Role Studieleder <name>", the name a link to its Role sheet, not an input', () => {
   const { ctx } = calls();
   const [cell] = dom.find(renderLedger(ctx), (el) => el.attrs.class === 'tagrow' && dom.find(el, (c) => c.attrs.class === 'tag role').length > 0);
   assert.equal(dom.find(cell, (el) => (el.attrs.class ?? '').split(' ').includes('role-type')).map((el) => dom.textOf(el)).join(), 'Studieleder');
-  const [input] = dom.find(cell, (el) => el.tag === 'input');
-  assert.equal(input.attrs.value, 'Studieleder A');
+  assert.deepEqual(dom.find(cell, (el) => el.tag === 'input'), []);
+  assert.deepEqual(links(cell), [['Studieleder A', '#/scenario/now/tables?view=roles&sheet=sl']]);
 });
 
 test('read-only: the ledger has no inputs', () => {

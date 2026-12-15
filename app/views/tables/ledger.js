@@ -1,9 +1,10 @@
 // The Programme ledger table: one row per Programme in a section per
-// Studieleder (see model/tables/ledger.js). Name, students and FTE share are
-// editable cells. A Programme group is a row of its own above its Programmes,
-// and a Programme outside a group is styled as such a heading row itself;
-// a grouped Programme shows its Programutvalg "via" the Programme group. The
-// Fagkontakter that Advise the Studieleder share one cell merged across its
+// Studieleder (see model/tables/ledger.js). A Programme's name and students
+// and a Studieleder's FTE share are editable cells; a Studieleder's name is a
+// link to its Role sheet, where it is edited. A Programme group is a row of
+// its own above its Programmes, and a Programme outside a group is styled as
+// such a heading row itself; a grouped Programme shows its Programutvalg "via"
+// the Programme group. The Fagkontakter that Advise the Studieleder share one cell merged across its
 // rows; their FTE share is listed, not summed (ADR 0006). A Fagkontakt or
 // Programkontakt is a link to its Role sheet with its FTE share as text: it is
 // edited there.
@@ -44,7 +45,7 @@ function sectionRows(ctx, section) {
   const merged = (class_, ...content) => h('td', { class: class_, rowspan: rows.length }, ...content);
   const own = {
     studentsSum: merged('n', h('b', {}, section.students), studieleder && deltaMarker(ctx, studieleder.id, 'students')),
-    studieleder: merged('name', studieleder ? [h('div', { class: 'tagrow' }, h('span', { class: 'tag role' }, t('tables.ledger.roleTag')), h('span', typeTagAttrs(ctx.scenario, studieleder, 'tag role-type'), nodeType(ctx.scenario, studieleder)), nameCell(ctx, studieleder)), addButton(ctx, studieleder)] : h('span', { class: 'muted' }, t('tables.ledger.noStudieleder'))),
+    studieleder: merged('name', studieleder ? [h('div', { class: 'tagrow' }, h('span', { class: 'tag role' }, t('tables.ledger.roleTag')), h('span', typeTagAttrs(ctx.scenario, studieleder, 'tag role-type'), nodeType(ctx.scenario, studieleder)), sheetLink(ctx, studieleder)), addButton(ctx, studieleder)] : h('span', { class: 'muted' }, t('tables.ledger.noStudieleder'))),
     fte: merged('n', studieleder && [fteCell(ctx, studieleder), deltaMarker(ctx, studieleder.id, 'fte')].flat()),
     perStudent: merged('n', studieleder && figure(section.perStudent)),
     fagkontakter: merged('n', section.fagkontakter.map((f) => contact(ctx, f))),
