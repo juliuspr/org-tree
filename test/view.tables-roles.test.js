@@ -147,6 +147,10 @@ test('the figures are one row: FTE share, students, % per student, Undervisere, 
   assert.deepEqual(groups.map(kpiLabels), [
     ['FTE share', 'students', '% per student', 'Undervisere', '% per Underviser', 'comm. overhead', '% per unit of overhead', 'Fagkontakt + Programkontakt FTE share'],
   ]);
-  const contacts = dom.find(groups[0], (el) => el.attrs.class === 'kpi').at(-1);
-  assert.match(contacts.attrs.title, /Fagkontakt and Programkontakt Roles Responsible for this Studieleder's Programmes, added up, each counted once/);
+  const info = (kpi) => dom.find(kpi, (el) => el.attrs.class === 'info')[0];
+  const kpis = dom.find(groups[0], (el) => el.attrs.class === 'kpi');
+  assert.match(info(kpis[1]).attrs.title, /students of every Programme this Role is Responsible for, added up/);
+  assert.equal(info(kpis[1]).attrs['aria-label'], info(kpis[1]).attrs.title);
+  assert.equal(info(kpis[0]), undefined);
+  assert.match(info(kpis.at(-1)).attrs.title, /Fagkontakt and Programkontakt Roles Responsible for this Studieleder's Programmes, added up, each counted once/);
 });

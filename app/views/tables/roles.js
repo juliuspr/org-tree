@@ -63,7 +63,9 @@ function roleList(ctx, lists, chosen, maxFte) {
 
 function sheetOf(ctx, sheet) {
   const { role, figures } = sheet;
-  const kpi = (key, content, title = null) => h('div', { class: 'kpi', title }, h('b', {}, content), h('span', {}, t(`tables.roles.${key}`)));
+  // `note`, when given, explains the figure behind a small "i" beside its label.
+  const kpi = (key, content, note = null) =>
+    h('div', { class: 'kpi' }, h('b', {}, content), h('span', {}, t(`tables.roles.${key}`)), note && h('span', { class: 'info', title: note, 'aria-label': note, tabindex: 0 }, 'i'));
   return h(
     'div',
     { class: 'sheet' },
@@ -72,7 +74,7 @@ function sheetOf(ctx, sheet) {
       'div',
       { class: 'kpis' },
       kpi('fte', [fteCell(ctx, role), deltaMarker(ctx, role.id, 'fte')].flat()),
-      kpi('students', [figures.students, deltaMarker(ctx, role.id, 'students')]),
+      kpi('students', [figures.students, deltaMarker(ctx, role.id, 'students')], t('tables.roles.studentsTitle')),
       kpi('perStudent', figure(figures.perStudent)),
       kpi('teachers', countCell(ctx, role, 'teachers', t('tables.undervisereOf', { name: role.name }))),
       kpi('perTeacher', figure(figures.perTeacher)),

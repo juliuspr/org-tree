@@ -495,6 +495,7 @@ const en = {
   'tables.roles.list': 'Roles',
   'tables.roles.listHeading': ({ type, fte }) => `${type} · ${fte}`,
   'tables.roles.students': 'students',
+  'tables.roles.studentsTitle': 'The students of every Programme this Role is Responsible for, added up. Change them per Programme in the table below.',
   'tables.roles.fte': 'FTE share',
   'tables.roles.perStudent': '% per student',
   'tables.roles.teachers': 'Undervisere',
