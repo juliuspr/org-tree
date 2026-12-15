@@ -1147,13 +1147,13 @@
     },
     {
       "id": "r-jx5fc8",
-      "type": "responsible_for",
+      "type": "advises",
       "from": "n-xjka95",
       "to": "n-4owqaz"
     },
     {
       "id": "r-gmxcx7",
-      "type": "responsible_for",
+      "type": "advises",
       "from": "n-xjka95",
       "to": "n-0j2ln8"
     },
@@ -1431,6 +1431,12 @@
       "type": "responsible_for",
       "from": "n-od1ady",
       "to": "n-v849d1"
+    },
+    {
+      "id": "r-k4mf8q",
+      "type": "responsible_for",
+      "from": "n-a6v60t",
+      "to": "n-0j2ln8"
     }
   ]
 }
