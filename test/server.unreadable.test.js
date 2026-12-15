@@ -1,6 +1,6 @@
 import { test, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { writeFile } from 'node:fs/promises';
+import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { startTestServer } from './helpers/server.js';
 
@@ -25,6 +25,24 @@ test('a Scenario file broken by a hand edit is read with a readable error instea
   assert.match(files.signals.version, /^[0-9a-f]{16}$/);
   assert.equal(files.signals.error.code, 'unreadable-file');
   assert.match(files.signals.error.message, /signals file is not valid JSON/);
+});
+
+test('duplicating a Scenario with a broken file names the file and creates nothing', async () => {
+  const folder = join(server.dataDir, 'scenarios');
+  const index = join(server.dataDir, 'scenarios.json');
+  const before = await readFile(index, 'utf8');
+  const signals = join(folder, 'now', 'signals.json');
+  const broken = '{ "signals": [ ';
+  await writeFile(signals, broken);
+
+  const res = await server.send('POST', '/api/scenarios/now/duplicate', { name: 'Copy' });
+  assert.equal(res.status, 422);
+  const body = await res.json();
+  assert.match(body.error, /signals file is not valid JSON/);
+  assert.equal(body.errors[0].code, 'unreadable-file');
+  assert.equal(await readFile(index, 'utf8'), before);
+  assert.deepEqual(await readdir(folder), ['now']);
+  assert.equal(await readFile(signals, 'utf8'), broken);
 });
 
 test('writing over a broken file needs its version, like any other file', async () => {

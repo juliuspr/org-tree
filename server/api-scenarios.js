@@ -16,7 +16,7 @@ export function scenarioManagementRoutes(store) {
     },
     {
       // Body: { name?, description? }; both default from the original.
-      // Answers 201 with the new { id, name, description }.
+      // Answers 201 with the new { id, name, description }, or 422 for unreadable files.
       method: 'POST',
       path: '/api/scenarios/:id/duplicate',
       async handler({ params, req }) {
@@ -25,6 +25,10 @@ export function scenarioManagementRoutes(store) {
           t('scenario.copyName', { name }),
         );
         if (!copy) throw httpError(404, t('api.scenarioNotFound', params));
+        if (copy.errors) {
+          const error = copy.errors.map((e) => e.message).join(' ');
+          return { status: 422, body: { code: 'invalid', error, errors: copy.errors } };
+        }
         return { status: 201, body: copy };
       },
     },
