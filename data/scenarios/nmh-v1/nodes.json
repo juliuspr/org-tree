@@ -7,7 +7,8 @@
     "Fagråd",
     "Hovedutvalg",
     "Programutvalg",
-    "FoU-senter"
+    "FoU-senter",
+    "Faggruppe"
   ],
   "roleTypes": [
     "Rektor",
@@ -20,7 +21,8 @@
     "Emneansvarlig",
     "Hovedlærer TUP",
     "Seksjonssjef",
-    "Avdelingsdirektør"
+    "Avdelingsdirektør",
+    "Underviser"
   ],
   "programmeTypes": [
     "BA",
@@ -897,7 +899,10 @@
         "x": -1130,
         "y": -340
       },
-      "roleType": "Fagseksjonsleder"
+      "roleType": "Fagseksjonsleder",
+      "jobDescription": {
+        "text": "test1"
+      }
     },
     {
       "id": "n-z1p3o5",
@@ -1686,6 +1691,149 @@
         "x": 1497,
         "y": 697
       }
+    },
+    {
+      "id": "n-v19mxl",
+      "kind": "course",
+      "name": "Hovedinstrument",
+      "position": {
+        "x": 445,
+        "y": 2734
+      },
+      "code": "UTHO20"
+    },
+    {
+      "id": "n-vtkx2w",
+      "kind": "course",
+      "name": "Hovedinstrument",
+      "position": {
+        "x": 814,
+        "y": 2727
+      },
+      "code": "MPHO20"
+    },
+    {
+      "id": "n-2gioxt",
+      "kind": "course",
+      "name": "Kunstnerisk fordypning I",
+      "position": {
+        "x": -259,
+        "y": 2728
+      },
+      "code": "KUNSTHO70a"
+    },
+    {
+      "id": "n-wu0a3x",
+      "kind": "course_part",
+      "name": "Orkester",
+      "position": {
+        "x": 450,
+        "y": 2979
+      }
+    },
+    {
+      "id": "n-tghyti",
+      "kind": "course_part",
+      "name": "Hovedinstrument",
+      "position": {
+        "x": -101,
+        "y": 2979
+      }
+    },
+    {
+      "id": "n-sj6xjn",
+      "kind": "course_part",
+      "name": "Innstudering og akkompagnement",
+      "position": {
+        "x": 195,
+        "y": 2981
+      }
+    },
+    {
+      "id": "n-sos5zo",
+      "kind": "course_part",
+      "name": "Forum og interpretasjon",
+      "position": {
+        "x": 708,
+        "y": 2978
+      }
+    },
+    {
+      "id": "n-zm2u50",
+      "kind": "course_part",
+      "name": "Klassetimer",
+      "position": {
+        "x": -88,
+        "y": 3126
+      }
+    },
+    {
+      "id": "n-z2ziu5",
+      "kind": "role",
+      "name": "Messingforum",
+      "position": {
+        "x": -755,
+        "y": 3053
+      },
+      "roleType": "Emneansvarlig",
+      "fte": 5,
+      "headcount": 30
+    },
+    {
+      "id": "n-qyn3yv",
+      "kind": "role",
+      "name": "Treblåsforum",
+      "position": {
+        "x": -752,
+        "y": 3148
+      },
+      "roleType": "Emneansvarlig",
+      "fte": 5,
+      "headcount": 30
+    },
+    {
+      "id": "n-u6lhjt",
+      "kind": "role",
+      "name": "Strykeforum",
+      "position": {
+        "x": -761,
+        "y": 3261
+      },
+      "roleType": "Emneansvarlig",
+      "fte": 5,
+      "headcount": 30
+    },
+    {
+      "id": "n-q17lpg",
+      "kind": "role",
+      "name": "Messingforum",
+      "position": {
+        "x": -756,
+        "y": 3482
+      },
+      "roleType": "Emneansvarlig",
+      "fte": 5,
+      "headcount": 30
+    },
+    {
+      "id": "n-0w16n9",
+      "kind": "body",
+      "name": "Slagverkskollegiet",
+      "bodyType": "Faggruppe",
+      "position": {
+        "x": -764,
+        "y": 3374
+      }
+    },
+    {
+      "id": "n-6mltw5",
+      "kind": "role",
+      "name": "Harpe",
+      "position": {
+        "x": -756,
+        "y": 3583
+      },
+      "roleType": "Underviser"
     },
     {
       "id": "n-d42dkq",
