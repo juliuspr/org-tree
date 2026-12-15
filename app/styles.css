@@ -658,7 +658,7 @@ table.t { border-collapse: collapse; background: var(--panel); font-size: 0.85re
 .t tfoot td { font-weight: 700; background: #eef0f2; }
 .t tr.sub td { background: #f7f8f9; }
 /* The first row of a Studieleder's section in the ledger: a heavier rule sets the sections apart. */
-.t tbody tr.section-start:not(:first-child) td { border-top: 3px solid #8a9199; }
+.t tbody tr.section-start td { border-top: 2px solid #8a9199; }
 .t td.name { min-width: 15rem; }
 .t input { font: inherit; border: 1px solid transparent; background: transparent; padding: 1px 2px; }
 .t input[type='text'] { width: 100%; }
