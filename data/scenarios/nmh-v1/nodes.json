@@ -549,8 +549,8 @@
       "kind": "role",
       "name": "PPU for utøvende med MP",
       "position": {
-        "x": -3891,
-        "y": 1141
+        "x": -3727,
+        "y": 1137
       },
       "roleType": "Fagkontakt",
       "fte": 0.12
@@ -560,8 +560,8 @@
       "kind": "role",
       "name": "Utøving med musikkforskning",
       "position": {
-        "x": -3896,
-        "y": 1246
+        "x": -3736,
+        "y": 1242
       },
       "roleType": "Fagkontakt",
       "fte": 0.12
@@ -865,8 +865,8 @@
       "name": "TUP-tenketank",
       "bodyType": "Ledergruppe",
       "position": {
-        "x": -3971,
-        "y": 255
+        "x": -4129,
+        "y": 272
       }
     },
     {
@@ -1559,8 +1559,8 @@
       "kind": "programme_group",
       "name": "Videreutdanninger",
       "position": {
-        "x": -2931,
-        "y": 1869
+        "x": -3158,
+        "y": 1637
       }
     },
     {
@@ -1690,8 +1690,9 @@
         "x": -1950,
         "y": 829
       },
-      "students": 53,
-      "group": "n-2kifnn"
+      "students": 10,
+      "group": "n-2kifnn",
+      "description": "Sjekk antall studenter!!!"
     },
     {
       "id": "n-fuhsbh",
@@ -1699,8 +1700,8 @@
       "name": "Kulturledelse",
       "programmeType": "VU",
       "position": {
-        "x": -2462,
-        "y": 1306
+        "x": -2905,
+        "y": 1495
       },
       "students": 24,
       "group": "n-t8twlh"
@@ -1711,8 +1712,8 @@
       "name": "Kulturelt entreprenørskap",
       "programmeType": "VU",
       "position": {
-        "x": -2462,
-        "y": 1372
+        "x": -2905,
+        "y": 1561
       },
       "students": 27,
       "group": "n-t8twlh"
@@ -1830,8 +1831,8 @@
       "name": "Location recording",
       "programmeType": "VU",
       "position": {
-        "x": -2931,
-        "y": 1720
+        "x": -3158,
+        "y": 1488
       },
       "group": "n-ebljms",
       "students": 9
@@ -1842,8 +1843,8 @@
       "name": "Jazzkomposisjon",
       "programmeType": "VU",
       "position": {
-        "x": -2931,
-        "y": 1800
+        "x": -3158,
+        "y": 1568
       },
       "group": "n-ebljms",
       "students": 4
@@ -1854,8 +1855,8 @@
       "name": "Samtidsmusikk",
       "programmeType": "VU",
       "position": {
-        "x": -2931,
-        "y": 1880
+        "x": -3158,
+        "y": 1648
       },
       "group": "n-ebljms",
       "students": 6
@@ -1866,8 +1867,8 @@
       "name": "Improvisasjonsbasert samtidsmusikk",
       "programmeType": "VU",
       "position": {
-        "x": -2931,
-        "y": 1960
+        "x": -3158,
+        "y": 1728
       },
       "group": "n-ebljms",
       "students": 3
@@ -1878,8 +1879,8 @@
       "name": "Live Electronics",
       "programmeType": "VU",
       "position": {
-        "x": -2931,
-        "y": 2040
+        "x": -3158,
+        "y": 1808
       },
       "group": "n-ebljms",
       "students": 5
@@ -1902,8 +1903,8 @@
       "name": "Rytmisk ensembleledelse",
       "programmeType": "VU",
       "position": {
-        "x": -2628,
-        "y": 1703
+        "x": -2661,
+        "y": 1463
       },
       "students": 6
     },
@@ -1913,8 +1914,8 @@
       "name": "Barnekorledelse",
       "programmeType": "VU",
       "position": {
-        "x": -2654,
-        "y": 1809
+        "x": -2658,
+        "y": 1544
       }
     },
     {
@@ -1946,8 +1947,8 @@
       "kind": "programme_group",
       "name": "Ledelse og Entreprenørskap. VU",
       "position": {
-        "x": -2462,
-        "y": 1328
+        "x": -2905,
+        "y": 1517
       }
     },
     {
