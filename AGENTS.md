@@ -30,4 +30,4 @@ Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/ag
 - **Validation rules**: `docs/data-format.md` under Rules; code in `app/model/validate.js`.
 - **UI text**: `app/strings.js`.
 - **Node panel**: `app/views/node-panel.js`, one module per field kind. The presentation card's lists: `cardOf` in `app/model/card.js`.
-- **Checking UI in a real browser** (what the fake DOM can't do, e.g. `<dialog>`): `docs/agents/browser-check.md`.
+- **Checking UI in a real browser** (behaviour the fake DOM can't reach: `<dialog>`, focus, drag, layout that breaks function): `docs/agents/browser-check.md`.
