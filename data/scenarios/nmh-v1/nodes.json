@@ -394,8 +394,8 @@
       "kind": "role",
       "name": "Messing",
       "position": {
-        "x": -3634,
-        "y": 1426
+        "x": -4346,
+        "y": 1115
       },
       "roleType": "Fagkontakt",
       "fte": 0.06
@@ -405,8 +405,8 @@
       "kind": "role",
       "name": "Harpe",
       "position": {
-        "x": -3924,
-        "y": 1575
+        "x": -4544,
+        "y": 1266
       },
       "roleType": "Fagkontakt",
       "fte": 0
@@ -416,8 +416,8 @@
       "kind": "role",
       "name": "Strykere",
       "position": {
-        "x": -3629,
-        "y": 1576
+        "x": -4341,
+        "y": 1265
       },
       "roleType": "Fagkontakt",
       "fte": 0.06
@@ -427,8 +427,8 @@
       "kind": "role",
       "name": "Messingforum (Hovedinstrument)",
       "position": {
-        "x": -3837,
-        "y": 925
+        "x": -4144,
+        "y": 1712
       },
       "roleType": "Emneansvarlig"
     },
@@ -437,8 +437,8 @@
       "kind": "role",
       "name": "Treblås",
       "position": {
-        "x": -3628,
-        "y": 1503
+        "x": -4340,
+        "y": 1192
       },
       "roleType": "Fagkontakt",
       "fte": 0.06
@@ -448,8 +448,8 @@
       "kind": "role",
       "name": "Slagverk",
       "position": {
-        "x": -3437,
-        "y": 1426
+        "x": -4149,
+        "y": 1115
       },
       "roleType": "Fagkontakt",
       "fte": 0.04
@@ -459,8 +459,8 @@
       "kind": "role",
       "name": "Gitar",
       "position": {
-        "x": -3926,
-        "y": 1422
+        "x": -4546,
+        "y": 1113
       },
       "roleType": "Fagkontakt",
       "fte": 0
@@ -470,8 +470,8 @@
       "kind": "role",
       "name": "Akkordeon",
       "position": {
-        "x": -3922,
-        "y": 1496
+        "x": -4542,
+        "y": 1187
       },
       "roleType": "Fagkontakt",
       "fte": 0
@@ -481,8 +481,8 @@
       "kind": "role",
       "name": "Klaver",
       "position": {
-        "x": -3436,
-        "y": 1501
+        "x": -4148,
+        "y": 1190
       },
       "roleType": "Fagkontakt",
       "fte": 0.04
@@ -492,8 +492,8 @@
       "kind": "role",
       "name": "Sang",
       "position": {
-        "x": -3437,
-        "y": 1577
+        "x": -4149,
+        "y": 1266
       },
       "roleType": "Fagkontakt",
       "fte": 0.04
@@ -503,8 +503,8 @@
       "kind": "role",
       "name": "PPU for utøvende med MP",
       "position": {
-        "x": -4298,
-        "y": 1441
+        "x": -3933,
+        "y": 1717
       },
       "roleType": "Fagkontakt",
       "fte": 0.12
@@ -667,8 +667,8 @@
       "kind": "role",
       "name": "Slagverk",
       "position": {
-        "x": -3660,
-        "y": 595
+        "x": -3636,
+        "y": 593
       },
       "roleType": "Hovedlærer TUP",
       "fte": 0.05
@@ -762,8 +762,8 @@
       "name": "TUP",
       "bodyType": "Ledergruppe",
       "position": {
-        "x": -3543,
-        "y": 368
+        "x": -3468,
+        "y": 385
       }
     },
     {
@@ -1022,8 +1022,8 @@
       "name": "Utøvende klassisk",
       "programmeType": "BA",
       "position": {
-        "x": -1910,
-        "y": 1264
+        "x": -1919,
+        "y": 884
       },
       "group": "n-z4mvsz",
       "students": 156
@@ -1034,8 +1034,8 @@
       "name": "Utøvende klassisk",
       "programmeType": "MA",
       "position": {
-        "x": -1914,
-        "y": 1183
+        "x": -1923,
+        "y": 803
       },
       "group": "n-z4mvsz",
       "students": 91
@@ -1046,8 +1046,8 @@
       "name": "Utøvende IJ",
       "programmeType": "BA",
       "position": {
-        "x": -2384,
-        "y": 1333
+        "x": -2375,
+        "y": 803
       },
       "group": "n-b7dm4p",
       "students": 32
@@ -1058,8 +1058,8 @@
       "name": "Utøvende folkemusikk",
       "programmeType": "BA",
       "position": {
-        "x": -2194,
-        "y": 1333
+        "x": -2185,
+        "y": 803
       },
       "group": "n-b7dm4p",
       "students": 9
@@ -1070,8 +1070,8 @@
       "name": "Utøvende IJ",
       "programmeType": "MA",
       "position": {
-        "x": -2378,
-        "y": 1417
+        "x": -2369,
+        "y": 887
       },
       "group": "n-b7dm4p",
       "students": 14
@@ -1082,8 +1082,8 @@
       "name": "Utøvende folkemusikk",
       "programmeType": "MA",
       "position": {
-        "x": -2191,
-        "y": 1421
+        "x": -2182,
+        "y": 891
       },
       "group": "n-b7dm4p",
       "students": 3
@@ -1094,8 +1094,8 @@
       "name": "Kirkemusikk",
       "programmeType": "VU",
       "position": {
-        "x": -1470,
-        "y": 1111
+        "x": -1469,
+        "y": 962
       },
       "group": "n-fdbydb",
       "students": 10
@@ -1106,8 +1106,8 @@
       "name": "Kirkemusikk",
       "programmeType": "MA",
       "position": {
-        "x": -1471,
-        "y": 948
+        "x": -1470,
+        "y": 799
       },
       "group": "n-fdbydb",
       "students": 4
@@ -1118,8 +1118,8 @@
       "name": "Kirkemusikk",
       "programmeType": "BA",
       "position": {
-        "x": -1471,
-        "y": 1030
+        "x": -1470,
+        "y": 881
       },
       "group": "n-fdbydb",
       "students": 10
@@ -1204,8 +1204,8 @@
       "kind": "programme_group",
       "name": "Dirigering",
       "position": {
-        "x": -1683,
-        "y": 1153
+        "x": -1688,
+        "y": 867
       }
     },
     {
@@ -1214,8 +1214,8 @@
       "name": "Dirigering",
       "programmeType": "MA",
       "position": {
-        "x": -1684,
-        "y": 1163
+        "x": -1688,
+        "y": 877
       },
       "group": "n-bcd9k8",
       "students": 5
@@ -1226,8 +1226,8 @@
       "name": "Dirigering",
       "programmeType": "BA",
       "position": {
-        "x": -1683,
-        "y": 1087
+        "x": -1687,
+        "y": 801
       },
       "group": "n-bcd9k8",
       "students": 12
@@ -1238,8 +1238,8 @@
       "name": "Dirigering og ensembleledelse",
       "programmeType": "VU",
       "position": {
-        "x": -1683,
-        "y": 1241
+        "x": -1687,
+        "y": 955
       },
       "group": "n-bcd9k8",
       "students": 14
@@ -1309,7 +1309,7 @@
       "name": "Kirkemusikk",
       "position": {
         "x": -1470,
-        "y": 1019
+        "y": 870
       }
     },
     {
@@ -1317,8 +1317,8 @@
       "kind": "programme_group",
       "name": "Utøvende klassisk",
       "position": {
-        "x": -1911,
-        "y": 1431
+        "x": -1921,
+        "y": 1051
       }
     },
     {
@@ -1326,8 +1326,8 @@
       "kind": "programme_group",
       "name": "Utøvende IJ/folkemusikk",
       "position": {
-        "x": -2387,
-        "y": 1378
+        "x": -2281,
+        "y": 891
       }
     },
     {
@@ -1412,8 +1412,8 @@
       "name": "Klassisk",
       "programmeType": "TUP",
       "position": {
-        "x": -3567,
-        "y": 794
+        "x": -3402,
+        "y": 739
       },
       "students": 23
     },
@@ -1423,8 +1423,8 @@
       "name": "IJ",
       "programmeType": "TUP",
       "position": {
-        "x": -4173,
-        "y": 775
+        "x": -3737,
+        "y": 749
       },
       "students": 23
     },
@@ -1457,8 +1457,8 @@
       "name": "Kulturledelse",
       "programmeType": "VU",
       "position": {
-        "x": -2858,
-        "y": 1627
+        "x": -2584,
+        "y": 1329
       },
       "students": 24,
       "group": "n-t8twlh"
@@ -1469,8 +1469,8 @@
       "name": "Kulturelt entreprenørskap",
       "programmeType": "VU",
       "position": {
-        "x": -2858,
-        "y": 1693
+        "x": -2584,
+        "y": 1395
       },
       "students": 27,
       "group": "n-t8twlh"
@@ -1516,8 +1516,8 @@
       "name": "Akkompagnement og kammermusikk",
       "programmeType": "MA",
       "position": {
-        "x": -1909,
-        "y": 1470
+        "x": -1918,
+        "y": 1090
       },
       "students": 2,
       "group": "n-z4mvsz"
@@ -1528,8 +1528,8 @@
       "name": "Operarepetitør",
       "programmeType": "MA",
       "position": {
-        "x": -1909,
-        "y": 1550
+        "x": -1918,
+        "y": 1170
       },
       "students": 2,
       "group": "n-z4mvsz"
@@ -1540,8 +1540,8 @@
       "name": "NoCom – Den komponerende musiker",
       "programmeType": "MA",
       "position": {
-        "x": -2390,
-        "y": 1531
+        "x": -2381,
+        "y": 1001
       },
       "students": 6,
       "group": "n-b7dm4p"
@@ -1552,8 +1552,8 @@
       "name": "ECMAster",
       "programmeType": "MA",
       "position": {
-        "x": -1910,
-        "y": 1624
+        "x": -1919,
+        "y": 1244
       },
       "group": "n-z4mvsz"
     },
@@ -1563,8 +1563,8 @@
       "name": "Artist Diploma",
       "programmeType": "Other",
       "position": {
-        "x": -1911,
-        "y": 1701
+        "x": -1920,
+        "y": 1321
       },
       "students": 4,
       "group": "n-z4mvsz"
@@ -1691,8 +1691,8 @@
       "kind": "programme_group",
       "name": "Ledelse og Entreprenørskap. VU",
       "position": {
-        "x": -2858,
-        "y": 1649
+        "x": -2584,
+        "y": 1351
       }
     },
     {
