@@ -1,6 +1,6 @@
 // The Role sheet: pick a Studieleder, Fagkontakt or Programkontakt and see its
-// figures, its Programmes and everyone it deals with, grouped by category with
-// the Relationship that connects them (see model/tables/role-sheet.js). The
+// figures, its Programmes and everyone it deals with, grouped by category, the
+// Relationship that connects them on an i (see model/tables/role-sheet.js). The
 // Role is kept in the address (`role=<id>`), so a link to another resource
 // Role is an ordinary link and a reload shows the same sheet. FTE share and
 // Undervisere are editable; "remove" on a Programme removes only this Role's
@@ -171,7 +171,7 @@ function counterparts(ctx, { role, counterparts: categories }) {
           'ul',
           {},
           items.map(({ node, connections, isResourceRole }) =>
-            h('li', {}, isResourceRole ? roleLink(ctx, node) : node.name, h('span', { class: 'muted' }, ` · ${[...new Set(connections.map((c) => connectionText(ctx.scenario, role, c)))].join('; ')}`)),
+            h('li', {}, isResourceRole ? roleLink(ctx, node) : node.name, ' ', info([...new Set(connections.map((c) => connectionText(ctx.scenario, role, c)))].join('; '))),
           ),
         ),
       ),

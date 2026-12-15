@@ -88,22 +88,27 @@ test('the heading shows the Role type beside the name, and the name\'s label nam
   assert.equal(cell(h3, 'sl1:name').attrs['aria-label'], 'Name of Studieleder Studieleder A');
 });
 
-test('everyone the Role deals with is listed by category, with the Relationship; other resource Roles are links', () => {
-  const { ctx } = calls();
-  const who = dom.find(renderRoles(ctx), (el) => el.attrs.class === 'who')[0];
+const whoOf = (ctx) => dom.find(renderRoles(ctx), (el) => el.attrs.class === 'who')[0];
+const notes = (root) => Object.fromEntries(dom.find(root, (el) => el.tag === 'li').map((li) => [dom.textOf(li).replace(/\s*i$/, ''), dom.find(li, (el) => el.attrs.class === 'info')[0]]));
+
+test('everyone the Role deals with is listed by category, the connection only under an i; other resource Roles are links', () => {
+  const who = whoOf(calls().ctx);
   const text = dom.textOf(who);
   assert.match(text, /Fagkontakt \(1\)/);
   assert.match(text, /Programutvalg \(1\)/);
-  assert.match(text, /Programutvalg A\s+· Responsible for Programme group Komposisjon/); // a Body Responsible for the Programme group
-  assert.match(text, /Fagkontakt X\s+· Responsible for Programme Jazz \(BA\)/);
+  assert.doesNotMatch(text, /·|Responsible for/); // no visible connection text
+  const info = notes(who);
+  assert.equal(info['Programutvalg A'].attrs['data-note'], 'Responsible for Programme group Komposisjon'); // a Body Responsible for the Programme group
+  assert.equal(info['Fagkontakt X'].attrs['data-note'], 'Responsible for Programme Jazz (BA)');
+  assert.equal(info['Fagkontakt X'].attrs['aria-label'], 'Responsible for Programme Jazz (BA)');
   assert.deepEqual(links(who), [['Fagkontakt X', '#/scenario/now/tables?view=roles&role=fk']]);
 });
 
-test('a connection to the Role itself names it with its Role type', () => {
+test('a connection to the Role itself names it with its Role type, and several connections share one note', () => {
   const s = scenario();
   s.relationships.push({ id: 'r5', type: 'membership', from: 'sl1', to: 'pu' });
-  const who = dom.find(renderRoles(calls({}, { scenario: s }).ctx), (el) => el.attrs.class === 'who')[0];
-  assert.match(dom.textOf(who), /Has member Studieleder Studieleder A/);
+  const info = notes(whoOf(calls({}, { scenario: s }).ctx));
+  assert.equal(info['Programutvalg A'].attrs['data-note'], 'Responsible for Programme group Komposisjon; Has member Studieleder Studieleder A');
 });
 
 test('a Role that deals with no one says so', () => {
