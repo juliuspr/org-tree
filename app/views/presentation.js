@@ -10,7 +10,7 @@
 // Which Pathways and Hops are shown is kept in app/presentation-state.js;
 // drawing them is the renderer's job (view.pathways).
 import { h } from '../dom.js';
-import { COURSE_RELATIONSHIP_ENDS, RESPONSIBLE_TO_KINDS, membersOf, nodeType, programmeOf, programmesOf, responsibleFor, variantsOf } from '../model/index.js';
+import { cardOf, nodeType } from '../model/index.js';
 import {
   chooseSignal,
   comparePathway,
@@ -30,7 +30,20 @@ import { hasTypeDocument, readTypeDocument } from './type-document-dialog.js';
 
 const PLAY_INTERVAL = 1600; // ms between Hops while playing
 const CLICK_SLOP = 4; // px the pointer may move and still count as a click
-const COURSE_SECTION_KEY = { part_of: 'partOf', placed_in: 'placedIn' }; // the strings of each COURSE_RELATIONSHIP_ENDS type
+// The heading of each list on a Node's card (see cardOf).
+const CARD_LIST_HEADING = {
+  members: 'present.members',
+  programmes: 'programmeGroup.programmes',
+  programmeGroup: 'kind.programme_group',
+  programme: 'variant.programme',
+  variants: 'variant.variants',
+  'part_of.in': 'present.partOf.in',
+  'part_of.out': 'present.partOf.out',
+  'placed_in.in': 'present.placedIn.in',
+  'placed_in.out': 'present.placedIn.out',
+  'responsible.in': 'present.inChargeOf',
+  'responsible.out': 'present.responsibleFor',
+};
 
 /**
  * @param {{
@@ -312,36 +325,6 @@ export function createPresentation({ svg, scenario, toolbarHost, panelHost, card
         { class: 'card-document' },
         h('button', { type: 'button', onclick: () => readTypeDocument(current, node) }, t(`document.read.${node.kind}`)),
       );
-    const members = node.kind === 'body' || node.kind === 'unit' ? membersOf(current, node.id) : [];
-    // Responsible for: a Programme lists who is in charge of it, directly and through its group;
-    // any other Node Responsible for can point to (RESPONSIBLE_TO_KINDS) who is in charge of it;
-    // a Role or Body what it is in charge of.
-    const byId = new Map(current.nodes.map((n) => [n.id, n]));
-    const isResponsibleTarget = RESPONSIBLE_TO_KINDS.includes(node.kind);
-    // "Name · Type", and for a Programme group "Name · BA, MA, VU".
-    const typed = (n) => [n.name, nodeType(current, n)].filter(Boolean).join(' · ');
-    // The section for a COURSE_RELATIONSHIP_ENDS type: titled "in" when this Node is at its `to` end, else "out".
-    const courseSection = (type) =>
-      listSection(
-        t(`present.${COURSE_SECTION_KEY[type]}.${COURSE_RELATIONSHIP_ENDS[type].to.includes(node.kind) ? 'in' : 'out'}`),
-        current.relationships
-          .filter((r) => r.type === type && (r.from === node.id || r.to === node.id))
-          .map((r) => byId.get(r.from === node.id ? r.to : r.from))
-          .filter(Boolean)
-          .map(typed),
-      );
-    const responsibilities =
-      node.kind === 'programme'
-        ? responsibleFor(current, node.id).map(({ node: by, group }) =>
-            group ? t('present.throughGroup', { name: typed(by), group: group.name }) : typed(by))
-        : current.relationships
-            .filter((r) => r.type === 'responsible_for' && (isResponsibleTarget ? r.to : r.from) === node.id)
-            .map((r) => byId.get(isResponsibleTarget ? r.from : r.to))
-            .filter(Boolean)
-            .map(typed);
-    const listSection = (heading, items) =>
-      items.length > 0 &&
-      h('section', { class: 'card-document' }, h('h3', {}, heading), h('ul', {}, ...items.map((item) => h('li', {}, item))));
     return [
       h(
         'header',
@@ -358,17 +341,8 @@ export function createPresentation({ svg, scenario, toolbarHost, panelHost, card
       node.kind === 'role' &&
         (node.fte !== undefined || node.headcount !== undefined) &&
         h('dl', { class: 'card-facts' }, row(t('field.fte'), node.fte), row(t('field.headcount'), node.headcount)),
-      listSection(t('present.members'), members.map(memberLabel)),
-      node.kind === 'programme_group' && listSection(t('programmeGroup.programmes'), programmesOf(current, node.id).map(typed)),
-      node.group && byId.has(node.group) && listSection(t('kind.programme_group'), [byId.get(node.group).name]),
-      // A Variant's Programme; a Programme's Variants (#43).
-      node.kind === 'variant' && programmeOf(current, node) && listSection(t('variant.programme'), [typed(programmeOf(current, node))]),
-      node.kind === 'programme' && listSection(t('variant.variants'), variantsOf(current, node.id).map((v) => v.name)),
-      // Part of and Placed in: each lists the Nodes at the other end, whichever end this Node is.
-      ...Object.keys(COURSE_RELATIONSHIP_ENDS).map(courseSection),
-      listSection(
-        t(isResponsibleTarget ? 'present.inChargeOf' : 'present.responsibleFor'),
-        responsibilities,
+      ...cardOf(current, node).map(({ list, items }) =>
+        h('section', { class: 'card-document' }, h('h3', {}, t(CARD_LIST_HEADING[list])), h('ul', {}, ...items.map((item) => h('li', {}, itemLabel(item))))),
       ),
       documentSection(),
     ];
@@ -432,6 +406,9 @@ export function createPresentation({ svg, scenario, toolbarHost, panelHost, card
   };
 }
 
-function memberLabel({ role, function: fn }) {
-  return fn && fn !== 'member' ? `${role.name} (${t(`function.${fn}`)})` : role.name;
+/** One item of a card's list (see cardOf): "Name · Type", a member's function, or the Programme group it is through. */
+function itemLabel({ name, type, function: fn, through }) {
+  const label = [name, type].filter(Boolean).join(' · ');
+  if (through) return t('present.throughGroup', { name: label, group: through });
+  return fn && fn !== 'member' ? `${label} (${t(`function.${fn}`)})` : label;
 }

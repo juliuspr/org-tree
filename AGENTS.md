@@ -23,3 +23,11 @@ Default vocabulary: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-
 ### Domain docs
 
 Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
+
+## Where things are
+
+- **Model**: `app/model/index.js` is the public interface, one file per concern, no DOM. `TYPE_LISTS` in `type-lists.js` holds what varies per type.
+- **Validation rules**: `docs/data-format.md` under Rules; code in `app/model/validate.js`.
+- **UI text**: `app/strings.js`.
+- **Node panel**: `app/views/node-panel.js`, one module per field kind. The presentation card's lists: `cardOf` in `app/model/card.js`.
+- **Checking UI in a real browser** (what the fake DOM can't do, e.g. `<dialog>`): `docs/agents/browser-check.md`.

@@ -10,7 +10,9 @@
 //   dom.restore();
 //
 // Only what the tests need: attributes, children, listeners, `data-*`
-// (as `dataset`), `contains`, `querySelectorAll('[data-cell]')`, `focus`.
+// (as `dataset`), `hidden` (reflecting its attribute), `textContent`, `contains`,
+// `querySelectorAll` ('[data-cell]' or tag names such as 'input, textarea'),
+// `focus`, `select` and `dispatchEvent`.
 
 class Text {
   constructor(text) {
@@ -32,7 +34,28 @@ export class El {
   setAttribute(name, value) {
     this.attrs[name] = value;
     if (name.startsWith('data-')) this.dataset[name.slice(5)] = value;
-    if (name === 'value') this.value = value;
+    if (name === 'value' || name === 'id') this[name] = value;
+  }
+
+  /** Reflects the `hidden` attribute, as in a browser. */
+  get hidden() {
+    return 'hidden' in this.attrs;
+  }
+
+  set hidden(value) {
+    if (value) this.attrs.hidden = '';
+    else delete this.attrs.hidden;
+  }
+
+  /** Setting it replaces the children with that text, as in a browser. */
+  get textContent() {
+    const parts = [];
+    for (const child of this.children) parts.push(child instanceof Text ? child.text : child.textContent);
+    return parts.join('');
+  }
+
+  set textContent(value) {
+    this.replaceChildren(...(value === '' ? [] : [value]));
   }
 
   addEventListener(type, listener) {
@@ -87,12 +110,19 @@ export class El {
   }
 
   querySelectorAll(selector) {
-    if (selector !== '[data-cell]') throw new Error(`fake DOM: unsupported selector ${selector}`);
+    const tags = selector.split(',').map((part) => part.trim());
+    const matches =
+      selector === '[data-cell]'
+        ? (el) => el.dataset.cell !== undefined
+        : tags.every((tag) => /^[a-z]+$/.test(tag))
+          ? (el) => tags.includes(el.tag)
+          : null;
+    if (!matches) throw new Error(`fake DOM: unsupported selector ${selector}`);
     const found = [];
     const walk = (el) => {
       for (const child of el.children) {
         if (!(child instanceof El)) continue;
-        if (child.dataset.cell !== undefined) found.push(child);
+        if (matches(child)) found.push(child);
         walk(child);
       }
     };
@@ -104,14 +134,30 @@ export class El {
     this.doc.activeElement = this;
   }
 
+  /** Select a text field's text: nothing to show here. */
+  select() {}
+
   /** Leave the field: its `blur` listener runs. (A browser would also fire `change` itself if the value differs from when the field was focused; tests dispatch that by hand.) */
   blur() {
     if (this.doc.activeElement === this) this.doc.activeElement = null;
     this.listeners.blur?.({ target: this, type: 'blur' });
   }
 
+  /**
+   * Run this element's listener for `event.type` with the event's other fields
+   * (e.g. `key`). Returns false if the listener called `preventDefault`, as in a browser.
+   */
   dispatchEvent(event) {
-    this.listeners[event.type]?.({ target: this, type: event.type });
+    let prevented = false;
+    this.listeners[event.type]?.({
+      ...event,
+      target: this,
+      preventDefault: () => {
+        prevented = true;
+      },
+      stopPropagation: () => {},
+    });
+    return !prevented;
   }
 }
 
