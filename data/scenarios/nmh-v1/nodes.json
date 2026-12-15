@@ -416,8 +416,8 @@
       "kind": "role",
       "name": "Strykere",
       "position": {
-        "x": -4341,
-        "y": 1265
+        "x": -4147,
+        "y": 1114
       },
       "roleType": "Fagkontakt",
       "fte": 0.06
@@ -427,8 +427,8 @@
       "kind": "role",
       "name": "Messingforum (Hovedinstrument)",
       "position": {
-        "x": -4144,
-        "y": 1712
+        "x": -3870,
+        "y": 2071
       },
       "roleType": "Emneansvarlig"
     },
@@ -448,8 +448,8 @@
       "kind": "role",
       "name": "Slagverk",
       "position": {
-        "x": -4149,
-        "y": 1115
+        "x": -4345,
+        "y": 1270
       },
       "roleType": "Fagkontakt",
       "fte": 0.04
@@ -503,8 +503,8 @@
       "kind": "role",
       "name": "PPU for utøvende med MP",
       "position": {
-        "x": -3933,
-        "y": 1717
+        "x": -4107,
+        "y": 1563
       },
       "roleType": "Fagkontakt",
       "fte": 0.12
@@ -514,8 +514,8 @@
       "kind": "role",
       "name": "Utøving med musikkforskning",
       "position": {
-        "x": -2128,
-        "y": 1661
+        "x": -2368,
+        "y": 1371
       },
       "roleType": "Fagkontakt",
       "fte": 0.12
@@ -1044,8 +1044,8 @@
       "name": "Utøvende klassisk",
       "programmeType": "BA",
       "position": {
-        "x": -1919,
-        "y": 884
+        "x": -1940,
+        "y": 868
       },
       "group": "n-z4mvsz",
       "students": 156
@@ -1056,8 +1056,8 @@
       "name": "Utøvende klassisk",
       "programmeType": "MA",
       "position": {
-        "x": -1923,
-        "y": 803
+        "x": -1944,
+        "y": 787
       },
       "group": "n-z4mvsz",
       "students": 91
@@ -1068,8 +1068,8 @@
       "name": "Utøvende IJ",
       "programmeType": "BA",
       "position": {
-        "x": -2375,
-        "y": 803
+        "x": -2402,
+        "y": 781
       },
       "group": "n-b7dm4p",
       "students": 32
@@ -1080,8 +1080,8 @@
       "name": "Utøvende folkemusikk",
       "programmeType": "BA",
       "position": {
-        "x": -2185,
-        "y": 803
+        "x": -2212,
+        "y": 781
       },
       "group": "n-b7dm4p",
       "students": 9
@@ -1092,8 +1092,8 @@
       "name": "Utøvende IJ",
       "programmeType": "MA",
       "position": {
-        "x": -2369,
-        "y": 887
+        "x": -2396,
+        "y": 865
       },
       "group": "n-b7dm4p",
       "students": 14
@@ -1104,8 +1104,8 @@
       "name": "Utøvende folkemusikk",
       "programmeType": "MA",
       "position": {
-        "x": -2182,
-        "y": 891
+        "x": -2209,
+        "y": 869
       },
       "group": "n-b7dm4p",
       "students": 3
@@ -1197,8 +1197,8 @@
       "name": "Musikkterapi",
       "programmeType": "MA",
       "position": {
-        "x": -989,
-        "y": 728
+        "x": -1024,
+        "y": 773
       },
       "students": 34,
       "group": "n-9j1ei3"
@@ -1208,8 +1208,8 @@
       "kind": "programme_group",
       "name": "Musikkterapi",
       "position": {
-        "x": -990,
-        "y": 753
+        "x": -1026,
+        "y": 798
       }
     },
     {
@@ -1217,8 +1217,8 @@
       "kind": "programme_group",
       "name": "Musikkteori",
       "position": {
-        "x": -1195,
-        "y": 2003
+        "x": -1597,
+        "y": 1393
       }
     },
     {
@@ -1226,8 +1226,8 @@
       "kind": "programme_group",
       "name": "Dirigering",
       "position": {
-        "x": -1688,
-        "y": 867
+        "x": -1691,
+        "y": 852
       }
     },
     {
@@ -1236,8 +1236,8 @@
       "name": "Dirigering",
       "programmeType": "MA",
       "position": {
-        "x": -1688,
-        "y": 877
+        "x": -1692,
+        "y": 862
       },
       "group": "n-bcd9k8",
       "students": 5
@@ -1248,8 +1248,8 @@
       "name": "Dirigering",
       "programmeType": "BA",
       "position": {
-        "x": -1687,
-        "y": 801
+        "x": -1691,
+        "y": 786
       },
       "group": "n-bcd9k8",
       "students": 12
@@ -1260,8 +1260,8 @@
       "name": "Dirigering og ensembleledelse",
       "programmeType": "VU",
       "position": {
-        "x": -1687,
-        "y": 955
+        "x": -1691,
+        "y": 940
       },
       "group": "n-bcd9k8",
       "students": 14
@@ -1281,8 +1281,8 @@
       "name": "Pianostemmer",
       "programmeType": "Other",
       "position": {
-        "x": -3320,
-        "y": 1184
+        "x": -3049,
+        "y": 763
       },
       "students": 6
     },
@@ -1339,8 +1339,8 @@
       "kind": "programme_group",
       "name": "Utøvende klassisk",
       "position": {
-        "x": -1921,
-        "y": 1051
+        "x": -1941,
+        "y": 1035
       }
     },
     {
@@ -1348,8 +1348,8 @@
       "kind": "programme_group",
       "name": "Utøvende IJ/folkemusikk",
       "position": {
-        "x": -2281,
-        "y": 891
+        "x": -2308,
+        "y": 869
       }
     },
     {
@@ -1357,8 +1357,8 @@
       "kind": "programme_group",
       "name": "Frie studier",
       "position": {
-        "x": -2617,
-        "y": 1378
+        "x": -2622,
+        "y": 813
       }
     },
     {
@@ -1366,8 +1366,8 @@
       "kind": "programme_group",
       "name": "Videreutdanninger",
       "position": {
-        "x": -2188,
-        "y": 2093
+        "x": -2931,
+        "y": 1869
       }
     },
     {
@@ -1517,8 +1517,8 @@
       "name": "FRIBA",
       "programmeType": "BA",
       "position": {
-        "x": -2500,
-        "y": 1850
+        "x": -2622,
+        "y": 784
       },
       "group": "n-y7nsix",
       "students": 20
@@ -1529,8 +1529,8 @@
       "name": "FRIMA",
       "programmeType": "MA",
       "position": {
-        "x": -2500,
-        "y": 1930
+        "x": -2622,
+        "y": 864
       },
       "group": "n-y7nsix",
       "students": 7
@@ -1541,8 +1541,8 @@
       "name": "Utøving med musikkforskning",
       "programmeType": "MA",
       "position": {
-        "x": -2059,
-        "y": 1567
+        "x": -2365,
+        "y": 1450
       },
       "students": 7
     },
@@ -1552,8 +1552,8 @@
       "name": "Akkompagnement og kammermusikk",
       "programmeType": "MA",
       "position": {
-        "x": -1918,
-        "y": 1090
+        "x": -1939,
+        "y": 1074
       },
       "students": 2,
       "group": "n-z4mvsz"
@@ -1564,8 +1564,8 @@
       "name": "Operarepetitør",
       "programmeType": "MA",
       "position": {
-        "x": -1918,
-        "y": 1170
+        "x": -1939,
+        "y": 1154
       },
       "students": 2,
       "group": "n-z4mvsz"
@@ -1576,8 +1576,8 @@
       "name": "NoCom – Den komponerende musiker",
       "programmeType": "MA",
       "position": {
-        "x": -2381,
-        "y": 1001
+        "x": -2408,
+        "y": 979
       },
       "students": 6,
       "group": "n-b7dm4p"
@@ -1588,8 +1588,8 @@
       "name": "ECMAster",
       "programmeType": "MA",
       "position": {
-        "x": -1919,
-        "y": 1244
+        "x": -1940,
+        "y": 1228
       },
       "group": "n-z4mvsz"
     },
@@ -1599,8 +1599,8 @@
       "name": "Artist Diploma",
       "programmeType": "Other",
       "position": {
-        "x": -1920,
-        "y": 1321
+        "x": -1941,
+        "y": 1305
       },
       "students": 4,
       "group": "n-z4mvsz"
@@ -1611,8 +1611,8 @@
       "name": "Location recording",
       "programmeType": "VU",
       "position": {
-        "x": -2188,
-        "y": 1944
+        "x": -2931,
+        "y": 1720
       },
       "group": "n-ebljms",
       "students": 9
@@ -1623,8 +1623,8 @@
       "name": "Jazzkomposisjon",
       "programmeType": "VU",
       "position": {
-        "x": -2188,
-        "y": 2024
+        "x": -2931,
+        "y": 1800
       },
       "group": "n-ebljms",
       "students": 4
@@ -1635,8 +1635,8 @@
       "name": "Samtidsmusikk",
       "programmeType": "VU",
       "position": {
-        "x": -2188,
-        "y": 2104
+        "x": -2931,
+        "y": 1880
       },
       "group": "n-ebljms",
       "students": 6
@@ -1647,8 +1647,8 @@
       "name": "Improvisasjonsbasert samtidsmusikk",
       "programmeType": "VU",
       "position": {
-        "x": -2188,
-        "y": 2184
+        "x": -2931,
+        "y": 1960
       },
       "group": "n-ebljms",
       "students": 3
@@ -1659,8 +1659,8 @@
       "name": "Live Electronics",
       "programmeType": "VU",
       "position": {
-        "x": -2188,
-        "y": 2264
+        "x": -2931,
+        "y": 2040
       },
       "group": "n-ebljms",
       "students": 5
@@ -1671,8 +1671,8 @@
       "name": "Musikk og helse",
       "programmeType": "VU",
       "position": {
-        "x": -992,
-        "y": 800
+        "x": -1027,
+        "y": 845
       },
       "students": 38,
       "group": "n-9j1ei3"
@@ -1683,8 +1683,8 @@
       "name": "Rytmisk ensembleledelse",
       "programmeType": "VU",
       "position": {
-        "x": -1566,
-        "y": 1645
+        "x": -2628,
+        "y": 1703
       },
       "students": 6
     },
@@ -1694,8 +1694,8 @@
       "name": "Barnekorledelse",
       "programmeType": "VU",
       "position": {
-        "x": -1566,
-        "y": 1730
+        "x": -2654,
+        "y": 1809
       }
     },
     {
@@ -1704,8 +1704,8 @@
       "name": "Musikkteori og musikkhistorie",
       "programmeType": "VU",
       "position": {
-        "x": -1195,
-        "y": 2051
+        "x": -1597,
+        "y": 1442
       },
       "students": 2,
       "group": "n-du0mq0"
@@ -1716,8 +1716,8 @@
       "name": "Praksisorientert musikkanalyse",
       "programmeType": "MA",
       "position": {
-        "x": -1195,
-        "y": 1976
+        "x": -1597,
+        "y": 1367
       },
       "group": "n-du0mq0",
       "students": 9
