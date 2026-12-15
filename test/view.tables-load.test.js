@@ -186,6 +186,7 @@ test('the Tables view has a tab for each table, in the address, and shows the on
   const tabs = dom.find(container, (el) => el.attrs.role === 'tab');
   assert.deepEqual(tabs.map((tab) => tab.attrs.href), ['#/scenario/now/tables?view=ledger', '#/scenario/now/tables?view=load', '#/scenario/now/tables?view=matrix', '#/scenario/now/tables?view=roles']);
   assert.deepEqual(tabs.map((tab) => tab.attrs['aria-selected']), ['false', 'true', 'false', 'false']);
+  assert.deepEqual(tabs.map((tab) => dom.textOf(tab)), ['Programme ledger', 'Studieleder load', 'Dependency matrix', 'Sheets']);
   assert.match(dom.textOf(container), /Studieleder load: one row per Studieleder/);
   view.destroy();
 });
@@ -195,7 +196,7 @@ test('changing the address parameter switches the table without a reload', async
   const view = showTables({ session: fakeSession(), container, toolbar: h('div'), params: { view: 'load' } });
   view.setParams({ view: 'roles', role: 'sl2' });
   await tick();
-  assert.match(dom.textOf(container), /Role sheet: pick a Role/);
+  assert.match(dom.textOf(container), /Sheets: pick a Role or Body/);
   view.setParams({ view: 'unknown' });
   await tick();
   assert.match(dom.textOf(container), /Programme ledger, grouped/); // an unknown table falls back to the first

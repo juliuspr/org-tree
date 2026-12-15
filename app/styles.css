@@ -760,6 +760,7 @@ table.t { border-collapse: collapse; background: var(--panel); font-size: 0.85re
 .tag.role { background: var(--role); border-color: var(--role-stroke); }
 .tag { --tag-colour: var(--programme-stroke); }
 .tag.role-type { --tag-colour: var(--role-stroke); }
+.tag.body-type { background: var(--body); border-color: var(--body-stroke); --tag-colour: var(--body-stroke); }
 .tag.type-tone { background: var(--type-colour); border-color: var(--type-colour); color: #fff; font-weight: 600; }
 /* "+ Programme" and Delete show on hover or focus, so a quiet ledger is mostly figures; always on a touch screen. */
 @media (hover: hover) {
@@ -770,7 +771,7 @@ table.t { border-collapse: collapse; background: var(--panel); font-size: 0.85re
 /* A Programme outside a Programme group heads its rows like a group does. */
 .t tr.lone > td:nth-child(-n+2) input { font-weight: 700; }
 
-/* Studieleder load and Role sheet (#33). */
+/* Studieleder load and Sheets (#33, #47). */
 .t button.sort { font: inherit; font-weight: 600; background: none; border: none; padding: 0; cursor: pointer; color: inherit; }
 .t button.sort:hover, .t button.sort:focus-visible { color: var(--accent); }
 .t td.chips { max-width: 22rem; }
@@ -803,6 +804,10 @@ a.link:hover, .t button.link:hover { text-decoration: underline; }
 .info:hover::after, .info:focus::after { content: attr(data-note); position: absolute; top: 1.3rem; left: -0.5rem; z-index: 5; width: 16rem; padding: 0.4rem 0.55rem; background: #222; color: #fff; border-radius: 4px; font-size: 0.75rem; font-style: normal; font-weight: 400; line-height: 1.35; text-align: left; white-space: normal; }
 .kpi:last-child .info::after { left: auto; right: -0.5rem; }
 .sheet table.programmes { margin-bottom: 1rem; }
+.sheet .members { margin-bottom: 1rem; font-size: 0.85rem; }
+.sheet .members h4 { margin: 0 0 0.4rem; }
+.sheet .members ul { margin: 0; padding-left: 1rem; }
+.sheet .members .muted { color: var(--muted); }
 .who { columns: 2; font-size: 0.85rem; }
 .who h4 { margin: 0 0 0.5rem; columns: 1; column-span: all; }
 .who section { break-inside: avoid; margin-bottom: 0.7rem; }

@@ -1,4 +1,4 @@
-// The Role sheet (#33) drawn into a fake DOM (test/helpers/fake-dom.js).
+// The Role sheet (#33) of the Sheets tab drawn into a fake DOM (test/helpers/fake-dom.js).
 import { test, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { installFakeDom } from './helpers/fake-dom.js';
@@ -54,17 +54,24 @@ test('the sheet draws without stray text, and shows the first Role until another
   const sheet = renderRoles(ctx);
   assert.doesNotMatch(dom.textOf(sheet), /\[object|null|undefined/);
   assert.ok(cell(sheet, 'sl1:name'));
-  assert.ok(cell(renderRoles(calls({ role: 'fk' }).ctx), 'fk:name'));
-  assert.ok(cell(renderRoles(calls({ role: 'unknown' }).ctx), 'sl1:name'));
+  assert.ok(cell(renderRoles(calls({ sheet: 'fk' }).ctx), 'fk:name'));
+  assert.ok(cell(renderRoles(calls({ role: 'fk' }).ctx), 'fk:name')); // an old link
+  assert.ok(cell(renderRoles(calls({ sheet: 'sl1', role: 'fk' }).ctx), 'sl1:name'));
+  assert.ok(cell(renderRoles(calls({ sheet: 'unknown' }).ctx), 'sl1:name'));
 });
 
 test('the list has every Studieleder, Fagkontakt and Programkontakt Role as a link that keeps the address and names the Role', () => {
   const { ctx } = calls({ baseline: 'forslag' });
   const list = dom.find(renderRoles(ctx), (el) => el.tag === 'nav')[0];
   assert.deepEqual(links(list), [
-    ['Studieleder A', '#/scenario/now/tables?baseline=forslag&view=roles&role=sl1'],
-    ['Fagkontakt X', '#/scenario/now/tables?baseline=forslag&view=roles&role=fk'],
+    ['Studieleder A', '#/scenario/now/tables?baseline=forslag&view=roles&sheet=sl1'],
+    ['Fagkontakt X', '#/scenario/now/tables?baseline=forslag&view=roles&sheet=fk'],
   ]);
+});
+
+test('a link from a Sheet opened by an old role= link leaves role= out', () => {
+  const list = dom.find(renderRoles(calls({ role: 'fk' }).ctx), (el) => el.tag === 'nav')[0];
+  assert.equal(links(list)[0][1], '#/scenario/now/tables?view=roles&sheet=sl1');
 });
 
 test('the sheet lists the Programmes, with a Programme group as a row above its Programmes, and the students', () => {
@@ -91,7 +98,7 @@ test('the heading shows the Role type beside the name, and the name\'s label nam
 const whoOf = (ctx) => dom.find(renderRoles(ctx), (el) => el.attrs.class === 'who')[0];
 const notes = (root) => Object.fromEntries(dom.find(root, (el) => el.tag === 'li').map((li) => [dom.textOf(li).replace(/\s*i$/, ''), dom.find(li, (el) => el.attrs.class === 'info')[0]]));
 
-test('everyone the Role deals with is listed by category, the connection only under an i; other resource Roles are links', () => {
+test('everyone the Role deals with is listed by category, the connection only under an i; resource Roles and Bodies are links', () => {
   const who = whoOf(calls().ctx);
   const text = dom.textOf(who);
   assert.match(text, /Fagkontakt \(1\)/);
@@ -101,7 +108,7 @@ test('everyone the Role deals with is listed by category, the connection only un
   assert.equal(info['Programutvalg A'].attrs['data-note'], 'Responsible for Programme group Komposisjon'); // a Body Responsible for the Programme group
   assert.equal(info['Fagkontakt X'].attrs['data-note'], 'Responsible for Programme Jazz (BA)');
   assert.equal(info['Fagkontakt X'].attrs['aria-label'], 'Responsible for Programme Jazz (BA)');
-  assert.deepEqual(links(who), [['Fagkontakt X', '#/scenario/now/tables?view=roles&role=fk']]);
+  assert.deepEqual(links(who), [['Fagkontakt X', '#/scenario/now/tables?view=roles&sheet=fk'], ['Programutvalg A', '#/scenario/now/tables?view=roles&sheet=pu']]);
 });
 
 test('a connection to the Role itself names it with its Role type, and several connections share one note', () => {

@@ -3,7 +3,8 @@
 //   #/scenario/<id>                     one Scenario on the canvas
 //   #/scenario/<id>/tables              the Scenario's Tables view
 //   #/scenario/<id>/tables?view=<table>&baseline=<id>
-//                                       a table (ledger, load, matrix, roles) and
+//                                       a table (ledger, load, matrix, roles: the
+//                                       Sheets, with sheet=<node id>) and
 //                                       the Scenario to compare with
 // Pure: no DOM.
 
