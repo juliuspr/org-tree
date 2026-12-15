@@ -170,8 +170,8 @@ function counterparts(ctx, { role, counterparts: categories }) {
         h(
           'ul',
           {},
-          items.map(({ node, connections, isResourceRole }) =>
-            h('li', {}, isResourceRole ? roleLink(ctx, node) : node.name, ' ', info([...new Set(connections.map((c) => connectionText(ctx.scenario, role, c)))].join('; '))),
+          items.map(({ node, connections, hasSheet }) =>
+            h('li', {}, hasSheet && node.kind === 'role' ? roleLink(ctx, node) : node.name, ' ', info([...new Set(connections.map((c) => connectionText(ctx.scenario, role, c)))].join('; '))),
           ),
         ),
       ),
