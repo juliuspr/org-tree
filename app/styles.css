@@ -651,7 +651,7 @@ dialog::backdrop { background: rgb(0 0 0 / 0.3); overflow: hidden; overscroll-be
 }
 .canvas.present-animate .hops .hop-current.hop-off { animation: hop-fade 0.9s ease-out; }
 .canvas.present-animate .hop-badges .hop-current { animation: hop-fade 0.4s ease-out 0.5s backwards; }
-.canvas.present-animate .pathway-end { animation: hop-fade 0.5s ease-out 0.8s backwards; }
+.canvas.present-animate .pathway:has(.hop-current) .pathway-end { animation: hop-fade 0.5s ease-out 0.8s backwards; }
 @keyframes hop-draw { to { stroke-dashoffset: 0; } }
 @keyframes hop-fade { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
