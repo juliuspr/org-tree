@@ -6,6 +6,7 @@
 // Undervisere are editable cells.
 import { h } from '../../dom.js';
 import { studiederLoad } from '../../model/index.js';
+import { typeTagAttrs } from '../../render/type-tone.js';
 import { t } from '../../strings.js';
 import { countCell, fteCell, nameCell } from './cells.js';
 import { deltaMarker } from './delta.js';
@@ -64,7 +65,7 @@ function loadRow(ctx, columns, row) {
     'tr',
     {},
     h('td', { class: 'name' }, nameCell(ctx, role)),
-    h('td', { class: 'chips' }, row.programmes.map((p) => h('span', { class: 'chip', title: t('tables.load.programmeStudents', { count: p.students ?? 0 }) }, `${p.programmeType} ${p.name}`))),
+    h('td', { class: 'chips' }, row.programmes.map((p) => h('span', { class: 'chip', title: t('tables.load.programmeStudents', { count: p.students ?? 0 }) }, h('span', typeTagAttrs(ctx.scenario, p, 'tag'), p.programmeType), p.name))),
     columns.map((column) => {
       const style = `background: rgba(${SHADE}, ${(row.shade[column.key] * 0.55).toFixed(2)})`;
       return h('td', { class: 'n', style }, valueCell(ctx, role, column, row.values[column.key]));

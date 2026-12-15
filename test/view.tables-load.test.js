@@ -51,6 +51,18 @@ test('the load body holds table rows and no stray text from arrays or nothing', 
   assert.match(dom.textOf(table), /Studieleder load/);
 });
 
+test("a Programme chip leads with its type as a tag in the type's colour", () => {
+  const { ctx } = calls();
+  const chips = dom.find(renderLoad(ctx), (el) => el.attrs.class === 'chip');
+  assert.deepEqual(
+    chips.map((chip) => chip.children[0].attrs),
+    [
+      { class: 'tag type-tone', style: '--type-hue: 0; --type-shade: 0' },
+      { class: 'tag type-tone', style: '--type-hue: 0; --type-shade: 0' },
+    ],
+  );
+});
+
 test('each row shows the Studieleder\'s Programmes, students and the counts by category', () => {
   const { ctx } = calls();
   const rows = bodyRows(renderLoad(ctx));

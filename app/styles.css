@@ -774,7 +774,9 @@ table.t { border-collapse: collapse; background: var(--panel); font-size: 0.85re
 .t button.sort { font: inherit; font-weight: 600; background: none; border: none; padding: 0; cursor: pointer; color: inherit; }
 .t button.sort:hover, .t button.sort:focus-visible { color: var(--accent); }
 .t td.chips { max-width: 22rem; }
-.chip { display: inline-block; font-size: 0.75rem; padding: 0 0.35rem; margin: 1px; border-radius: 10px; background: var(--programme); white-space: nowrap; }
+.chip { display: inline-block; font-size: 0.75rem; padding: 0 0.35rem 0 1px; margin: 1px; border-radius: 10px; background: var(--programme); white-space: nowrap; }
+/* A chip's type tag is round at its start, like the chip. */
+.chip .tag { border-radius: 9px 3px 3px 9px; padding: 0 0.3rem; margin-right: 0.25rem; }
 .t button.link, a.link { font: inherit; font-size: 0.8rem; color: var(--accent); background: none; border: none; cursor: pointer; padding: 0; text-decoration: none; }
 a.link:hover, .t button.link:hover { text-decoration: underline; }
 .md { display: grid; grid-template-columns: 19rem 1fr; gap: 1rem; align-items: start; }
