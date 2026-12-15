@@ -124,6 +124,18 @@ test('in the ledger a Programme and a contact missing from the baseline are mark
   view.destroy();
 });
 
+test('in the ledger a Fagkontakt missing from the baseline is marked "new" beside it in its section\'s Fagkontakt cell', async () => {
+  const now = make();
+  now.roleTypes = ['Studieleder', 'Fagkontakt'];
+  now.nodes.push({ id: 'fk', kind: 'role', name: 'Messing', roleType: 'Fagkontakt', fte: 0.1 });
+  now.relationships.push({ id: 'a1', type: 'advises', from: 'fk', to: 'sl1' });
+  const { container, view } = await open(now, { view: 'ledger', baseline: 'plan' }, { plan: () => make() });
+  const isNew = (el) => /\bnew\b/.test(el.attrs.class ?? '');
+  const marked = dom.find(container, (el) => el.attrs.class === 'contact' && dom.textOf(el).includes('Messing') && dom.find(el, isNew).length > 0);
+  assert.equal(marked.length, 1);
+  view.destroy();
+});
+
 test('Δ is read-only: markers are not inputs and take no data-cell', async () => {
   const { container, view } = await open(make({ fte: 0.6 }), { view: 'load', baseline: 'plan' }, { plan: () => make() });
   for (const mark of dom.find(container, (el) => /\bd\b/.test(el.attrs.class ?? ''))) {

@@ -2,7 +2,9 @@
 // Studieleder (see model/tables/ledger.js). Name, students and FTE share are
 // editable cells. A Programme group is a row of its own above its Programmes,
 // and a Programme outside a group is styled as such a heading row itself;
-// a grouped Programme shows its Programutvalg "via" the Programme group.
+// a grouped Programme shows its Programutvalg "via" the Programme group. The
+// Fagkontakter that Advise the Studieleder share one cell merged across its
+// rows; their FTE share is listed, not summed (ADR 0006).
 import { h } from '../../dom.js';
 import { nodeLabel, nodeType, programmeLedger, programutvalgBodies, studieledere } from '../../model/index.js';
 import { typeTagAttrs } from '../../render/type-tone.js';
@@ -11,13 +13,13 @@ import { countCell, fteCell, nameCell, responsibleCell } from './cells.js';
 import { deltaMarker, nodeNewMarker } from './delta.js';
 import { figure, percent } from './format.js';
 
-const COLUMNS = ['programme', 'students', 'studentsSum', 'studieleder', 'fte', 'contacts', 'total', 'perStudent', 'moveStudieleder', 'programutvalg'];
-const NUMERIC = new Set(['students', 'studentsSum', 'fte', 'contacts', 'total', 'perStudent']);
+const COLUMNS = ['programme', 'students', 'studentsSum', 'studieleder', 'fte', 'perStudent', 'fagkontakter', 'contacts', 'moveStudieleder', 'programutvalg'];
+const NUMERIC = new Set(['students', 'studentsSum', 'fte', 'perStudent', 'fagkontakter', 'contacts']);
 
 /** The ledger of `ctx.scenario`; `ctx` is { scenario, editable, update, refresh } (see cells.js). */
 export function renderLedger(ctx) {
   const { sections, totals } = programmeLedger(ctx.scenario);
-  const sums = [t('tables.ledger.sums'), totals.students, null, null, percent(totals.fte), percent(totals.contactFte), percent(totals.total), null, null, null];
+  const sums = [t('tables.ledger.sums'), totals.students, null, null, percent(totals.fte), null, percent(totals.fagkontaktFte), percent(totals.programkontaktFte), null, null];
   return h(
     'div',
     {},
@@ -42,8 +44,9 @@ function sectionRows(ctx, section) {
     studentsSum: merged('n', h('b', {}, section.students), studieleder && deltaMarker(ctx, studieleder.id, 'students')),
     studieleder: merged('name', studieleder ? [h('div', { class: 'tagrow' }, h('span', { class: 'tag role' }, t('tables.ledger.roleTag')), h('span', typeTagAttrs(ctx.scenario, studieleder, 'tag role-type'), nodeType(ctx.scenario, studieleder)), nameCell(ctx, studieleder)), addButton(ctx, studieleder)] : h('span', { class: 'muted' }, t('tables.ledger.noStudieleder'))),
     fte: merged('n', studieleder && [fteCell(ctx, studieleder), deltaMarker(ctx, studieleder.id, 'fte')].flat()),
-    total: merged('n', studieleder && [h('b', {}, percent(section.total)), deltaMarker(ctx, studieleder.id, 'total')]),
     perStudent: merged('n', studieleder && figure(section.perStudent)),
+    // A Fagkontakt in two sections has an input key of its own in each.
+    fagkontakter: merged('n', section.fagkontakter.map((f) => h('div', { class: 'contact' }, h('span', { class: 'muted' }, f.name), ' ', fteCell(ctx, f, `${studieleder.id}/`), nodeNewMarker(ctx, f.id)))),
   };
   const scope = (row) => (row.kind === 'group' ? `${studieleder?.id ?? ''}/` : ''); // a Programme group row shows in each section its Programmes are in
   return rows.map((row, i) => {
@@ -56,10 +59,10 @@ function sectionRows(ctx, section) {
       i === 0 && own.studentsSum,
       i === 0 && own.studieleder,
       i === 0 && own.fte,
+      i === 0 && own.perStudent,
+      i === 0 && own.fagkontakter,
       // A group's contacts show on each of its Programmes.
       cell('contacts', row.kind === 'programme' && row.contacts.map((c) => h('div', { class: 'contact' }, h('span', { class: 'muted' }, c.name), ' ', fteCell(ctx, c, `${row.programme.id}/`), nodeNewMarker(ctx, c.id)))),
-      i === 0 && own.total,
-      i === 0 && own.perStudent,
       cell('moveStudieleder', row.kind !== 'empty' && partyCell(ctx, row, 'studieleder', studieledere(ctx.scenario), scope(row))),
       cell('programutvalg', row.kind !== 'empty' && partyCell(ctx, row, 'programutvalg', programutvalgBodies(ctx.scenario), scope(row))),
     );

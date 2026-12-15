@@ -397,3 +397,58 @@ test('the gaps note warns about a Fagkontakt that is Responsible for something, 
   assert.match(text, /1 Fagkontakt is Responsible for something: it should Advise its Studieledere instead/);
   assert.match(text, /Fagkontakt X/);
 });
+
+// ADR 0006: a Fagkontakt Advises Studieledere; the ledger lists it per section and does not sum it.
+const advised = () => {
+  const s = scenario();
+  s.roleTypes = ['Studieleder', 'Programkontakt', 'Fagkontakt'];
+  s.nodes.push(
+    { id: 'fk', kind: 'role', name: 'Fagkontakt Messing', roleType: 'Fagkontakt', fte: 0.1 },
+    { id: 'sl2', kind: 'role', name: 'Studieleder B', roleType: 'Studieleder', fte: 0.25 },
+    { id: 'p-x', kind: 'programme', name: 'Dirigering', programmeType: 'MA', students: 2 },
+  );
+  s.relationships.push(
+    { id: 'a1', type: 'advises', from: 'fk', to: 'sl' },
+    { id: 'a2', type: 'advises', from: 'fk', to: 'sl2' },
+    { id: 'r9', type: 'responsible_for', from: 'sl2', to: 'p-x' },
+  );
+  return s;
+};
+const enclosingTd = (root, el) => dom.find(root, (td) => td.tag === 'td' && dom.find(td, (x) => x === el).length > 0)[0];
+
+test("a Fagkontakt that advises a Studieleder is in that section's one Fagkontakt cell, merged across its rows, with an editable FTE share", () => {
+  const { ctx, log } = calls();
+  ctx.scenario = advised();
+  const table = renderLedger(ctx);
+  const inA = cell(table, 'sl/fk:fte');
+  const inB = cell(table, 'sl2/fk:fte'); // in both sections, a key of its own in each
+  assert.ok(inA && inB);
+  assert.equal(enclosingTd(table, inA).attrs.rowspan, '3'); // the group row, Komposisjon BA, Jazz
+  assert.equal(enclosingTd(table, inB).attrs.rowspan, '1');
+  assert.match(dom.textOf(enclosingTd(table, inA)), /Fagkontakt Messing/);
+  inA.listeners.change({ target: { value: '15', validity: {} } });
+  assert.deepEqual(log.updates, [['fk', { fte: 0.15 }]]);
+});
+
+test('the ledger has no Sum column; the sums row has the Studieledere, Fagkontakter and Programkontakter apart', () => {
+  const { ctx } = calls();
+  ctx.scenario = advised();
+  const table = renderLedger(ctx);
+  const heads = dom.find(table, (el) => el.tag === 'th').map((th) => dom.textOf(th));
+  assert.ok(!heads.includes('Sum'), heads.join(' | '));
+  assert.ok(heads.includes('Fagkontakter, shared: listed, not summed'), heads.join(' | '));
+  assert.ok(heads.includes('Programkontakt'), heads.join(' | '));
+  const [foot] = dom.find(table, (el) => el.tag === 'tfoot');
+  const sums = foot.children[0].children.map((td) => dom.textOf(td));
+  assert.equal(sums.length, heads.length);
+  const at = (head) => sums[heads.indexOf(head)];
+  assert.equal(at('Students'), '17');
+  assert.equal(at('FTE share'), '75 %');
+  assert.equal(at('Fagkontakter, shared: listed, not summed'), '10 %');
+  assert.equal(at('Programkontakt'), '10 %');
+});
+
+test("the ledger's note says that Fagkontakter are shared, listed per Studieleder and not summed", () => {
+  const { ctx } = calls();
+  assert.match(dom.textOf(renderLedger(ctx)), /A Fagkontakt is shared: it is listed under each Studieleder it Advises, and its FTE share is not added to any section/);
+});

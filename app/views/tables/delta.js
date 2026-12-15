@@ -19,7 +19,7 @@ export function nodeNewMarker(ctx, id) {
 }
 
 /**
- * The marker for figure `key` ('fte', 'total', 'students' or 'overhead') of
+ * The marker for figure `key` ('fte', 'students' or 'overhead') of
  * the Role or Body `id` (or 'students' of a Programme): "+2", "−5 %", "±0",
  * or "new" when the Node is not in the baseline, with the baseline's value on
  * hover. Null without a baseline (`ctx.baseline`, the baseline Scenario as

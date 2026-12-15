@@ -56,6 +56,20 @@ export function advisedStudieledere(scenario, id) {
 }
 
 /**
+ * The Fagkontakt Roles that Advise the Studieleder `id` (ADR 0006), each once,
+ * in the order of the Relationships.
+ */
+export function advisingFagkontakter(scenario, id) {
+  const byId = new Map((scenario.nodes ?? []).map((n) => [n.id, n]));
+  const found = new Map();
+  for (const r of scenario.relationships ?? []) {
+    const from = byId.get(r.from);
+    if (r.type === 'advises' && r.to === id && from?.kind === 'role' && from.roleType === FAGKONTAKT) found.set(from.id, from);
+  }
+  return [...found.values()];
+}
+
+/**
  * The Programmes a Role serves: for a Fagkontakt, the Programmes of the
  * Studieledere it Advises (ADR 0006); for any other, the Programmes it is
  * Responsible for (programmesOfRole). Each once.
