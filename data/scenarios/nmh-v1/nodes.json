@@ -1270,7 +1270,7 @@
     {
       "id": "n-m1h52t",
       "kind": "unit",
-      "name": "Fagseksjon 1510",
+      "name": "Blåsere og slagverk",
       "position": {
         "x": -1431,
         "y": -341
@@ -1690,13 +1690,153 @@
     {
       "id": "n-d42dkq",
       "kind": "role",
-      "name": "Undervisere 1510",
+      "name": "Undervisere Blåsere og slagverk",
       "position": {
-        "x": -1688,
+        "x": -1730,
         "y": -341
       },
       "roleType": "Underviser",
       "headcount": 38
+    },
+    {
+      "id": "n-9m1ikc",
+      "kind": "unit",
+      "name": "Strykere og harpe",
+      "position": {
+        "x": -1431,
+        "y": -264
+      },
+      "unitType": "Fagseksjon"
+    },
+    {
+      "id": "n-ro898b",
+      "kind": "role",
+      "name": "Undervisere Strykere og harpe",
+      "position": {
+        "x": -1730,
+        "y": -264
+      },
+      "roleType": "Underviser"
+    },
+    {
+      "id": "n-ngendj",
+      "kind": "unit",
+      "name": "Klaver, akkompagnement, akkordeon og gitar",
+      "position": {
+        "x": -1431,
+        "y": -192
+      },
+      "unitType": "Fagseksjon"
+    },
+    {
+      "id": "n-go3pjj",
+      "kind": "role",
+      "name": "Undervisere Klaver, akkompagnement, akkordeon og gitar",
+      "position": {
+        "x": -1730,
+        "y": -192
+      },
+      "roleType": "Underviser"
+    },
+    {
+      "id": "n-js1xf4",
+      "kind": "unit",
+      "name": "Dirigering, sang og kirkemusikk",
+      "position": {
+        "x": -1431,
+        "y": -119
+      },
+      "unitType": "Fagseksjon"
+    },
+    {
+      "id": "n-kk8ukr",
+      "kind": "role",
+      "name": "Undervisere Dirigering, sang og kirkemusikk",
+      "position": {
+        "x": -1730,
+        "y": -119
+      },
+      "roleType": "Underviser"
+    },
+    {
+      "id": "n-jhgl29",
+      "kind": "unit",
+      "name": "Musikkteori",
+      "position": {
+        "x": -1431,
+        "y": -43
+      },
+      "unitType": "Fagseksjon"
+    },
+    {
+      "id": "n-ow9k2j",
+      "kind": "role",
+      "name": "Undervisere Musikkteori",
+      "position": {
+        "x": -1730,
+        "y": -43
+      },
+      "roleType": "Underviser"
+    },
+    {
+      "id": "n-b7r9xs",
+      "kind": "unit",
+      "name": "Musikkpedagogikk og musikkterapi",
+      "position": {
+        "x": -1431,
+        "y": 33
+      },
+      "unitType": "Fagseksjon"
+    },
+    {
+      "id": "n-j2honi",
+      "kind": "role",
+      "name": "Undervisere Musikkpedagogikk og musikkterapi",
+      "position": {
+        "x": -1730,
+        "y": 33
+      },
+      "roleType": "Underviser"
+    },
+    {
+      "id": "n-xkbq2s",
+      "kind": "unit",
+      "name": "Komposisjon og musikkteknologi",
+      "position": {
+        "x": -1431,
+        "y": 111
+      },
+      "unitType": "Fagseksjon"
+    },
+    {
+      "id": "n-utb1mj",
+      "kind": "role",
+      "name": "Undervisere Komposisjon og musikkteknologi",
+      "position": {
+        "x": -1730,
+        "y": 111
+      },
+      "roleType": "Underviser"
+    },
+    {
+      "id": "n-yxp6kv",
+      "kind": "unit",
+      "name": "IJ og folkemusikk",
+      "position": {
+        "x": -1431,
+        "y": 190
+      },
+      "unitType": "Fagseksjon"
+    },
+    {
+      "id": "n-twhptc",
+      "kind": "role",
+      "name": "Undervisere IJ og folkemusikk",
+      "position": {
+        "x": -1730,
+        "y": 190
+      },
+      "roleType": "Underviser"
     }
   ]
 }

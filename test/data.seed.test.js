@@ -86,11 +86,11 @@ test('NMH v1 has its Programme groups, their Programmes and Responsible for to t
   assert.deepEqual(responsibleFor(byName('Pedagogiske videreutdanninger').id), ['PU pedagogiske programmer', 'Pedagogiske studier']);
 });
 
-test('NMH v1 carries programmeTypes and unitTypes, and Fagseksjon 1510 is a Fagseksjon', async () => {
+test('NMH v1 carries programmeTypes and unitTypes, and the Blåsere og slagverk Unit is a Fagseksjon', async () => {
   const files = {};
   for (const file of SCENARIO_FILES) files[file] = await readJson(`scenarios/nmh-v1/${file}.json`);
   const nodesFile = files.nodes;
   assert.deepEqual(nodesFile.programmeTypes, ['BA', 'MA', 'VU', 'Other', 'TUP']);
   assert.deepEqual(nodesFile.unitTypes, ['Seksjon', 'Fagseksjon']);
-  assert.equal(nodesFile.nodes.find((n) => n.name === 'Fagseksjon 1510').unitType, 'Fagseksjon');
+  assert.equal(nodesFile.nodes.find((n) => n.kind === 'unit' && n.name === 'Blåsere og slagverk').unitType, 'Fagseksjon');
 });
