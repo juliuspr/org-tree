@@ -88,8 +88,7 @@ function deleteButton(ctx, programme) {
 }
 
 function studentsCell(ctx, row) {
-  if (row.kind === 'empty') return null;
-  if (row.kind === 'group') return h('b', {}, row.students);
+  if (row.kind !== 'programme') return null; // a Programme group's total would repeat the section sum beside it
   return countCell(ctx, row.programme, 'students', t('tables.studentsOf', { name: row.programme.name }));
 }
 

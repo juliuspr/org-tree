@@ -364,3 +364,10 @@ test('text the browser cannot read as a number is not kept as a blank', async ()
   assert.deepEqual(session.commits, []);
   view.destroy();
 });
+
+test('a Programme group row shows no student total of its own; the section sum has it', () => {
+  const { ctx } = calls();
+  const [tbody] = dom.find(renderLedger(ctx), (el) => el.tag === 'tbody');
+  const [groupRow] = tbody.children; // Studieleder A: the Komposisjon group row first
+  assert.equal(dom.textOf(groupRow.children[1]), '');
+});
