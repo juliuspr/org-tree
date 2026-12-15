@@ -15,6 +15,5 @@ export { roleSheet } from './role-sheet.js';
 export { sheetList } from './sheet-list.js';
 export { bodySheet } from './body-sheet.js';
 export { sheetRows } from './sheet-parts.js';
-export { dependencyMatrix, toggleResponsible } from './matrix.js';
 export { removeResponsibleFor } from './role-edits.js';
 export { DELTA_KEYS, isNewNode, roleDelta } from './delta.js';
