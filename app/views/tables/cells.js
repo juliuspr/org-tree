@@ -10,6 +10,7 @@
 // `scope` so each of its inputs has a key of its own.
 import { h } from '../../dom.js';
 import { countFromText, fteFromPercentText, percentFromFte } from '../../model/index.js';
+import { scenarioHash } from '../../route.js';
 import { t } from '../../strings.js';
 
 // `ctx` is { editable, update(id, changes), refresh(key) }, given by the view.
@@ -96,4 +97,10 @@ export function responsibleCell(ctx, target, kind, options, current, label, scop
     h('option', { value: '', selected: !current }, t('tables.none')),
     options.map((node) => h('option', { value: node.id, selected: node.id === current?.id }, node.name)),
   );
+}
+
+/** The link to the Sheet of `node`, a resource Role or a Body, keeping the address's other parameters. */
+export function sheetLink(ctx, node, text = node.name) {
+  const { view: _view, role: _role, sheet: _sheet, ...others } = ctx.params ?? {};
+  return h('a', { class: 'link', href: scenarioHash(ctx.scenarioId, 'tables', { ...others, view: 'roles', sheet: node.id }), title: t('tables.roles.goTo', { name: node.name }) }, text);
 }

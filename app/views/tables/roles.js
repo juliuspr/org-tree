@@ -12,9 +12,8 @@
 import { h } from '../../dom.js';
 import { bodySheet, FAGKONTAKT, isResourceRole, nodeLabel, removeResponsibleFor, roleSheet, sheetList, STUDIELEDER } from '../../model/index.js';
 import { typeTagAttrs } from '../../render/type-tone.js';
-import { scenarioHash } from '../../route.js';
 import { t } from '../../strings.js';
-import { countCell, fteCell, nameCell } from './cells.js';
+import { countCell, fteCell, nameCell, sheetLink } from './cells.js';
 import { deltaMarker } from './delta.js';
 import { figure, percent } from './format.js';
 
@@ -51,12 +50,6 @@ function kindedName(scenario, node) {
 
 /** A small "i" whose `note` shows in a tooltip drawn by the page (Orca's browser does not show `title` tooltips). */
 const info = (note) => h('span', { class: 'info', 'data-note': note, 'aria-label': note, tabindex: 0 }, 'i');
-
-/** The link to the Sheet of `node`, a resource Role or a Body. */
-function sheetLink(ctx, node, text = node.name) {
-  const { view: _view, role: _role, sheet: _sheet, ...others } = ctx.params ?? {};
-  return h('a', { class: 'link', href: scenarioHash(ctx.scenarioId, 'tables', { ...others, view: 'roles', sheet: node.id }), title: t('tables.roles.goTo', { name: node.name }) }, text);
-}
 
 /** A figure with its label; `note`, when given, explains it on an "i" beside the label. */
 const kpi = (label, content, note = null) => h('div', { class: 'kpi' }, h('b', {}, content), h('span', {}, label), note && info(note));

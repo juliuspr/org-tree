@@ -41,6 +41,7 @@ const calls = () => {
     log,
     ctx: {
       scenario: scenario(),
+      scenarioId: 'now',
       editable: true,
       update: (...a) => log.updates.push(a),
       setResponsible: (...a) => {
@@ -61,11 +62,18 @@ test('the ledger body holds table rows, and no stray text from arrays or nothing
   assert.doesNotMatch(dom.textOf(table), /\[object|null|undefined/);
 });
 
-test('a contact shown on two Programmes has an input key of its own in each row', () => {
+const links = (root) => dom.find(root, (el) => el.tag === 'a').map((a) => [dom.textOf(a), a.attrs.href]);
+
+test('a contact on a Programme row is a link to its Role sheet and its FTE share as text, not an input', () => {
   const { ctx } = calls();
-  const keys = dom.find(renderLedger(ctx), (el) => el.dataset.cell?.endsWith('pk:fte')).map((el) => el.dataset.cell);
-  assert.equal(keys.length, 2);
-  assert.equal(new Set(keys).size, 2);
+  const table = renderLedger(ctx);
+  assert.equal(dom.find(table, (el) => el.dataset.cell?.endsWith('pk:fte')).length, 0);
+  const contactCells = dom.find(table, (el) => el.tag === 'td' && dom.find(el, (a) => a.tag === 'a' && a.attrs.href?.endsWith('sheet=pk')).length > 0);
+  assert.equal(contactCells.length, 2); // Komposisjon BA and Jazz
+  for (const td of contactCells) {
+    assert.deepEqual(links(td), [['Programkontakt X', '#/scenario/now/tables?view=roles&sheet=pk']]);
+    assert.match(dom.textOf(td), /^Programkontakt X\s+10 %$/);
+  }
 });
 
 test('a typed students value is saved; blank clears it; a refused or unreadable value is put back', () => {
@@ -416,18 +424,17 @@ const advised = () => {
 };
 const enclosingTd = (root, el) => dom.find(root, (td) => td.tag === 'td' && dom.find(td, (x) => x === el).length > 0)[0];
 
-test("a Fagkontakt that advises a Studieleder is in that section's one Fagkontakt cell, merged across its rows, with an editable FTE share", () => {
-  const { ctx, log } = calls();
+test("a Fagkontakt that advises a Studieleder is in that section's one Fagkontakt cell, merged across its rows: a link to its Role sheet and its FTE share as text", () => {
+  const { ctx } = calls();
   ctx.scenario = advised();
   const table = renderLedger(ctx);
-  const inA = cell(table, 'sl/fk:fte');
-  const inB = cell(table, 'sl2/fk:fte'); // in both sections, a key of its own in each
-  assert.ok(inA && inB);
-  assert.equal(enclosingTd(table, inA).attrs.rowspan, '3'); // the group row, Komposisjon BA, Jazz
-  assert.equal(enclosingTd(table, inB).attrs.rowspan, '1');
-  assert.match(dom.textOf(enclosingTd(table, inA)), /Fagkontakt Messing/);
-  inA.listeners.change({ target: { value: '15', validity: {} } });
-  assert.deepEqual(log.updates, [['fk', { fte: 0.15 }]]);
+  assert.equal(dom.find(table, (el) => el.dataset.cell?.endsWith('fk:fte')).length, 0);
+  const cells = dom.find(table, (el) => el.tag === 'td' && dom.find(el, (a) => a.tag === 'a' && a.attrs.href?.endsWith('sheet=fk')).length > 0);
+  assert.deepEqual(cells.map((td) => td.attrs.rowspan), ['3', '1']); // the group row, Komposisjon BA, Jazz; then Dirigering
+  for (const td of cells) {
+    assert.deepEqual(links(td), [['Fagkontakt Messing', '#/scenario/now/tables?view=roles&sheet=fk']]);
+    assert.match(dom.textOf(td), /^Fagkontakt Messing\s+10 %$/);
+  }
 });
 
 test('the ledger has no Sum column; the sums row has the Studieledere, Fagkontakter and Programkontakter apart', () => {
