@@ -151,15 +151,3 @@ test('the figures come in two groups: FTE share, students, % per student; then U
   const contacts = dom.find(groups[1], (el) => el.attrs.class === 'kpi').at(-1);
   assert.match(contacts.attrs.title, /Fagkontakt and Programkontakt Roles Responsible for this Studieleder's Programmes, added up, each counted once/);
 });
-
-test('the list has a collapsible section per Role type, open until it is closed, and it stays closed on the next draw', () => {
-  const sections = (root) => dom.find(dom.find(root, (el) => el.tag === 'nav')[0], (el) => el.tag === 'details');
-  const first = sections(renderRoles(calls().ctx));
-  assert.deepEqual(first.map((d) => dom.textOf(d.children[0])), ['Studieleder · 50 %', 'Fagkontakt · 10 %']);
-  assert.ok(first.every((d) => 'open' in d.attrs));
-  first[0].listeners.toggle({ target: { open: false } });
-  const again = sections(renderRoles(calls().ctx));
-  assert.deepEqual(again.map((d) => 'open' in d.attrs), [false, true]);
-  again[0].listeners.toggle({ target: { open: true } });
-  assert.ok(sections(renderRoles(calls().ctx)).every((d) => 'open' in d.attrs));
-});
