@@ -787,7 +787,8 @@ a.link:hover, .t button.link:hover { text-decoration: underline; }
 .md-item.sel { background: var(--role); }
 .md-item .bar { height: 0.35rem; background: var(--role-stroke); border-radius: 2px; grid-column: 1 / -1; }
 .sheet { background: var(--panel); border: 1px solid var(--border); padding: 1rem 1.2rem; }
-.sheet h3 { margin: 0 0 0.6rem; }
+.sheet h3 { display: flex; align-items: center; margin: 0 0 0.6rem; }
+.sheet h3 .tag { font-size: 0.75rem; }
 .sheet h3 input { font: inherit; border: 1px solid transparent; background: transparent; width: 100%; }
 .sheet h3 input:hover, .sheet h3 input:focus { border-color: var(--accent); background: #fff; }
 .kpis { display: flex; gap: 1.1rem; flex-wrap: wrap; align-items: flex-start; margin: 0.6rem 0 1rem; }
@@ -798,8 +799,8 @@ a.link:hover, .t button.link:hover { text-decoration: underline; }
 .kpi input:hover, .kpi input:focus { border-color: var(--accent); background: #fff; }
 .kpi span { font-size: 0.75rem; color: var(--muted); }
 .kpi > span:first-of-type { display: inline-block; max-width: 7.5rem; line-height: 1.2; vertical-align: top; }
-.kpi .info { position: relative; display: inline-block; width: 0.9rem; height: 0.9rem; margin-left: 0.3rem; border: 1px solid var(--muted); border-radius: 50%; font-size: 0.65rem; font-style: italic; font-weight: 600; line-height: 0.9rem; text-align: center; cursor: help; vertical-align: text-top; }
-.kpi .info:hover::after, .kpi .info:focus::after { content: attr(data-note); position: absolute; top: 1.3rem; left: -0.5rem; z-index: 5; width: 16rem; padding: 0.4rem 0.55rem; background: #222; color: #fff; border-radius: 4px; font-size: 0.75rem; font-style: normal; font-weight: 400; line-height: 1.35; text-align: left; white-space: normal; }
+.info { position: relative; display: inline-block; width: 0.9rem; height: 0.9rem; margin-left: 0.3rem; border: 1px solid var(--muted); border-radius: 50%; font-size: 0.65rem; font-style: italic; font-weight: 600; line-height: 0.9rem; text-align: center; cursor: help; vertical-align: text-top; }
+.info:hover::after, .info:focus::after { content: attr(data-note); position: absolute; top: 1.3rem; left: -0.5rem; z-index: 5; width: 16rem; padding: 0.4rem 0.55rem; background: #222; color: #fff; border-radius: 4px; font-size: 0.75rem; font-style: normal; font-weight: 400; line-height: 1.35; text-align: left; white-space: normal; }
 .kpi:last-child .info::after { left: auto; right: -0.5rem; }
 .sheet table.programmes { margin-bottom: 1rem; }
 .who { columns: 2; font-size: 0.85rem; }

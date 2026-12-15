@@ -26,14 +26,14 @@ function isNewChange(input) {
   return true;
 }
 
-/** The name of `node`: a text input. A blank name is not saved. */
-export function nameCell(ctx, node, scope = '') {
+/** The name of `node`: a text input labelled `label`. A blank name is not saved. */
+export function nameCell(ctx, node, scope = '', label = t('tables.nameOf', { name: node.name })) {
   if (!ctx.editable) return node.name;
   return h('input', {
     type: 'text',
     value: node.name,
     'data-cell': keyOf(node, 'name', scope),
-    'aria-label': t('tables.nameOf', { name: node.name }),
+    'aria-label': label,
     onchange: (event) => {
       if (!isNewChange(event.target)) return;
       const name = event.target.value.trim();

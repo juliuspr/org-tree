@@ -75,8 +75,17 @@ test('the sheet lists the Programmes, with a Programme group as a row above its 
   assert.ok(rows.every((row) => row.tag === 'tr'));
   assert.ok(cell(table, 'p-jazz:students'));
   assert.ok(cell(table, 'p-ba:students'));
-  assert.match(dom.textOf(rows[2]), /via Komposisjon/);
-  assert.doesNotMatch(dom.textOf(rows[0]), /via/);
+  const info = (row) => dom.find(row, (el) => el.attrs.class === 'info')[0];
+  assert.doesNotMatch(dom.textOf(rows[2]), /via/); // only the i says how, so the row stays quiet
+  assert.equal(info(rows[2]).attrs['data-note'], 'Studieleder Studieleder A is Responsible for it, through the Programme group Komposisjon');
+  assert.equal(info(rows[2]).attrs['aria-label'], info(rows[2]).attrs['data-note']);
+  assert.equal(info(rows[0]), undefined);
+});
+
+test('the heading shows the Role type beside the name, and the name\'s label names the Role type', () => {
+  const h3 = dom.find(renderRoles(calls().ctx), (el) => el.tag === 'h3')[0];
+  assert.match(dom.textOf(h3), /^Studieleder/);
+  assert.equal(cell(h3, 'sl1:name').attrs['aria-label'], 'Name of Studieleder Studieleder A');
 });
 
 test('everyone the Role deals with is listed by category, with the Relationship; other resource Roles are links', () => {
@@ -85,9 +94,16 @@ test('everyone the Role deals with is listed by category, with the Relationship;
   const text = dom.textOf(who);
   assert.match(text, /Fagkontakt \(1\)/);
   assert.match(text, /Programutvalg \(1\)/);
-  assert.match(text, /Programutvalg A\s+· Responsible for Komposisjon/); // a Body Responsible for the Programme group
-  assert.match(text, /Fagkontakt X\s+· Responsible for Jazz/);
+  assert.match(text, /Programutvalg A\s+· Responsible for Programme group Komposisjon/); // a Body Responsible for the Programme group
+  assert.match(text, /Fagkontakt X\s+· Responsible for Programme Jazz \(BA\)/);
   assert.deepEqual(links(who), [['Fagkontakt X', '#/scenario/now/tables?view=roles&role=fk']]);
+});
+
+test('a connection to the Role itself names it with its Role type', () => {
+  const s = scenario();
+  s.relationships.push({ id: 'r5', type: 'membership', from: 'sl1', to: 'pu' });
+  const who = dom.find(renderRoles(calls({}, { scenario: s }).ctx), (el) => el.attrs.class === 'who')[0];
+  assert.match(dom.textOf(who), /Has member Studieleder Studieleder A/);
 });
 
 test('a Role that deals with no one says so', () => {

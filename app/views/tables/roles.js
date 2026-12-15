@@ -34,6 +34,20 @@ export function renderRoles(ctx) {
   );
 }
 
+/**
+ * `node`'s name after what it is, so Nodes of one name read apart: a Role
+ * after its Role type ("Studieleder Komposisjon"), anything else after its kind
+ * ("Programme group Komposisjon", "Programme Komposisjon (MA)").
+ */
+function kindedName(scenario, node) {
+  if (node.kind === 'role') return `${node.roleType || t('kind.role')} ${node.name}`;
+  if (node.kind === 'programme_group') return `${t('kind.programme_group')} ${node.name}`;
+  return `${t(`kind.${node.kind}`)} ${nodeLabel(scenario, node)}`;
+}
+
+/** A small "i" whose `note` shows in a tooltip drawn by the page (Orca's browser does not show `title` tooltips). */
+const info = (note) => h('span', { class: 'info', 'data-note': note, 'aria-label': note, tabindex: 0 }, 'i');
+
 /** The link to the sheet of the Role `id`. */
 function roleLink(ctx, role, text = role.name) {
   const { view: _view, role: _role, ...others } = ctx.params ?? {};
@@ -63,14 +77,12 @@ function roleList(ctx, lists, chosen, maxFte) {
 
 function sheetOf(ctx, sheet) {
   const { role, figures } = sheet;
-  // `note`, when given, explains the figure in a tooltip on a small "i" beside its label
-  // (drawn by the page: Orca's browser does not show `title` tooltips).
-  const kpi = (key, content, note = null) =>
-    h('div', { class: 'kpi' }, h('b', {}, content), h('span', {}, t(`tables.roles.${key}`)), note && h('span', { class: 'info', 'data-note': note, 'aria-label': note, tabindex: 0 }, 'i'));
+  // `note`, when given, explains the figure on an "i" beside its label.
+  const kpi = (key, content, note = null) => h('div', { class: 'kpi' }, h('b', {}, content), h('span', {}, t(`tables.roles.${key}`)), note && info(note));
   return h(
     'div',
     { class: 'sheet' },
-    h('h3', {}, nameCell(ctx, role)),
+    h('h3', {}, role.roleType && h('span', typeTagAttrs(ctx.scenario, role, 'tag role-type'), role.roleType), nameCell(ctx, role, '', t('tables.nameOf', { name: kindedName(ctx.scenario, role) }))),
     h(
       'div',
       { class: 'kpis' },
@@ -109,7 +121,7 @@ function programmeRow(ctx, role, row) {
       {},
       group
         ? h('b', {}, nodeLabel(ctx.scenario, target))
-        : h('div', { class: `tagrow${row.group ? ' in-group' : ''}` }, h('span', typeTagAttrs(ctx.scenario, target, 'tag'), target.programmeType), nameCell(ctx, target), row.group && row.relationship === null && h('span', { class: 'via' }, ` ${t('tables.via', { name: row.group.name })}`)),
+        : h('div', { class: `tagrow${row.group ? ' in-group' : ''}` }, h('span', typeTagAttrs(ctx.scenario, target, 'tag'), target.programmeType), nameCell(ctx, target), row.group && row.relationship === null && info(t('programmeGroup.inChargeThrough', { name: kindedName(ctx.scenario, role), group: row.group.name }))),
     ),
     h('td', { class: 'n' }, group ? h('b', {}, row.students) : countCell(ctx, target, 'students', t('tables.studentsOf', { name: target.name }))),
     h(
@@ -138,9 +150,9 @@ function removeButton(ctx, role, target, relationship) {
   );
 }
 
-/** The connection `connection` as the counterpart sees it, e.g. "Responsible for Jazz". */
-function connectionText(role, connection) {
-  const name = (connection.via ?? role).name;
+/** The connection `connection` as the counterpart sees it, e.g. "Responsible for Programme Jazz (BA)". */
+function connectionText(scenario, role, connection) {
+  const name = kindedName(scenario, connection.via ?? role);
   return t(`rel.${connection.outgoing ? 'in' : 'out'}.${connection.type}`, { name });
 }
 
@@ -159,7 +171,7 @@ function counterparts(ctx, { role, counterparts: categories }) {
           'ul',
           {},
           items.map(({ node, connections, isResourceRole }) =>
-            h('li', {}, isResourceRole ? roleLink(ctx, node) : node.name, h('span', { class: 'muted' }, ` · ${[...new Set(connections.map((c) => connectionText(role, c)))].join('; ')}`)),
+            h('li', {}, isResourceRole ? roleLink(ctx, node) : node.name, h('span', { class: 'muted' }, ` · ${[...new Set(connections.map((c) => connectionText(ctx.scenario, role, c)))].join('; ')}`)),
           ),
         ),
       ),
