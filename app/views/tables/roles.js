@@ -63,9 +63,10 @@ function roleList(ctx, lists, chosen, maxFte) {
 
 function sheetOf(ctx, sheet) {
   const { role, figures } = sheet;
-  // `note`, when given, explains the figure behind a small "i" beside its label.
+  // `note`, when given, explains the figure in a tooltip on a small "i" beside its label
+  // (drawn by the page: Orca's browser does not show `title` tooltips).
   const kpi = (key, content, note = null) =>
-    h('div', { class: 'kpi' }, h('b', {}, content), h('span', {}, t(`tables.roles.${key}`)), note && h('span', { class: 'info', title: note, 'aria-label': note, tabindex: 0 }, 'i'));
+    h('div', { class: 'kpi' }, h('b', {}, content), h('span', {}, t(`tables.roles.${key}`)), note && h('span', { class: 'info', 'data-note': note, 'aria-label': note, tabindex: 0 }, 'i'));
   return h(
     'div',
     { class: 'sheet' },
