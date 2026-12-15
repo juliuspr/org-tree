@@ -115,7 +115,7 @@ function bodySheetOf(ctx, { body, figures, members, rows, counterparts: categori
     'div',
     { class: 'sheet' },
     heading(ctx, body, body.bodyType, 'body-type'),
-    h('div', { class: 'kpis' }, kpi(t('tables.sheets.members'), figures.members), kpi(t('tables.roles.students'), figures.students, t('tables.sheets.bodyStudentsTitle'))),
+    h('div', { class: 'kpis' }, kpi(t('tables.sheets.members'), figures.members), kpi(t('tables.roles.students'), [figures.students, deltaMarker(ctx, body.id, 'students')], t('tables.sheets.bodyStudentsTitle'))),
     h(
       'div',
       { class: 'members' },
@@ -159,7 +159,7 @@ function programmeRow(ctx, role, row) {
         ? h('b', {}, nodeLabel(ctx.scenario, target))
         : h('div', { class: `tagrow${row.group ? ' in-group' : ''}` }, h('span', typeTagAttrs(ctx.scenario, target, 'tag'), target.programmeType), nameCell(ctx, target), row.group && row.relationship === null && info(t('programmeGroup.inChargeThrough', { name: kindedName(ctx.scenario, role), group: row.group.name }))),
     ),
-    h('td', { class: 'n' }, group ? h('b', {}, row.students) : countCell(ctx, target, 'students', t('tables.studentsOf', { name: target.name }))),
+    h('td', { class: 'n' }, group ? h('b', {}, row.students) : [countCell(ctx, target, 'students', t('tables.studentsOf', { name: target.name })), deltaMarker(ctx, target.id, 'students')]),
     h(
       'td',
       {},
