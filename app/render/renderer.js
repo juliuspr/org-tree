@@ -3,10 +3,11 @@
 // heavier diagram library later without touching data or model.
 import { s } from '../dom.js';
 import { t } from '../strings.js';
-import { focusGroup, groupDecorations } from './groups.js';
+import { focusNode } from './focus.js';
+import { groupDecorations } from './groups.js';
 import { arrowCurve } from './geometry.js';
 import { boxSize, FRAME_TITLE, layoutScenario, NODE_HEIGHT, NODE_WIDTH } from './layout.js';
-import { RELATIONSHIP_TYPES, findPathway, isGroupAndOwnProgramme, isShownRelationshipType, nodeType } from '../model/index.js';
+import { RELATIONSHIP_TYPES, findPathway, neighboursOf, isGroupAndOwnProgramme, isShownRelationshipType, nodeType } from '../model/index.js';
 import { drawPathways } from './pathway.js';
 
 const W = NODE_WIDTH;
@@ -15,7 +16,7 @@ const H = NODE_HEIGHT;
 /**
  * Draw `scenario` into the SVG group `layer`, replacing its contents.
  * `view` is view state: `selected` is the id of the selected Node, if any
- * (its group is focused); `selection` the ids of all selected Nodes, if
+ * (it is focused, see render/focus.js); `selection` the ids of all selected Nodes, if
  * several are (all are highlighted; defaults to `selected`);
  * `pathways` lists Pathways to draw over the tree as [{ id, shown?, current? }]
  * (see render/pathway.js).
@@ -27,18 +28,19 @@ export function renderScenario(layer, scenario, view = {}) {
 
   const lines = s('g', { class: 'lines' });
   for (const { from, to } of layout.links) {
-    lines.append(s('path', { class: 'rel rel-line', d: elbow(layout.positions.get(from), layout.positions.get(to)) }));
+    lines.append(s('path', { class: 'rel rel-line', 'data-from': from, 'data-to': to, d: elbow(layout.positions.get(from), layout.positions.get(to)) }));
   }
   const { overlays, labels } = drawOverlays(scenario, layout, byId);
 
   const groups = groupDecorations(scenario, { width: W, height: H });
   const nodes = s('g', { class: 'nodes' });
   const selection = new Set(view.selection ?? (view.selected ? [view.selected] : []));
+  const neighbours = (id) => [...neighboursOf(scenario, id)].join(' ');
   for (const [id, { x, y }] of layout.positions) {
     if (byId.get(id).kind === 'programme_group') continue; // drawn as a frame
-    nodes.append(drawNode(scenario, byId.get(id), x, y, { selected: selection.has(id), group: groups.get(id) }));
+    nodes.append(drawNode(scenario, byId.get(id), x, y, { selected: selection.has(id), group: groups.get(id), neighbours: neighbours(id) }));
   }
-  const frames = drawFrames(layout.frames, byId, selection);
+  const frames = drawFrames(layout.frames, byId, selection, neighbours);
 
   // Pathways (#10): view.pathways is [{ id, shown?, current? }], drawn over the Nodes.
   const pathways = view.pathways?.length
@@ -63,7 +65,7 @@ export function renderScenario(layer, scenario, view = {}) {
       pathways,
     ].filter(Boolean),
   );
-  focusGroup(layer, view.selected ?? null);
+  focusNode(layer, view.selected ?? null);
   return layout;
 }
 
@@ -102,7 +104,7 @@ function drawOverlays(scenario, layout, byId) {
     group.append(
       s(
         'g',
-        { class: `rel rel-${r.type}`, 'data-relationship': r.id, 'data-to': r.to },
+        { class: `rel rel-${r.type}`, 'data-relationship': r.id, 'data-from': r.from, 'data-to': r.to },
         s('title', {}, describe(r, byId)),
         s('path', { class: 'rel-hit', d }),
         s('path', { class: 'rel-path', d, 'marker-end': `url(#arrow-${r.type})` }),
@@ -110,7 +112,7 @@ function drawOverlays(scenario, layout, byId) {
     );
     if (label) {
       labels.append(
-        s('text', { class: `rel-label rel-${r.type}`, 'data-to': r.to, x: mid.x, y: mid.y, 'dominant-baseline': 'middle' }, label),
+        s('text', { class: `rel-label rel-${r.type}`, 'data-from': r.from, 'data-to': r.to, x: mid.x, y: mid.y, 'dominant-baseline': 'middle' }, label),
       );
     }
   }
@@ -177,7 +179,7 @@ function drawBand(band, className, label) {
  * be dragged like a Node; only its edge and title strip take the pointer, so
  * the canvas still pans and its Programmes are still clicked inside it.
  */
-function drawFrames(frames, byId, selection) {
+function drawFrames(frames, byId, selection, neighbours) {
   const layer = s('g', { class: 'group-frames' });
   const filled = new Set([...byId.values()].filter((n) => n.kind === 'programme' && n.group).map((n) => n.group));
   for (const [id, frame] of frames) {
@@ -191,6 +193,7 @@ function drawFrames(frames, byId, selection) {
           class: `group-frame${filled.has(id) ? '' : ' empty'}${selection.has(id) ? ' selected' : ''}`,
           transform: `translate(${frame.x + w / 2},${frame.y + h / 2})`,
           'data-id': id,
+          'data-neighbours': neighbours(id),
         },
         s('title', {}, `${t('kind.programme_group')}: ${group.name}`),
         s('rect', { class: 'frame-body', x: left, y: top, width: w, height: h, rx: 10 }),
@@ -203,7 +206,7 @@ function drawFrames(frames, byId, selection) {
   return layer;
 }
 
-function drawNode(scenario, node, x, y, { selected = false, group } = {}) {
+function drawNode(scenario, node, x, y, { selected = false, group, neighbours } = {}) {
   const kindLabel = t(`kind.${node.kind}`);
   const tag = nodeType(scenario, node);
   const title = tag ? `${kindLabel} (${tag}): ${node.name}` : `${kindLabel}: ${node.name}`;
@@ -213,6 +216,7 @@ function drawNode(scenario, node, x, y, { selected = false, group } = {}) {
       class: `node node-${node.kind}${selected ? ' selected' : ''}${node.position ? ' pinned' : ''}`,
       transform: `translate(${x},${y})`,
       'data-id': node.id,
+      'data-neighbours': neighbours,
       ...group?.attrs,
     },
     s('title', {}, [title, ...(group?.title ?? [])].join('\n')),

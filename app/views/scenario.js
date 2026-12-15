@@ -7,7 +7,7 @@
 import { h, s } from '../dom.js';
 import { validateScenario } from '../model/index.js';
 import { isReadOnly } from '../read-only.js';
-import { followGroupHover } from '../render/groups.js';
+import { followFocus } from '../render/focus.js';
 import { freeSpotNear } from '../render/layout.js';
 import { renderScenario } from '../render/renderer.js';
 import { createViewport } from '../render/viewport.js';
@@ -126,7 +126,7 @@ export function showCanvas({ session, container, toolbar: viewToolbar }) {
 
   draw(session.scenario);
   viewport.fit();
-  const stopGroupHover = followGroupHover(svg, layer, selected);
+  const stopFocus = followFocus(svg, layer, selected);
   return {
     onChange(scenario) {
       undoControls?.refresh();
@@ -140,7 +140,7 @@ export function showCanvas({ session, container, toolbar: viewToolbar }) {
       showNotice(notices, problem);
     },
     destroy() {
-      stopGroupHover();
+      stopFocus();
       undoControls?.destroy();
       disablePinning();
       editor?.destroy();

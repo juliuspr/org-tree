@@ -1,5 +1,6 @@
 // Editing Relationships. Every function is pure: it takes a Scenario and
 // returns a new one, leaving the original untouched.
+import { isShownRelationshipType } from './constants.js';
 import { idsInScenario, newId } from './ids.js';
 import { validateScenario } from './validate.js';
 
@@ -59,4 +60,26 @@ function newErrors(before, after) {
   const key = (e) => `${e.code} ${JSON.stringify(e.params)}`;
   const existing = new Set(validateScenario(before).map(key));
   return validateScenario(after).filter((e) => !existing.has(key(e)));
+}
+
+/**
+ * The ids of the Nodes next to `nodeId`: the far end of each Relationship
+ * from or to it that the UI shows, Lines included, and the Nodes the
+ * `group` and `programme` fields tie it to (a Programme group and its
+ * Programmes, a Programme and its Variants).
+ */
+export function neighboursOf(scenario, nodeId) {
+  const result = new Set();
+  for (const r of scenario.relationships ?? []) {
+    if (!isShownRelationshipType(r.type)) continue;
+    if (r.from === nodeId) result.add(r.to);
+    if (r.to === nodeId) result.add(r.from);
+  }
+  for (const n of scenario.nodes ?? []) {
+    const tied = [n.group, n.programme];
+    if (n.id === nodeId) tied.forEach((id) => id && result.add(id));
+    else if (tied.includes(nodeId)) result.add(n.id);
+  }
+  result.delete(nodeId);
+  return result;
 }

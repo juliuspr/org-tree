@@ -17,6 +17,7 @@ export { addNode, duplicateNode, updateNode, removeNode, removalEffects, addBody
 export { validateFileContent } from './file-shape.js';
 export {
   addRelationship,
+  neighboursOf,
   relationshipsOf,
   removeRelationship,
   updateRelationship,

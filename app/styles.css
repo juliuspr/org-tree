@@ -385,7 +385,7 @@ dialog::backdrop { background: rgb(0 0 0 / 0.3); overflow: hidden; overscroll-be
 .canvas.hide-responsible_for .overlays .rel-responsible_for,
 .canvas.hide-part_of .overlays .rel-part_of,
 .canvas.hide-placed_in .overlays .rel-placed_in,
-.canvas.hide-line .lines { display: none; }
+.canvas.hide-line .lines .rel-line { display: none; }
 
 .stakeholder-band rect { fill: var(--stakeholder); fill-opacity: 0.45; stroke: var(--stakeholder-stroke); stroke-opacity: 0.4; stroke-dasharray: 6 4; }
 .stakeholder-band text { font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; fill: var(--stakeholder-stroke); }
@@ -567,24 +567,32 @@ dialog::backdrop { background: rgb(0 0 0 / 0.3); overflow: hidden; overscroll-be
 }
 .hop-item .field label { font-weight: 500; font-size: 0.8rem; color: var(--muted); }
 
-/* Leadership groups (#8): member count and member markers are always shown;
-   pointing at (or selecting) a group highlights its members and draws its
-   Memberships even when that overlay is toggled off. See app/render/groups.js. */
+/* Leadership groups (#8): member count and member markers are always shown.
+   See app/render/groups.js. */
 :root { --group: #2a7f86; --group-leader: #c48a00; }
 .group-badge circle { fill: var(--group); stroke: #fff; stroke-width: 1.5; }
 .group-badge text { font-size: 10px; font-weight: 700; fill: #fff; }
 .group-marker.group-leader circle { fill: var(--group-leader); }
 .group-marker.group-leader text { font-size: 11px; }
 
-.canvas.group-focus .node:not(.focus-group):not(.focus-member) { opacity: 0.3; }
-.canvas.group-focus .lines,
-.canvas.group-focus .overlays .rel:not(.focus-rel),
-.canvas.group-focus .overlays .rel-label:not(.focus-rel) { opacity: 0.15; }
-.canvas.group-focus .overlays .focus-rel { display: inline; }
-.canvas.group-focus .overlays .focus-rel .rel-path { stroke-width: 2.5; }
-.canvas.group-focus .node.focus-group .shape { stroke: var(--group); stroke-width: 3.5; }
-.canvas.group-focus .node.focus-member .shape { stroke: var(--group); stroke-width: 3; }
-.canvas.group-focus .node.focus-leader .shape { stroke: var(--group-leader); stroke-width: 3.5; }
+/* Focus: pointing at (or selecting) a Node highlights it, its neighbours and
+   the Lines and arrows between them, even of types toggled off, and dims the
+   rest. See app/render/focus.js. */
+:root { --focus: var(--group); }
+.canvas.focus .node:not(.focus-node):not(.focus-neighbour),
+.canvas.focus .group-frame:not(.focus-node):not(.focus-neighbour) { opacity: 0.3; }
+.canvas.focus .lines .rel:not(.focus-rel),
+.canvas.focus .overlays .rel:not(.focus-rel),
+.canvas.focus .overlays .rel-label:not(.focus-rel) { opacity: 0.15; }
+.canvas.focus .lines .focus-rel,
+.canvas.focus .overlays .focus-rel { display: inline; }
+.canvas.focus .lines .focus-rel { stroke-width: 2.5; }
+.canvas.focus .overlays .focus-rel .rel-path { stroke-width: 2.5; }
+.canvas.focus .node.focus-node:not(.selected) .shape { stroke: var(--focus); stroke-width: 3.5; }
+.canvas.focus .node.focus-neighbour .shape { stroke: var(--focus); stroke-width: 3; }
+.canvas.focus .node.focus-leader:not(.selected) .shape { stroke: var(--group-leader); stroke-width: 3.5; }
+.canvas.focus .group-frame.focus-node:not(.selected) .frame-edge { stroke: var(--focus); stroke-width: 3.5; }
+.canvas.focus .group-frame.focus-neighbour .frame-edge { stroke: var(--focus); stroke-width: 3; }
 
 /* Presentation mode (#5): editing UI hidden, a Signals panel beside the
    canvas, Hops drawn on as they are played, a read-only Node card.
