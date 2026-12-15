@@ -345,8 +345,8 @@
       "name": "Orkesterkomite",
       "bodyType": "Komité",
       "position": {
-        "x": -1843,
-        "y": 60
+        "x": -1943,
+        "y": 42
       }
     },
     {
@@ -355,8 +355,8 @@
       "name": "Kammermusikkomite",
       "bodyType": "Komité",
       "position": {
-        "x": -2030,
-        "y": 61
+        "x": -2130,
+        "y": 43
       }
     },
     {
@@ -365,8 +365,8 @@
       "name": "Tidligmusikk-komite",
       "bodyType": "Komité",
       "position": {
-        "x": -2213,
-        "y": 64
+        "x": -2313,
+        "y": 46
       }
     },
     {
@@ -981,8 +981,8 @@
       "kind": "role",
       "name": "Tidligmusikk-komite",
       "position": {
-        "x": -2212,
-        "y": 148
+        "x": -2312,
+        "y": 130
       },
       "roleType": "Leder"
     },
@@ -991,8 +991,8 @@
       "kind": "role",
       "name": "Kammermusikk-komite",
       "position": {
-        "x": -2029,
-        "y": 148
+        "x": -2129,
+        "y": 130
       },
       "roleType": "Leder"
     },
@@ -1001,8 +1001,8 @@
       "kind": "role",
       "name": "Orkester-komite",
       "position": {
-        "x": -1843,
-        "y": 146
+        "x": -1943,
+        "y": 128
       },
       "roleType": "Leder"
     },
@@ -1012,8 +1012,8 @@
       "name": "Utøvende klassisk",
       "programmeType": "BA",
       "position": {
-        "x": -1865,
-        "y": 1262
+        "x": -1910,
+        "y": 1264
       },
       "group": "n-z4mvsz",
       "students": 156
@@ -1024,8 +1024,8 @@
       "name": "Utøvende klassisk",
       "programmeType": "MA",
       "position": {
-        "x": -1869,
-        "y": 1181
+        "x": -1914,
+        "y": 1183
       },
       "group": "n-z4mvsz",
       "students": 91
@@ -1307,8 +1307,8 @@
       "kind": "programme_group",
       "name": "Utøvende klassisk",
       "position": {
-        "x": -1866,
-        "y": 1429
+        "x": -1911,
+        "y": 1431
       }
     },
     {
@@ -1506,8 +1506,8 @@
       "name": "Akkompagnement og kammermusikk",
       "programmeType": "MA",
       "position": {
-        "x": -1864,
-        "y": 1468
+        "x": -1909,
+        "y": 1470
       },
       "students": 2,
       "group": "n-z4mvsz"
@@ -1518,8 +1518,8 @@
       "name": "Operarepetitør",
       "programmeType": "MA",
       "position": {
-        "x": -1864,
-        "y": 1548
+        "x": -1909,
+        "y": 1550
       },
       "students": 2,
       "group": "n-z4mvsz"
@@ -1542,8 +1542,8 @@
       "name": "ECMAster",
       "programmeType": "MA",
       "position": {
-        "x": -1865,
-        "y": 1622
+        "x": -1910,
+        "y": 1624
       },
       "group": "n-z4mvsz"
     },
@@ -1553,8 +1553,8 @@
       "name": "Artist Diploma",
       "programmeType": "Other",
       "position": {
-        "x": -1866,
-        "y": 1699
+        "x": -1911,
+        "y": 1701
       },
       "students": 4,
       "group": "n-z4mvsz"
@@ -1842,8 +1842,8 @@
       "kind": "role",
       "name": "Undervisere Blåsere og slagverk",
       "position": {
-        "x": -1730,
-        "y": -341
+        "x": -1648,
+        "y": -338
       },
       "roleType": "Underviser",
       "headcount": 38
@@ -1863,8 +1863,8 @@
       "kind": "role",
       "name": "Undervisere Strykere og harpe",
       "position": {
-        "x": -1730,
-        "y": -264
+        "x": -1648,
+        "y": -261
       },
       "roleType": "Underviser"
     },
@@ -1883,8 +1883,8 @@
       "kind": "role",
       "name": "Undervisere Klaver, akkompagnement, akkordeon og gitar",
       "position": {
-        "x": -1730,
-        "y": -192
+        "x": -1648,
+        "y": -189
       },
       "roleType": "Underviser"
     },
@@ -1903,8 +1903,8 @@
       "kind": "role",
       "name": "Undervisere Dirigering, sang og kirkemusikk",
       "position": {
-        "x": -1730,
-        "y": -119
+        "x": -1648,
+        "y": -116
       },
       "roleType": "Underviser"
     },
@@ -1923,8 +1923,8 @@
       "kind": "role",
       "name": "Undervisere Musikkteori",
       "position": {
-        "x": -1730,
-        "y": -43
+        "x": -1648,
+        "y": -40
       },
       "roleType": "Underviser"
     },
@@ -1943,8 +1943,8 @@
       "kind": "role",
       "name": "Undervisere Musikkpedagogikk og musikkterapi",
       "position": {
-        "x": -1730,
-        "y": 33
+        "x": -1648,
+        "y": 36
       },
       "roleType": "Underviser"
     },
@@ -1963,8 +1963,8 @@
       "kind": "role",
       "name": "Undervisere Komposisjon og musikkteknologi",
       "position": {
-        "x": -1730,
-        "y": 111
+        "x": -1648,
+        "y": 114
       },
       "roleType": "Underviser"
     },
@@ -1983,8 +1983,8 @@
       "kind": "role",
       "name": "Undervisere IJ og folkemusikk",
       "position": {
-        "x": -1730,
-        "y": 190
+        "x": -1648,
+        "y": 193
       },
       "roleType": "Underviser"
     }
