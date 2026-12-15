@@ -126,7 +126,7 @@ The number of Undervisere (`teachers` in the data) a Studieleder, Fagkontakt or 
 _Avoid_: Teachers, lærere
 
 **Contact**:
-A Fagkontakt or Programkontakt Role: it works under a Studieleder for the Programmes it is Responsible for, and its FTE share counts with the Studieleder's in the Programme ledger. The tables show "Other contacts" on the Role sheet. In the code a Node a Role deals with is a counterpart, and the Roles the tables count figures for (Studieleder and the Contacts) are resource Roles; the UI says "everyone it deals with" and does not show these two terms.
+A Fagkontakt or Programkontakt Role: it works under a Studieleder for the Programmes it is Responsible for, and its FTE share counts with the Studieleder's in the Programme ledger. The tables show "Other contacts" on a Role sheet or Body sheet. In the code a Node a Role or Body deals with is a counterpart, and the Roles the tables count figures for (Studieleder and the Contacts) are resource Roles; the UI says "everyone it deals with" and does not show these two terms.
 
 **Job description**:
 The written responsibilities of a Role type, shared by every Role of that type: optional text and/or a link to the official document. A Role has none of its own, and a Role without a Role type has none.
@@ -165,7 +165,7 @@ _Avoid_: Shortcut, bypass
 ## Views
 
 **Tables view**:
-The page of a Scenario that shows its figures in tables beside the canvas: Programme ledger, Studieleder load, dependency matrix and Role sheet. It shares the canvas's session, so edits made in either are saved at once and undone together.
+The page of a Scenario that shows its figures in tables beside the canvas: Programme ledger, Studieleder load, dependency matrix and Sheets (Role sheets and Body sheets). It shares the canvas's session, so edits made in either are saved at once and undone together.
 _Avoid_: Spreadsheet, report
 
 **Programme ledger**:
@@ -184,6 +184,14 @@ _Avoid_: Reference Scenario
 The table with the Programmes down (under their Studieleder) and every Studieleder, Programutvalg, Fagkontakt and Programkontakt across. A filled cell is a Responsible for; clicking a cell adds or removes it. A Studieleder or Programutvalg is one per Programme, so a click on another replaces it; a Fagkontakt or Programkontakt can be one of several. A click on a Programme in a Programme group acts on the Programme group's Responsible for.
 _Avoid_: grid
 
+**Sheet**:
+The page of the Tables view's Sheets tab for one Node: a Role sheet or a Body sheet. Its address names the Node (`sheet=<id>`), so a link from one Sheet to another is an ordinary link.
+_Avoid_: Card, profile
+
 **Role sheet**:
-The page of the Tables view that shows one Studieleder, Fagkontakt or Programkontakt Role: its figures, its Programmes and everyone it deals with, grouped by category with the Relationship that connects them. Removing a Programme there removes only that Role's Responsible for.
+The Sheet of one Studieleder, Fagkontakt or Programkontakt Role: its figures, its Programmes and everyone it deals with, grouped by category, the Relationship that connects each on an i. Removing a Programme there removes only that Role's Responsible for.
 _Avoid_: Role card
+
+**Body sheet**:
+The Sheet of one Body: its members with their function, the students of the Programmes it is Responsible for, its Programmes and everyone else it deals with. It has no FTE figures: a member's FTE share belongs to its own Programmes. Members are edited on the canvas, not there.
+_Avoid_: Body card

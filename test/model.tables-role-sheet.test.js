@@ -3,7 +3,7 @@
 // only that Role's Responsible for.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { removeResponsibleFor, resourceRoles, roleSheet } from '../app/model/index.js';
+import { counterpartsOf, removeResponsibleFor, roleSheet, sheetList, sheetRows } from '../app/model/index.js';
 
 const scenario = () => ({
   nodes: [
@@ -29,13 +29,26 @@ const scenario = () => ({
   signals: [],
 });
 
-test('the Roles to pick from are the Studieleder, Fagkontakt and Programkontakt Roles, by type, with each type\'s FTE share', () => {
-  const lists = resourceRoles(scenario());
-  assert.deepEqual(lists.map((l) => [l.type, l.roles.map((r) => r.id), l.fte]), [
-    ['Studieleder', ['sl1'], 0.5],
-    ['Fagkontakt', ['fk'], 0.1],
-    ['Programkontakt', ['pk'], 0],
+test('the Sheets to pick from: a section per resource Role type with its FTE share, then one per Body type with Bodies, in the list\'s order', () => {
+  const s = scenario();
+  s.bodyTypes = ['Styre', 'Programutvalg', 'Fagråd'];
+  s.nodes.push(
+    { id: 'styre', kind: 'body', name: 'Styret', bodyType: 'Styre' },
+    { id: 'pu2', kind: 'body', name: 'Programutvalg B', bodyType: 'Programutvalg' },
+    { id: 'loose', kind: 'body', name: 'Arbeidsgruppe' },
+  );
+  s.relationships.push({ id: 'm1', type: 'membership', from: 'sl1', to: 'pu' }, { id: 'm2', type: 'membership', from: 'fk', to: 'pu' }, { id: 'm3', type: 'membership', from: 'rektor', to: 'styre' });
+  const sections = sheetList(s);
+  assert.deepEqual(sections.map((x) => [x.kind, x.type, x.nodes.map((n) => n.id), x.kind === 'role' ? x.fte : x.count]), [
+    ['role', 'Studieleder', ['sl1'], 0.5],
+    ['role', 'Fagkontakt', ['fk'], 0.1],
+    ['role', 'Programkontakt', ['pk'], 0],
+    ['body', 'Styre', ['styre'], 1],
+    ['body', 'Programutvalg', ['pu', 'pu2'], 2], // no Fagråd: it has no Bodies
+    ['body', 'Body', ['loose'], 1], // a Body without a Body type comes last
   ]);
+  assert.deepEqual(sections[4].members, { pu: 2, pu2: 0 });
+  assert.deepEqual(sections[3].members, { styre: 1 });
 });
 
 test('a Role that is not a Studieleder, Fagkontakt or Programkontakt has no sheet', () => {
@@ -116,9 +129,23 @@ test('the counterparts are grouped by category, in category order, each with how
   ]);
 });
 
-test('a counterpart that is itself a resource Role can be jumped to; others cannot', () => {
-  const { counterparts } = roleSheet(scenario(), 'sl1');
-  assert.deepEqual(counterparts.flatMap((c) => c.items.map((i) => [i.node.id, i.isResourceRole])), [['fk', true], ['pk', true], ['pu', false]]);
+test('a counterpart that has a Sheet of its own (a resource Role or a Body) can be jumped to; others cannot', () => {
+  const s = scenario();
+  s.nodes.push({ id: 'unit', kind: 'unit', name: 'Avdeling' });
+  s.relationships.push({ id: 'r8', type: 'line', from: 'sl1', to: 'unit' }, { id: 'r9', type: 'advises', from: 'rektor', to: 'sl1' });
+  const { counterparts } = roleSheet(s, 'sl1');
+  assert.deepEqual(counterparts.flatMap((c) => c.items.map((i) => [i.node.id, i.hasSheet])), [['fk', true], ['pk', true], ['pu', true], ['rektor', false], ['unit', false]]);
+});
+
+test('a Body Responsible for the same Programmes as a Role gets the same Programme rows, and deals with the same Nodes', () => {
+  const s = scenario();
+  s.nodes.push({ id: 'b', kind: 'body', name: 'Fagråd', bodyType: 'Fagråd' });
+  s.relationships.push({ id: 'b1', type: 'responsible_for', from: 'b', to: 'p-jazz' }, { id: 'b2', type: 'responsible_for', from: 'b', to: 'g' });
+  const ids = (rows) => rows.map((row) => [row.kind, row.kind === 'group' ? row.group.id : row.programme.id, row.students, row.contacts?.map((c) => c.id)]);
+  assert.deepEqual(ids(sheetRows(s, 'b')), ids(roleSheet(s, 'sl1').rows));
+  assert.deepEqual(sheetRows(s, 'b').map((row) => row.relationship?.id ?? null), ['b1', 'b2', null, null]);
+  const others = (id) => counterpartsOf(s, id).map((c) => c.node.id).filter((n) => n !== 'sl1' && n !== 'b').sort();
+  assert.deepEqual(others('b'), others('sl1'));
 });
 
 test('remove takes away only the Role\'s Responsible for, leaving the Programme, its Programme group and everyone else\'s Responsible for', () => {
