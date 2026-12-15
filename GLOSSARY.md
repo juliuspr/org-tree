@@ -169,7 +169,7 @@ The page of a Scenario that shows its figures in tables beside the canvas: Progr
 _Avoid_: Spreadsheet, report
 
 **Programme ledger**:
-The table with one row per Programme, grouped by Studieleder, with students, the Studieleder's FTE share, the contacts' FTE share, sums and the share per student. A Programme group is a row of its own above its Programmes.
+The table with one row per Programme, grouped by Studieleder, with students, the Studieleder's FTE share, its Programkontakter per Programme, the Fagkontakter that advise the Studieleder and the share per student. A Fagkontakt's FTE share is shown, not added to the Studieleder's. A Programme group is a row of its own above its Programmes.
 _Avoid_: Programme list
 
 **Studieleder load**:
@@ -185,7 +185,7 @@ The page of the Tables view's Sheets tab for one Node: a Role sheet or a Body sh
 _Avoid_: Card, profile
 
 **Role sheet**:
-The Sheet of one Studieleder, Fagkontakt or Programkontakt Role: its figures, its Programmes and everyone it deals with, grouped by category, the Relationship that connects each on an i. Removing a Programme there removes only that Role's Responsible for.
+The Sheet of one Studieleder, Fagkontakt or Programkontakt Role: its figures, its Programmes and everyone it deals with, grouped by category, the Relationship that connects each on an i. A Fagkontakt's Programmes are those of the Studieledere it advises, shown read only. Removing a Programme there removes only that Role's Responsible for.
 _Avoid_: Role card
 
 **Body sheet**:
