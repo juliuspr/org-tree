@@ -10,7 +10,7 @@ export function isNewNode(scenario, baseline, id) {
 }
 
 /** The figures the Δ overlay covers. */
-export const DELTA_KEYS = Object.freeze(['fte', 'total', 'students', 'overhead']);
+export const DELTA_KEYS = Object.freeze(['fte', 'students', 'overhead']);
 
 const EPSILON = 1e-9;
 

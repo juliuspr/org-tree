@@ -2,7 +2,7 @@
 // over the Responsible for Relationships. A Role or Body Responsible for a
 // Programme group is Responsible for each Programme in it.
 import { programmesOf, responsibleFor } from '../programme-groups.js';
-import { PROGRAMKONTAKT, PROGRAMUTVALG, RESOURCE_ROLE_TYPES, STUDIELEDER } from './constants.js';
+import { FAGKONTAKT, PROGRAMKONTAKT, PROGRAMUTVALG, RESOURCE_ROLE_TYPES, STUDIELEDER } from './constants.js';
 
 const isStudieleder = (node) => node.kind === 'role' && node.roleType === STUDIELEDER;
 const isProgramutvalg = (node) => node.kind === 'body' && node.bodyType === PROGRAMUTVALG;
@@ -38,6 +38,32 @@ export function programmesOfRole(scenario, id) {
     const reached = target?.kind === 'programme' ? [target] : target?.kind === 'programme_group' ? programmesOf(scenario, target.id) : [];
     for (const p of reached) found.set(p.id, p);
   }
+  return [...found.values()];
+}
+
+/**
+ * The Studieleder Roles the Role `id` Advises (a Fagkontakt's, ADR 0006), each
+ * once, in the order of its Relationships. An Advises to a Programme, a
+ * Programme group or any other Role does not count.
+ */
+export function advisedStudieledere(scenario, id) {
+  const byId = new Map((scenario.nodes ?? []).map((n) => [n.id, n]));
+  const found = new Map();
+  for (const r of scenario.relationships ?? []) {
+    if (r.type === 'advises' && r.from === id && byId.has(r.to) && isStudieleder(byId.get(r.to))) found.set(r.to, byId.get(r.to));
+  }
+  return [...found.values()];
+}
+
+/**
+ * The Programmes a Role serves: for a Fagkontakt, the Programmes of the
+ * Studieledere it Advises (ADR 0006); for any other, the Programmes it is
+ * Responsible for (programmesOfRole). Each once.
+ */
+export function programmesServed(scenario, role) {
+  if (role.roleType !== FAGKONTAKT) return programmesOfRole(scenario, role.id);
+  const found = new Map();
+  for (const sl of advisedStudieledere(scenario, role.id)) for (const p of programmesOfRole(scenario, sl.id)) found.set(p.id, p);
   return [...found.values()];
 }
 
