@@ -467,7 +467,7 @@ const en = {
   'tables.noFigure': '–',
   'tables.percentSign': '%',
   'tables.via': ({ name }) => `via ${name}`,
-  'tables.gaps.title': 'Gaps in the data:',
+  'tables.gaps.title': 'Gaps in the data',
   'tables.gaps.none': 'No gaps: every Programme has students and a Studieleder, and every Studieleder, Fagkontakt and Programkontakt has an FTE share.',
   'tables.gaps.noStudents': ({ count, total }) => `${count} of ${total} Programmes have no students`,
   'tables.gaps.noFte': ({ count }) => `${count} Studieleder, Fagkontakt or Programkontakt ${count === 1 ? 'Role has' : 'Roles have'} no FTE share`,
