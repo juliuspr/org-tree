@@ -1,3 +1,16 @@
 {
-  "signals": []
+  "signals": [
+    {
+      "id": "s-7nxqt1",
+      "name": "New Signal",
+      "pathways": [
+        {
+          "id": "p-vib8br",
+          "name": "as it is",
+          "outcome": "unknown",
+          "hops": []
+        }
+      ]
+    }
+  ]
 }
