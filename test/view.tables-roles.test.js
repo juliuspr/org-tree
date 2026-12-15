@@ -121,8 +121,8 @@ test('"remove" is on rows the Role is Responsible for itself, and removes only t
 
 test('a Fagkontakt sheet has no Studieleder-only figure', () => {
   const sl = dom.textOf(renderRoles(calls().ctx));
-  assert.match(sl, /contacts under it/);
-  assert.doesNotMatch(dom.textOf(renderRoles(calls({ role: 'fk' }).ctx)), /contacts under it/);
+  assert.match(sl, /Fagkontakt \+ Programkontakt FTE share/);
+  assert.doesNotMatch(dom.textOf(renderRoles(calls({ role: 'fk' }).ctx)), /Fagkontakt \+ Programkontakt FTE share/);
 });
 
 test('read-only: no inputs and no remove buttons, the figures as text', () => {
@@ -138,4 +138,28 @@ test('a Scenario without such Roles says so', () => {
   const s = scenario();
   s.nodes = s.nodes.filter((n) => n.kind !== 'role');
   assert.match(dom.textOf(renderRoles(calls({}, { scenario: s }).ctx)), /no Studieleder, Fagkontakt or Programkontakt Roles/);
+});
+
+const kpiLabels = (root) => dom.find(root, (el) => el.attrs.class === 'kpi').map((kpi) => dom.textOf(kpi.children[1]));
+
+test('the figures come in two groups: FTE share, students, % per student; then Undervisere and overhead, and the contacts\' FTE share last', () => {
+  const groups = dom.find(renderRoles(calls().ctx), (el) => el.attrs.class === 'kpis');
+  assert.deepEqual(groups.map(kpiLabels), [
+    ['FTE share', 'students', '% per student'],
+    ['Undervisere', 'comm. overhead', '% per unit of overhead', 'Fagkontakt + Programkontakt FTE share'],
+  ]);
+  const contacts = dom.find(groups[1], (el) => el.attrs.class === 'kpi').at(-1);
+  assert.match(contacts.attrs.title, /Fagkontakt and Programkontakt Roles Responsible for this Studieleder's Programmes, added up, each counted once/);
+});
+
+test('the list has a collapsible section per Role type, open until it is closed, and it stays closed on the next draw', () => {
+  const sections = (root) => dom.find(dom.find(root, (el) => el.tag === 'nav')[0], (el) => el.tag === 'details');
+  const first = sections(renderRoles(calls().ctx));
+  assert.deepEqual(first.map((d) => dom.textOf(d.children[0])), ['Studieleder · 50 %', 'Fagkontakt · 10 %']);
+  assert.ok(first.every((d) => 'open' in d.attrs));
+  first[0].listeners.toggle({ target: { open: false } });
+  const again = sections(renderRoles(calls().ctx));
+  assert.deepEqual(again.map((d) => 'open' in d.attrs), [false, true]);
+  again[0].listeners.toggle({ target: { open: true } });
+  assert.ok(sections(renderRoles(calls().ctx)).every((d) => 'open' in d.attrs));
 });

@@ -4,7 +4,8 @@
 // Role is kept in the address (`role=<id>`), so a link to another resource
 // Role is an ordinary link and a reload shows the same sheet. FTE share and
 // Undervisere are editable; "remove" on a Programme removes only this Role's
-// Responsible for to it.
+// Responsible for to it. Each Role type in the list is a section that can be
+// closed; it stays closed while the page is open.
 import { h } from '../../dom.js';
 import { nodeLabel, removeResponsibleFor, resourceRoles, roleSheet, STUDIELEDER } from '../../model/index.js';
 import { typeTagAttrs } from '../../render/type-tone.js';
@@ -40,30 +41,37 @@ function roleLink(ctx, role, text = role.name) {
   return h('a', { class: 'link', href: scenarioHash(ctx.scenarioId, 'tables', { ...others, view: 'roles', role: role.id }), title: t('tables.roles.goTo', { name: role.name }) }, text);
 }
 
+/** The Role types whose section of the list is closed. */
+const closed = new Set();
+
 function roleList(ctx, lists, chosen, maxFte) {
   return h(
     'nav',
     { class: 'md-list', 'aria-label': t('tables.roles.list') },
     lists
       .filter((list) => list.roles.length > 0)
-      .flatMap((list) => [
-        h('h4', {}, t('tables.roles.listHeading', { type: list.type, fte: percent(list.fte) })),
-        ...list.roles.map((role) =>
-          h(
-            'div',
-            { class: `md-item${role.id === chosen.id ? ' sel' : ''}` },
-            h('span', {}, roleLink(ctx, role)),
-            h('span', { class: 'n' }, percent(role.fte ?? 0)),
-            h('div', { class: 'bar', style: `width: ${maxFte > 0 ? ((role.fte ?? 0) / maxFte) * 100 : 0}%` }),
+      .map((list) =>
+        h(
+          'details',
+          { open: !closed.has(list.type), ontoggle: (event) => (event.target.open ? closed.delete(list.type) : closed.add(list.type)) },
+          h('summary', {}, t('tables.roles.listHeading', { type: list.type, fte: percent(list.fte) })),
+          list.roles.map((role) =>
+            h(
+              'div',
+              { class: `md-item${role.id === chosen.id ? ' sel' : ''}` },
+              h('span', {}, roleLink(ctx, role)),
+              h('span', { class: 'n' }, percent(role.fte ?? 0)),
+              h('div', { class: 'bar', style: `width: ${maxFte > 0 ? ((role.fte ?? 0) / maxFte) * 100 : 0}%` }),
+            ),
           ),
         ),
-      ]),
+      ),
   );
 }
 
 function sheetOf(ctx, sheet) {
   const { role, figures } = sheet;
-  const kpi = (key, content) => h('div', { class: 'kpi' }, h('b', {}, content), h('span', {}, t(`tables.roles.${key}`)));
+  const kpi = (key, content, title = null) => h('div', { class: 'kpi', title }, h('b', {}, content), h('span', {}, t(`tables.roles.${key}`)));
   return h(
     'div',
     { class: 'sheet' },
@@ -71,13 +79,17 @@ function sheetOf(ctx, sheet) {
     h(
       'div',
       { class: 'kpis' },
-      kpi('students', [figures.students, deltaMarker(ctx, role.id, 'students')]),
       kpi('fte', [fteCell(ctx, role), deltaMarker(ctx, role.id, 'fte')].flat()),
+      kpi('students', [figures.students, deltaMarker(ctx, role.id, 'students')]),
       kpi('perStudent', figure(figures.perStudent)),
+    ),
+    h(
+      'div',
+      { class: 'kpis' },
       kpi('teachers', countCell(ctx, role, 'teachers', t('tables.undervisereOf', { name: role.name }))),
       kpi('overhead', [figures.overhead, deltaMarker(ctx, role.id, 'overhead')]),
       kpi('perOverhead', figure(figures.perOverhead)),
-      role.roleType === STUDIELEDER && kpi('contactFte', percent(figures.contactFte)),
+      role.roleType === STUDIELEDER && kpi('contactFte', percent(figures.contactFte), t('tables.roles.contactFteTitle')),
     ),
     programmes(ctx, sheet),
     counterparts(ctx, sheet),
