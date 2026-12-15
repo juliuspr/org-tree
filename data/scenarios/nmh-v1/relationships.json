@@ -614,6 +614,25 @@
       "type": "line",
       "from": "n-2zcd7x",
       "to": "n-d3iw79"
+    },
+    {
+      "id": "r-c60u3w",
+      "type": "membership",
+      "from": "n-xnnxlo",
+      "to": "n-m1h52t",
+      "function": "leader"
+    },
+    {
+      "id": "r-hljsse",
+      "type": "line",
+      "from": "n-m1h52t",
+      "to": "n-9rnj6p"
+    },
+    {
+      "id": "r-i94muc",
+      "type": "line",
+      "from": "n-d42dkq",
+      "to": "n-m1h52t"
     }
   ]
 }

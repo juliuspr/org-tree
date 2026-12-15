@@ -1686,6 +1686,17 @@
         "x": 1497,
         "y": 697
       }
+    },
+    {
+      "id": "n-d42dkq",
+      "kind": "role",
+      "name": "Undervisere 1510",
+      "position": {
+        "x": -1688,
+        "y": -341
+      },
+      "roleType": "Underviser",
+      "headcount": 38
     }
   ]
 }
