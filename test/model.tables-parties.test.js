@@ -38,3 +38,20 @@ test('partiesOf names the Studieleder and Programutvalg of a Programme, directly
   assert.equal(direct.studielederVia, null);
   assert.equal(partiesOf(scenario, 'p-other').programutvalg.id, 'pu');
 });
+
+test('a Programme\'s Contacts are only the Programkontakt Roles Responsible for it, directly or via its group; a Fagkontakt is not one (ADR 0006)', () => {
+  const withContacts = {
+    nodes: [
+      ...scenario.nodes,
+      { id: 'fk', kind: 'role', name: 'FK', roleType: 'Fagkontakt' },
+      { id: 'pk', kind: 'role', name: 'PK', roleType: 'Programkontakt' },
+    ],
+    relationships: [
+      ...scenario.relationships,
+      { id: 'r6', type: 'responsible_for', from: 'fk', to: 'p-ma' },
+      { id: 'r7', type: 'responsible_for', from: 'fk', to: 'g' },
+      { id: 'r8', type: 'responsible_for', from: 'pk', to: 'g' },
+    ],
+  };
+  assert.deepEqual(partiesOf(withContacts, 'p-ma').contacts.map((c) => c.id), ['pk']);
+});

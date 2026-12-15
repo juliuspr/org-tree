@@ -72,8 +72,8 @@ test('the figures of a Studieleder: students through the Programme group, share 
   close(figures.perTeacher, 50 / 3);
   assert.equal(figures.overhead, 5); // 5 counterparts; the Undervisere are not counted, the Fagkontakt deals with them
   close(figures.perOverhead, 10);
-  assert.equal(figures.contactFte, 0.1); // the Fagkontakt counted once, though it serves two Programmes
-  close(figures.total, 0.6);
+  assert.equal(figures.contactFte, 0); // a Fagkontakt is not a Contact (ADR 0006)
+  close(figures.total, 0.5);
 });
 
 test('a Role without students, Undervisere or counterparts has no share per student, per Underviser or per unit of overhead', () => {

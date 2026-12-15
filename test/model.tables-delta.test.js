@@ -31,9 +31,9 @@ test('an equal figure is "same"', () => {
 });
 
 test('sum is FTE share plus contacts, overhead counts Undervisere', () => {
-  const contact = { id: 'fk', kind: 'role', name: 'Fagkontakt X', roleType: 'Fagkontakt', fte: 0.1 };
+  const contact = { id: 'pk', kind: 'role', name: 'Programkontakt X', roleType: 'Programkontakt', fte: 0.1 };
   const withContact = scenario({ extra: [contact] });
-  withContact.relationships.push({ id: 'r2', type: 'responsible_for', from: 'fk', to: 'p' });
+  withContact.relationships.push({ id: 'r2', type: 'responsible_for', from: 'pk', to: 'p' });
   const total = roleDelta(withContact, scenario({ extra: [contact] }), 'sl', 'total');
   assert.equal(total.status, 'up');
   assert.ok(Math.abs(total.change - 0.1) < 1e-9);

@@ -6,14 +6,15 @@ import { installFakeDom } from './helpers/fake-dom.js';
 import { h } from '../app/dom.js';
 import { renderLedger } from '../app/views/tables/ledger.js';
 import { showTables } from '../app/views/tables/tables-view.js';
+import { gapsNote } from '../app/views/tables/gaps-note.js';
 
 const scenario = () => ({
   bodyTypes: ['Programutvalg'],
-  roleTypes: ['Studieleder', 'Fagkontakt'],
+  roleTypes: ['Studieleder', 'Programkontakt'],
   programmeTypes: ['BA', 'MA'],
   nodes: [
     { id: 'sl', kind: 'role', name: 'Studieleder A', roleType: 'Studieleder', fte: 0.5 },
-    { id: 'fk', kind: 'role', name: 'Fagkontakt X', roleType: 'Fagkontakt', fte: 0.1 },
+    { id: 'pk', kind: 'role', name: 'Programkontakt X', roleType: 'Programkontakt', fte: 0.1 },
     { id: 'g', kind: 'programme_group', name: 'Komposisjon' },
     { id: 'p-ba', kind: 'programme', name: 'Komposisjon', programmeType: 'BA', group: 'g', students: 10 },
     { id: 'p-solo', kind: 'programme', name: 'Jazz', programmeType: 'BA', students: 5 },
@@ -21,8 +22,8 @@ const scenario = () => ({
   relationships: [
     { id: 'r1', type: 'responsible_for', from: 'sl', to: 'g' },
     { id: 'r2', type: 'responsible_for', from: 'sl', to: 'p-solo' },
-    { id: 'r3', type: 'responsible_for', from: 'fk', to: 'p-solo' },
-    { id: 'r4', type: 'responsible_for', from: 'fk', to: 'p-ba' },
+    { id: 'r3', type: 'responsible_for', from: 'pk', to: 'p-solo' },
+    { id: 'r4', type: 'responsible_for', from: 'pk', to: 'p-ba' },
   ],
   signals: [],
 });
@@ -62,7 +63,7 @@ test('the ledger body holds table rows, and no stray text from arrays or nothing
 
 test('a contact shown on two Programmes has an input key of its own in each row', () => {
   const { ctx } = calls();
-  const keys = dom.find(renderLedger(ctx), (el) => el.dataset.cell?.endsWith('fk:fte')).map((el) => el.dataset.cell);
+  const keys = dom.find(renderLedger(ctx), (el) => el.dataset.cell?.endsWith('pk:fte')).map((el) => el.dataset.cell);
   assert.equal(keys.length, 2);
   assert.equal(new Set(keys).size, 2);
 });
@@ -383,4 +384,16 @@ test('a Programme group row shows no student total of its own; the section sum h
   const [tbody] = dom.find(renderLedger(ctx), (el) => el.tag === 'tbody');
   const [groupRow] = tbody.children; // Studieleder A: the Komposisjon group row first
   assert.equal(dom.textOf(groupRow.children[1]), '');
+});
+
+test('the gaps note warns about a Fagkontakt that is Responsible for something, and says "No gaps" only without one', () => {
+  const complete = scenario();
+  assert.match(dom.textOf(gapsNote(complete)), /^No gaps: .*no Fagkontakt is Responsible for anything/);
+  const s = scenario();
+  s.nodes.push({ id: 'fk', kind: 'role', name: 'Fagkontakt X', roleType: 'Fagkontakt', fte: 0.1 });
+  s.relationships.push({ id: 'r9', type: 'responsible_for', from: 'fk', to: 'p-solo' });
+  const text = dom.textOf(gapsNote(s));
+  assert.doesNotMatch(text, /No gaps/);
+  assert.match(text, /1 Fagkontakt is Responsible for something: it should Advise its Studieledere instead/);
+  assert.match(text, /Fagkontakt X/);
 });

@@ -79,8 +79,8 @@ test('a row has its students, its Programme group, and the other contacts of the
   const rows = roleSheet(scenario(), 'sl1').rows;
   assert.deepEqual(rows.map((row) => row.students), [5, 16, 10, 6]);
   assert.deepEqual(rows.map((row) => row.group?.id ?? null), [null, 'g', 'g', 'g']);
-  assert.deepEqual(rows[0].contacts.map((c) => c.id), ['fk', 'pk']);
-  assert.deepEqual(rows[2].contacts.map((c) => c.id), ['fk']);
+  assert.deepEqual(rows[0].contacts.map((c) => c.id), ['pk']); // a Fagkontakt Responsible for it is not a Contact
+  assert.deepEqual(rows[2].contacts, []);
   assert.equal(rows[1].contacts, undefined); // a Programme group row has no contacts of its own
 });
 

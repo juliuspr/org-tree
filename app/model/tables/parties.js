@@ -2,11 +2,12 @@
 // over the Responsible for Relationships. A Role or Body Responsible for a
 // Programme group is Responsible for each Programme in it.
 import { programmesOf, responsibleFor } from '../programme-groups.js';
-import { CONTACT_ROLE_TYPES, PROGRAMUTVALG, RESOURCE_ROLE_TYPES, STUDIELEDER } from './constants.js';
+import { PROGRAMKONTAKT, PROGRAMUTVALG, RESOURCE_ROLE_TYPES, STUDIELEDER } from './constants.js';
 
 const isStudieleder = (node) => node.kind === 'role' && node.roleType === STUDIELEDER;
 const isProgramutvalg = (node) => node.kind === 'body' && node.bodyType === PROGRAMUTVALG;
-const isContact = (node) => node.kind === 'role' && CONTACT_ROLE_TYPES.includes(node.roleType);
+// A Fagkontakt Advises Studieledere and is never a Contact (ADR 0006).
+const isContact = (node) => node.kind === 'role' && node.roleType === PROGRAMKONTAKT;
 
 /** Whether `node` is a Role of a type the tables count resources for (Studieleder, Fagkontakt, Programkontakt). */
 export function isResourceRole(node) {
@@ -47,7 +48,8 @@ export function programmesOfRole(scenario, id) {
  *   studielederVia, programutvalgVia
  *                                the Programme group the Responsible for goes
  *                                through (null when it goes to `id` itself)
- *   contacts                     every Fagkontakt and Programkontakt
+ *   contacts                     every Programkontakt (a Fagkontakt Responsible
+ *                                for it is a gap, not a Contact: see tableGaps)
  * A Responsible for to the Programme itself comes before one to its group.
  */
 export function partiesOf(scenario, id) {

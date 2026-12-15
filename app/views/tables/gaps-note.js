@@ -12,6 +12,7 @@ export function gapsNote(scenario) {
     ['noStudents', gaps.programmesWithoutStudents, { total }],
     ['noFte', gaps.rolesWithoutFte, {}],
     ['noStudieleder', gaps.programmesWithoutStudieleder, { total }],
+    ['fagkontaktResponsible', gaps.fagkontakterResponsible, {}],
   ].filter(([, nodes]) => nodes.length > 0);
 
   if (lines.length === 0) return h('p', { class: 'gaps-note' }, t('tables.gaps.none'));

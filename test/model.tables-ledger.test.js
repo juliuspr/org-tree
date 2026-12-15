@@ -65,12 +65,12 @@ test('a grouped Programme shows its Studieleder and Programutvalg "via" the grou
   assert.equal(groupRow.programutvalg.id, 'pu');
 });
 
-test('a Programme lists the Fagkontakt and Programkontakt Responsible for it, directly or through its group', () => {
+test('a Programme lists the Programkontakt Responsible for it, directly or through its group; a Fagkontakt is not a Contact', () => {
   const [a] = programmeLedger(scenario()).sections;
   const [, ba, ma, solo] = a.rows;
   assert.deepEqual(ba.contacts.map((c) => c.id), ['pk']);
   assert.deepEqual(ma.contacts, []);
-  assert.deepEqual(solo.contacts.map((c) => c.id), ['fk']);
+  assert.deepEqual(solo.contacts, []);
 });
 
 test('students sum up per group and per Studieleder; a missing count is 0', () => {
@@ -84,25 +84,25 @@ test('students sum up per group and per Studieleder; a missing count is 0', () =
 test("a Studieleder's FTE share, contacts' FTE share, their sum and the share per student", () => {
   const [a, b] = programmeLedger(scenario()).sections;
   assert.equal(a.fte, 0.5);
-  assert.ok(Math.abs(a.contactFte - 0.3) < 1e-9);
-  assert.ok(Math.abs(a.total - 0.8) < 1e-9);
+  assert.ok(Math.abs(a.contactFte - 0.2) < 1e-9);
+  assert.ok(Math.abs(a.total - 0.7) < 1e-9);
   assert.ok(Math.abs(a.perStudent - (0.5 * 100) / 35) < 1e-9);
   assert.equal(b.perStudent, null); // no students
 });
 
 test('a contact serving several Programmes of a Studieleder counts once in the sum', () => {
   const s = scenario();
-  s.relationships.push({ id: 'r7', type: 'responsible_for', from: 'fk', to: 'p-ba' });
+  s.relationships.push({ id: 'r7', type: 'responsible_for', from: 'pk', to: 'p-solo' });
   const [a] = programmeLedger(s).sections;
-  assert.ok(Math.abs(a.contactFte - 0.3) < 1e-9); // fk 0.1 + pk 0.2, though fk is on two Programmes
+  assert.ok(Math.abs(a.contactFte - 0.2) < 1e-9); // pk 0.2, though pk is on two Programmes
 });
 
 test('the totals cover every Programme and every Studieleder', () => {
   const { totals } = programmeLedger(scenario());
   assert.equal(totals.students, 38);
   assert.equal(totals.fte, 0.75);
-  assert.ok(Math.abs(totals.contactFte - 0.3) < 1e-9);
-  assert.ok(Math.abs(totals.total - 1.05) < 1e-9);
+  assert.ok(Math.abs(totals.contactFte - 0.2) < 1e-9);
+  assert.ok(Math.abs(totals.total - 0.95) < 1e-9);
 });
 
 test('a Studieleder with no Programmes still has a section, with no rows', () => {
