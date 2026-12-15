@@ -83,6 +83,7 @@ function valueCell(ctx, role, column, value) {
     case 'teachers':
       return countCell(ctx, role, 'teachers', t('tables.undervisereOf', { name: role.name }));
     case 'perStudent':
+    case 'perTeacher':
     case 'perOverhead':
       return figure(value);
     default:

@@ -70,8 +70,8 @@ test('the figures of a Studieleder: students through the Programme group, share 
   assert.equal(figures.studieplaner, 3);
   assert.equal(figures.teachers, 3);
   close(figures.perTeacher, 50 / 3);
-  assert.equal(figures.overhead, 8); // 5 counterparts + 3 Undervisere
-  close(figures.perOverhead, 6.25);
+  assert.equal(figures.overhead, 5); // 5 counterparts; the Undervisere are not counted, the Fagkontakt deals with them
+  close(figures.perOverhead, 10);
   assert.equal(figures.contactFte, 0.1); // the Fagkontakt counted once, though it serves two Programmes
   close(figures.total, 0.6);
 });
@@ -82,6 +82,33 @@ test('a Role without students, Undervisere or counterparts has no share per stud
   assert.deepEqual([figures.students, figures.perStudent, figures.teachers, figures.perTeacher, figures.overhead, figures.perOverhead], [0, null, 0, null, 0, null]);
 });
 
+test('a Studieleder without a Fagkontakt counts its Undervisere in its overhead', () => {
+  const s = scenario();
+  s.relationships = s.relationships.filter((r) => r.from !== 'fk');
+  const figures = roleFigures(s, s.nodes[0]);
+  assert.equal(figures.teachers, 3);
+  assert.equal(figures.overhead, 7); // 4 counterparts + 3 Undervisere
+});
+
+test('only a Studieleder leaves out its Undervisere when it deals with a Fagkontakt', () => {
+  const s = scenario();
+  s.nodes.push({ id: 'fk2', kind: 'role', name: 'Fagkontakt Y', roleType: 'Fagkontakt', teachers: 4 });
+  s.relationships.push({ id: 'r12', type: 'responsible_for', from: 'fk2', to: 'p-jazz' });
+  const fk2 = roleFigures(s, s.nodes.find((n) => n.id === 'fk2'));
+  assert.equal(fk2.counts.Fagkontakt, 1); // deals with Fagkontakt X on the same Programme
+  assert.equal(fk2.overhead, fk2.counterparts.length + 4);
+});
+
+test('Studieplaner: each Programme counts its Variants, or 1 without any', () => {
+  const s = scenario();
+  s.nodes.push(
+    { id: 'v1', kind: 'variant', name: 'Slagverk', programme: 'p-ba' },
+    { id: 'v2', kind: 'variant', name: 'Strykere', programme: 'p-ba' },
+    { id: 'v3', kind: 'variant', name: 'Elsewhere', programme: 'p-other' },
+  );
+  assert.equal(roleFigures(s, s.nodes[0]).studieplaner, 4); // 2 Variants of p-ba, 1 each for p-ma and p-jazz
+});
+
 test('Undervisere count only on Roles that have them (hasTeachers)', () => {
   const s = scenario();
   const rektor = s.nodes.find((n) => n.id === 'rektor');
@@ -90,18 +117,18 @@ test('Undervisere count only on Roles that have them (hasTeachers)', () => {
   assert.equal(roleFigures(s, s.nodes.find((n) => n.id === 'fk')).teachers, 2);
 });
 
-test('the load table has a row per Studieleder, and a column per category present, sorted by name', () => {
+test('the load table has a row per Studieleder, and a column per category present: the known ones in their order, then the others by name', () => {
   const table = studiederLoad(scenario());
   assert.deepEqual(table.rows.map((row) => row.role.id).sort(), ['sl1', 'sl2']);
   assert.deepEqual(
     table.columns.map((c) => c.key),
-    ['students', 'fte', 'perStudent', 'category:Fagkontakt', 'category:Fagseksjon', 'category:Ledergruppe', 'category:Programutvalg', 'category:Stakeholder', 'studieplaner', 'teachers', 'overhead', 'perOverhead'],
+    ['fte', 'students', 'perStudent', 'teachers', 'perTeacher', 'category:Fagkontakt', 'category:Programutvalg', 'category:Ledergruppe', 'category:Fagseksjon', 'category:Stakeholder', 'overhead', 'perOverhead', 'studieplaner'],
   );
-  assert.deepEqual(table.columns.filter((c) => c.category).map((c) => c.category), ['Fagkontakt', 'Fagseksjon', 'Ledergruppe', 'Programutvalg', 'Stakeholder']);
+  assert.deepEqual(table.columns.filter((c) => c.category).map((c) => c.category), ['Fagkontakt', 'Programutvalg', 'Ledergruppe', 'Fagseksjon', 'Stakeholder']);
   const a = rowOf(table, 'sl1');
   assert.deepEqual(
     [a.values.students, a.values.fte, a.values['category:Programutvalg'], a.values['category:Fagseksjon'], a.values.studieplaner, a.values.teachers, a.values.overhead],
-    [21, 0.5, 1, 1, 3, 3, 8],
+    [21, 0.5, 1, 1, 3, 3, 5],
   );
   const b = rowOf(table, 'sl2');
   assert.deepEqual(
@@ -109,6 +136,19 @@ test('the load table has a row per Studieleder, and a column per category presen
     [0, 0, 1, 1, 0, 1, null],
   );
   close(b.values.perOverhead, 40);
+});
+
+test('the known categories keep their order: Fagkontakt, Komiteleder, Komité, Programutvalg, Ledergruppe', () => {
+  const s = scenario();
+  s.nodes.push(
+    { id: 'kl', kind: 'role', name: 'Komiteleder', roleType: 'Komiteleder' },
+    { id: 'ko', kind: 'body', name: 'Komité', bodyType: 'Komité' },
+  );
+  s.relationships.push({ id: 'r12', type: 'line', from: 'sl1', to: 'kl' }, { id: 'r13', type: 'membership', from: 'sl1', to: 'ko' });
+  assert.deepEqual(
+    studiederLoad(s).columns.filter((c) => c.category).map((c) => c.category),
+    ['Fagkontakt', 'Komiteleder', 'Komité', 'Programutvalg', 'Ledergruppe', 'Fagseksjon', 'Stakeholder'],
+  );
 });
 
 test('rows sort by any column, descending first and then toggled, with an empty figure last when descending', () => {
@@ -142,7 +182,7 @@ test('a column that does not exist sorts like the default, and the table reports
 test('shading is each value relative to the column maximum, and 0 where the whole column is 0', () => {
   const table = studiederLoad(scenario());
   assert.equal(rowOf(table, 'sl1').shade.overhead, 1);
-  assert.equal(rowOf(table, 'sl2').shade.overhead, 0.125);
+  assert.equal(rowOf(table, 'sl2').shade.overhead, 0.2);
   close(rowOf(table, 'sl2').shade.fte, 0.8);
   assert.equal(rowOf(table, 'sl1').shade.perStudent, 1);
   assert.equal(rowOf(table, 'sl2').shade.perStudent, 0); // no figure

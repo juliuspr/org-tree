@@ -48,7 +48,8 @@ const loadRow = () => studiederLoad(session.scenario).rows[0];
 test('Undervisere set in the load table are saved, and undone and redone; blank clears them', async () => {
   await session.commit(updateNode(session.scenario, 'n-sl', { teachers: 3 }));
   assert.equal((await onDisk()).nodes.content.nodes[0].teachers, 3);
-  assert.equal(loadRow().values.overhead, 4); // the Fagkontakt, and 3 Undervisere
+  assert.equal(loadRow().values.teachers, 3);
+  assert.equal(loadRow().values.overhead, 1); // the Fagkontakt; it deals with the Undervisere
   await session.undo();
   assert.equal('teachers' in (await onDisk()).nodes.content.nodes[0], false);
   await session.redo();

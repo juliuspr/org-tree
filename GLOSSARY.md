@@ -173,7 +173,7 @@ The table with one row per Programme, grouped by Studieleder, with students, the
 _Avoid_: Programme list
 
 **Studieleder load**:
-The table with one row per Studieleder: its students, FTE share, share per student, how many Nodes it deals with in each category, its Studieplaner (Programmes) and Undervisere, its communication overhead (the Nodes it deals with plus its Undervisere) and its share per unit of overhead. A Studieleder deals with every Node connected, in either direction, to it or to its Programmes (through a Programme group too). Sortable by any column.
+The table with one row per Studieleder: its FTE share, students, share per student, Undervisere, share per Underviser, how many Nodes it deals with in each category (Fagkontakt, Komiteleder, Komité, Programutvalg and Ledergruppe first), its communication overhead (the Nodes it deals with, plus its Undervisere when it deals with no Fagkontakt), its share per unit of overhead, and its Studieplaner (the Variants of each Programme, or 1 for a Programme without any). A Studieleder deals with every Node connected, in either direction, to it or to its Programmes (through a Programme group too). Sortable by any column.
 _Avoid_: Workload table
 
 **Baseline**:

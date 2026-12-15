@@ -9,6 +9,12 @@ export const PROGRAMKONTAKT = 'Programkontakt';
 /** The Body type of a Body that is Responsible for Programmes. */
 export const PROGRAMUTVALG = 'Programutvalg';
 
+/**
+ * The categories the Studieleder load table puts first, in this order; the
+ * others follow by name.
+ */
+export const LOAD_CATEGORY_ORDER = Object.freeze([FAGKONTAKT, 'Komiteleder', 'Komité', PROGRAMUTVALG, 'Ledergruppe']);
+
 /** The Role types of the contacts, in the order the tables list them. */
 export const CONTACT_ROLE_TYPES = Object.freeze([FAGKONTAKT, PROGRAMKONTAKT]);
 

@@ -98,7 +98,7 @@ test('rows start sorted by comm. overhead, high first, and a heading sorts by it
 test('a heading has a key of its own, so the focus can be put back on it after the redraw', () => {
   const { ctx } = calls();
   const keys = dom.find(renderLoad(ctx), (el) => el.tag === 'button').map((b) => b.dataset.cell);
-  assert.deepEqual(keys.slice(0, 3), ['sort:studieleder', 'sort:programmes', 'sort:students']);
+  assert.deepEqual(keys.slice(0, 3), ['sort:studieleder', 'sort:programmes', 'sort:fte']);
   assert.equal(new Set(keys).size, keys.length);
 });
 
@@ -141,8 +141,8 @@ test('the cells are shaded relative to the column maximum', () => {
   const { ctx } = calls();
   const rows = bodyRows(renderLoad(ctx));
   const background = (row, index) => dom.find(row, (el) => el.tag === 'td' && el.attrs.style)[index].attrs.style;
-  assert.notEqual(background(rows[0], 0), background(rows[1], 0)); // students: 10 against 0
-  assert.match(background(rows[1], 0), /, 0\.00\)/);
+  assert.notEqual(background(rows[0], 1), background(rows[1], 1)); // students: 10 against 0
+  assert.match(background(rows[1], 1), /, 0\.00\)/);
 });
 
 test('an FTE share is typed as a percentage and Undervisere as a whole number', () => {

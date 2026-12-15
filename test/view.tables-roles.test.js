@@ -152,6 +152,7 @@ test('a Fagkontakt sheet has no Studieleder-only figure', () => {
   const sl = dom.textOf(renderRoles(calls().ctx));
   assert.match(sl, /Fagkontakt \+ Programkontakt FTE share/);
   assert.doesNotMatch(dom.textOf(renderRoles(calls({ role: 'fk' }).ctx)), /Fagkontakt \+ Programkontakt FTE share/);
+  assert.doesNotMatch(dom.textOf(renderRoles(calls({ role: 'fk' }).ctx)), /Studieplaner/);
 });
 
 test('read-only: no inputs and no remove buttons, the figures as text', () => {
@@ -171,15 +172,17 @@ test('a Scenario without such Roles says so', () => {
 
 const kpiLabels = (root) => dom.find(root, (el) => el.attrs.class === 'kpi').map((kpi) => dom.textOf(kpi.children[1]));
 
-test('the figures are one row: FTE share, students, % per student, Undervisere, % per Underviser, overhead, and the contacts\' FTE share last', () => {
+test('the figures are one row: FTE share, students, % per student, Undervisere, % per Underviser, overhead, Studieplaner, and the contacts\' FTE share last', () => {
   const groups = dom.find(renderRoles(calls().ctx), (el) => el.attrs.class === 'kpis');
   assert.deepEqual(groups.map(kpiLabels), [
-    ['FTE share', 'students', '% per student', 'Undervisere', '% per Underviser', 'comm. overhead', '% per unit of overhead', 'Fagkontakt + Programkontakt FTE share'],
+    ['FTE share', 'students', '% per student', 'Undervisere', '% per Underviser', 'comm. overhead', '% per unit of overhead', 'Studieplaner', 'Fagkontakt + Programkontakt FTE share'],
   ]);
   const info = (kpi) => dom.find(kpi, (el) => el.attrs.class === 'info')[0];
   const kpis = dom.find(groups[0], (el) => el.attrs.class === 'kpi');
   assert.match(info(kpis[1]).attrs['data-note'], /students of every Programme this Role is Responsible for, added up/);
   assert.equal(info(kpis[1]).attrs['aria-label'], info(kpis[1]).attrs['data-note']);
   assert.equal(info(kpis[0]), undefined);
+  assert.match(info(kpis[5]).attrs['data-note'], /A Studieleder that deals with a Fagkontakt leaves its Undervisere out/);
+  assert.match(info(kpis[7]).attrs['data-note'], /Variants of each Programme/);
   assert.match(info(kpis.at(-1)).attrs['data-note'], /Fagkontakt and Programkontakt Roles Responsible for this Studieleder's Programmes, added up, each counted once/);
 });
