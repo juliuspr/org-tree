@@ -683,6 +683,8 @@ table.t { border-collapse: collapse; background: var(--panel); font-size: 0.85re
 .t th, .t td { border: 1px solid var(--border); padding: 0.25rem 0.45rem; vertical-align: top; }
 .t th { background: #eef0f2; text-align: left; font-weight: 600; position: sticky; top: 0; z-index: 1; }
 .t td.n, .t th.n { text-align: right; font-variant-numeric: tabular-nums; }
+/* A figure and its unit ("15 %", an input then "%") stay on one line. */
+.t td.n { white-space: nowrap; }
 .t tfoot td { font-weight: 700; background: #eef0f2; }
 .t tr.sub td { background: #f7f8f9; }
 /* The first row of a Studieleder's section in the ledger: a heavier rule sets the sections apart. */
