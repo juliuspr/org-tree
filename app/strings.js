@@ -105,7 +105,7 @@ const en = {
   'field.name': 'Name',
   'field.description': 'Description',
   'field.fte': 'Position share (FTE)',
-  'field.fte.hint': 'Full-time equivalent: the share of one full-time position, summed over all holders (e.g. 0.5 or 2).',
+  'field.fte.hint': 'Full-time equivalent in per cent of one full-time position, summed over all holders (e.g. 50 or 200).',
   'field.headcount': 'Number of people',
   'field.headcount.hint': 'How many people hold this Role.',
   'field.students': 'Students',

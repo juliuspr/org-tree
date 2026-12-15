@@ -26,6 +26,7 @@ import {
 } from '../presentation-state.js';
 import { t } from '../strings.js';
 import { cancelPick } from './canvas-pick.js';
+import { percent } from './tables/format.js';
 import { hasTypeDocument, readTypeDocument } from './type-document-dialog.js';
 
 const PLAY_INTERVAL = 1600; // ms between Hops while playing
@@ -340,7 +341,7 @@ export function createPresentation({ svg, scenario, toolbarHost, panelHost, card
       node.description && h('p', { class: 'description' }, node.description),
       node.kind === 'role' &&
         (node.fte !== undefined || node.headcount !== undefined) &&
-        h('dl', { class: 'card-facts' }, row(t('field.fte'), node.fte), row(t('field.headcount'), node.headcount)),
+        h('dl', { class: 'card-facts' }, row(t('field.fte'), node.fte === undefined ? undefined : percent(node.fte)), row(t('field.headcount'), node.headcount)),
       ...cardOf(current, node).map(({ list, items }) =>
         h('section', { class: 'card-document' }, h('h3', {}, t(CARD_LIST_HEADING[list])), h('ul', {}, ...items.map((item) => h('li', {}, itemLabel(item))))),
       ),

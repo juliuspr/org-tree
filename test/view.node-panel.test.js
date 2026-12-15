@@ -155,15 +155,25 @@ test('"+ New" swaps the type list for a text field that adds the type; Cancel, E
 
 test('a number field shows its value and hint, and saves a number, or nothing when emptied', () => {
   const { root, log } = open('sl1');
-  const fte = named(root, 'fte');
-  assert.equal(fte.value, 0.5);
-  assert.equal(named(root, 'headcount').value, '');
-  assert.match(dom.textOf(root), /Full-time equivalent/);
-  change(fte, '1.5');
-  change(fte, '');
-  assert.deepEqual(log.change, [{ fte: 1.5 }, { fte: undefined }]);
+  const headcount = named(root, 'headcount');
+  assert.equal(headcount.value, '');
+  assert.match(dom.textOf(root), /how many people/i);
+  change(headcount, '2');
+  change(headcount, '');
+  assert.deepEqual(log.change, [{ headcount: 2 }, { headcount: undefined }]);
   const students = named(open('p-ba').root, 'students');
   assert.equal(students.value, 12);
+});
+
+test('the Position share is shown and typed in per cent, as in the tables, and kept as a fraction', () => {
+  const { root, log } = open('sl1');
+  const fte = named(root, 'fte');
+  assert.equal(fte.value, 50);
+  assert.match(dom.textOf(fte.parent), /%/);
+  assert.match(dom.textOf(root), /in per cent/);
+  change(fte, '150');
+  change(fte, '');
+  assert.deepEqual(log.change, [{ fte: 1.5 }, { fte: undefined }]);
 });
 
 test('Undervisere shows only for a Role that can carry them, and follows a change of type', () => {

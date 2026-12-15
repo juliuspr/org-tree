@@ -5,7 +5,7 @@
 import { h } from '../dom.js';
 import { hasTeachers } from '../model/index.js';
 import { t } from '../strings.js';
-import { hintedTextField, numberField, optionalTextField, programmeField, textField } from './node-fields.js';
+import { fteField, hintedTextField, numberField, optionalTextField, programmeField, textField } from './node-fields.js';
 import { typeDocumentField } from './node-type-document-field.js';
 import { typeField } from './node-type-field.js';
 
@@ -13,7 +13,7 @@ import { typeField } from './node-type-field.js';
 const KIND_FIELDS = {
   role: (actions) => [
     typeField('role', actions),
-    numberField('fte', 'any', actions),
+    fteField(actions),
     numberField('headcount', 1, actions),
     numberField('teachers', 1, actions, { when: hasTeachers }),
     typeDocumentField('role', actions),

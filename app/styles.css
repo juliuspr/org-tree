@@ -316,6 +316,7 @@ dialog::backdrop { background: rgb(0 0 0 / 0.3); overflow: hidden; overscroll-be
 .side-panel .field > .inline-add { margin-top: 0; }
 .side-panel .inline-add[hidden] { display: none; }
 .side-panel .inline-add > button { flex: none; white-space: nowrap; }
+.side-panel .with-unit { display: flex; align-items: center; gap: 0.4rem; }
 .side-panel .field .hint { color: var(--muted); font-size: 0.8rem; }
 .side-panel .collapsible > [hidden] { display: none; }
 .side-panel .add-field {

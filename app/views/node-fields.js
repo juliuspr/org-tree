@@ -3,7 +3,7 @@
 // saved value, and the field saves through `actions` when it changes (on blur
 // or Enter), not on every keystroke.
 import { h } from '../dom.js';
-import { nodeLabel } from '../model/index.js';
+import { fteFromPercentText, nodeLabel, percentFromFte } from '../model/index.js';
 import { t } from '../strings.js';
 import { collapsible } from './collapsible.js';
 
@@ -82,6 +82,34 @@ export function numberField(name, step, actions, { when } = {}) {
     update(node) {
       if (when) element.hidden = !when(node);
       show(input, node[name] ?? '');
+    },
+  };
+}
+
+/**
+ * A Role's Position share, kept as a fraction (0.5) but shown and typed as a
+ * percentage (50 %), as in the tables. Text the tables would refuse is put back.
+ */
+export function fteField(actions) {
+  const note = hint('field.fte.hint');
+  const input = h('input', { id: newId(), name: 'fte', type: 'number', min: 0, step: 'any', inputmode: 'decimal', 'aria-describedby': note.id });
+  let saved;
+  input.addEventListener('change', () => {
+    const read = fteFromPercentText(input.value);
+    if (read) actions.change({ fte: read.value });
+    else input.value = percentFromFte(saved);
+  });
+  return {
+    element: h(
+      'div',
+      { class: 'field' },
+      h('label', { for: input.id }, t('field.fte')),
+      h('span', { class: 'with-unit' }, input, ' ', t('tables.percentSign')),
+      note,
+    ),
+    update(node) {
+      saved = node.fte;
+      show(input, percentFromFte(node.fte));
     },
   };
 }

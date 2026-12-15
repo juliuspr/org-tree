@@ -109,7 +109,7 @@ A **Role** (`"kind": "role"`) may also have:
 | Field            | Meaning |
 | ---------------- | ------- |
 | `roleType`       | One of the Scenario's `roleTypes`, e.g. `Studieleder`. Shown as a tag on the Node. Leave it out for a Role with no type. |
-| `fte`            | Position share (FTE): a number of 0 or more, the total across all holders (e.g. `4` for four full-time Rådgivere, `0.5` for one half-time Prorektor). |
+| `fte`            | Position share (FTE): a number of 0 or more, the total across all holders (e.g. `4` for four full-time Rådgivere, `0.5` for one half-time Prorektor). The page shows and takes it in per cent (`0.5` is 50 %). |
 | `headcount`      | Number of people: a whole number of 0 or more, how many people hold the Role. |
 | `teachers`       | Undervisere: a whole number of 0 or more. Has a meaning only for a Role of type `Studieleder`, `Fagkontakt` or `Programkontakt`; the page shows it only on those. |
 
