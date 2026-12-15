@@ -782,10 +782,12 @@ table.t { border-collapse: collapse; background: var(--panel); font-size: 0.85re
 a.link:hover, .t button.link:hover { text-decoration: underline; }
 .md { display: grid; grid-template-columns: 19rem 1fr; gap: 1rem; align-items: start; }
 .md-list { background: var(--panel); border: 1px solid var(--border); max-height: 80vh; overflow: auto; }
-.md-list h4 { margin: 0; padding: 0.4rem 0.6rem; background: #eef0f2; font-size: 0.8rem; position: sticky; top: 0; }
+.md-list summary { padding: 0.4rem 0.6rem; background: #eef0f2; font-size: 0.8rem; font-weight: 600; position: sticky; top: 0; cursor: pointer; }
 .md-item { display: grid; grid-template-columns: 1fr 3rem; gap: 0.4rem; padding: 0.3rem 0.6rem; border-bottom: 1px solid #eee; font-size: 0.85rem; }
 .md-item .n { text-align: right; font-variant-numeric: tabular-nums; }
 .md-item.sel { background: var(--role); }
+.md-item:has(.count) { grid-template-columns: 1fr auto; }
+.md-item .count { color: var(--muted); }
 .md-item .bar { height: 0.35rem; background: var(--role-stroke); border-radius: 2px; grid-column: 1 / -1; }
 .sheet { background: var(--panel); border: 1px solid var(--border); padding: 1rem 1.2rem; }
 .sheet h3 { display: flex; align-items: center; margin: 0 0 0.6rem; }

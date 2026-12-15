@@ -1,14 +1,16 @@
 // The Sheets tab: pick a Studieleder, Fagkontakt or Programkontakt and see its
 // Role sheet (figures, Programmes and everyone it deals with, grouped by
-// category, the Relationship that connects them on an i), or follow a link to
-// a Body's Body sheet (its members instead of FTE figures); see
-// model/tables/role-sheet.js and body-sheet.js. The Sheet is kept in the
+// category, the Relationship that connects them on an i), or a Body and see
+// its Body sheet (its members instead of FTE figures); see
+// model/tables/role-sheet.js, body-sheet.js and sheet-list.js. The list has a
+// collapsible section per Role type, then per Body type; what a viewer opens
+// or closes stays so while the page is open. The Sheet is kept in the
 // address (`sheet=<id>`, or `role=<id>` from older links), so a link to
 // another Sheet is an ordinary link and a reload shows the same Sheet. FTE
 // share, Undervisere and students are editable; "remove" on a Programme
 // removes only this Node's Responsible for to it.
 import { h } from '../../dom.js';
-import { bodySheet, nodeLabel, removeResponsibleFor, resourceRoles, roleSheet, STUDIELEDER } from '../../model/index.js';
+import { bodySheet, nodeLabel, removeResponsibleFor, roleSheet, sheetList, STUDIELEDER } from '../../model/index.js';
 import { typeTagAttrs } from '../../render/type-tone.js';
 import { scenarioHash } from '../../route.js';
 import { t } from '../../strings.js';
@@ -21,19 +23,18 @@ import { figure, percent } from './format.js';
  * params, edit, update, refresh } (see cells.js and tables-view.js).
  */
 export function renderRoles(ctx) {
-  const lists = resourceRoles(ctx.scenario);
-  const all = lists.flatMap((list) => list.roles);
+  const sections = sheetList(ctx.scenario);
+  const roles = sections.filter((section) => section.kind === 'role').flatMap((section) => section.nodes);
   const id = ctx.params?.sheet ?? ctx.params?.role;
   const body = bodySheet(ctx.scenario, id);
-  if (!body && all.length === 0) return h('p', { class: 'tables-empty' }, t('tables.roles.none'));
-  const chosen = body?.body ?? all.find((role) => role.id === id) ?? all[0];
-  const maxFte = Math.max(0, ...all.map((role) => role.fte ?? 0));
+  if (!body && roles.length === 0) return h('p', { class: 'tables-empty' }, t('tables.roles.none'));
+  const chosen = body?.body ?? roles.find((role) => role.id === id) ?? roles[0];
   return h(
     'div',
     {},
     h('h2', { class: 'table-title' }, t('tables.roles.title')),
     h('p', { class: 'table-note' }, t('tables.roles.note')),
-    h('div', { class: 'md' }, roleList(ctx, lists, chosen, maxFte), body ? bodySheetOf(ctx, body) : sheetOf(ctx, roleSheet(ctx.scenario, chosen.id))),
+    h('div', { class: 'md' }, sheetNav(ctx, sections, chosen), body ? bodySheetOf(ctx, body) : sheetOf(ctx, roleSheet(ctx.scenario, chosen.id))),
   );
 }
 
@@ -65,24 +66,44 @@ function heading(ctx, node, type, tagClass) {
   return h('h3', {}, type && h('span', typeTagAttrs(ctx.scenario, node, `tag ${tagClass}`), type), nameCell(ctx, node, '', t('tables.nameOf', { name: kindedName(ctx.scenario, node) })));
 }
 
-function roleList(ctx, lists, chosen, maxFte) {
+/**
+ * Per Scenario, for the page's life: the open state of each section of the
+ * list a viewer opened or closed (by `sectionKey`), and the Sheet chosen when
+ * the list was last drawn, so a newly chosen Sheet's section opens.
+ */
+const memory = new Map();
+const sectionKey = (section) => `${section.kind}:${section.type}`;
+
+function sheetNav(ctx, sections, chosen) {
+  if (!memory.has(ctx.scenarioId)) memory.set(ctx.scenarioId, { open: new Map(), chosen: null });
+  const remembered = memory.get(ctx.scenarioId);
+  const holding = sections.find((section) => section.nodes.includes(chosen));
+  if (remembered.chosen !== chosen.id) {
+    remembered.chosen = chosen.id;
+    if (holding) remembered.open.set(sectionKey(holding), true);
+  }
+  const roles = sections.filter((section) => section.kind === 'role').flatMap((section) => section.nodes);
+  const maxFte = Math.max(0, ...roles.map((role) => role.fte ?? 0));
+  const row = (node, ...figures) => h('div', { class: `md-item${node.id === chosen.id ? ' sel' : ''}` }, h('span', {}, sheetLink(ctx, node)), ...figures);
   return h(
     'nav',
     { class: 'md-list', 'aria-label': t('tables.roles.list') },
-    lists
-      .filter((list) => list.roles.length > 0)
-      .flatMap((list) => [
-        h('h4', {}, t('tables.roles.listHeading', { type: list.type, fte: percent(list.fte) })),
-        ...list.roles.map((role) =>
-          h(
-            'div',
-            { class: `md-item${role.id === chosen.id ? ' sel' : ''}` },
-            h('span', {}, sheetLink(ctx, role)),
-            h('span', { class: 'n' }, percent(role.fte ?? 0)),
-            h('div', { class: 'bar', style: `width: ${maxFte > 0 ? ((role.fte ?? 0) / maxFte) * 100 : 0}%` }),
+    sections
+      .filter((section) => section.nodes.length > 0)
+      .map((section) => {
+        const key = sectionKey(section);
+        const role = section.kind === 'role';
+        return h(
+          'details',
+          { open: remembered.open.get(key) ?? role, ontoggle: (event) => remembered.open.set(key, event.target.open) },
+          h('summary', {}, role ? t('tables.roles.listHeading', { type: section.type, fte: percent(section.fte) }) : t('tables.sheets.bodyListHeading', { type: section.type, count: section.count })),
+          section.nodes.map((node) =>
+            role
+              ? row(node, h('span', { class: 'n' }, percent(node.fte ?? 0)), h('div', { class: 'bar', style: `width: ${maxFte > 0 ? ((node.fte ?? 0) / maxFte) * 100 : 0}%` }))
+              : row(node, h('span', { class: 'n count' }, t('tables.sheets.memberCount', { count: section.members[node.id] }))),
           ),
-        ),
-      ]),
+        );
+      }),
   );
 }
 

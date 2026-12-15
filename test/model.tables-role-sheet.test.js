@@ -3,7 +3,7 @@
 // only that Role's Responsible for.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { counterpartsOf, removeResponsibleFor, resourceRoles, roleSheet, sheetRows } from '../app/model/index.js';
+import { counterpartsOf, removeResponsibleFor, roleSheet, sheetList, sheetRows } from '../app/model/index.js';
 
 const scenario = () => ({
   nodes: [
@@ -29,13 +29,26 @@ const scenario = () => ({
   signals: [],
 });
 
-test('the Roles to pick from are the Studieleder, Fagkontakt and Programkontakt Roles, by type, with each type\'s FTE share', () => {
-  const lists = resourceRoles(scenario());
-  assert.deepEqual(lists.map((l) => [l.type, l.roles.map((r) => r.id), l.fte]), [
-    ['Studieleder', ['sl1'], 0.5],
-    ['Fagkontakt', ['fk'], 0.1],
-    ['Programkontakt', ['pk'], 0],
+test('the Sheets to pick from: a section per resource Role type with its FTE share, then one per Body type with Bodies, in the list\'s order', () => {
+  const s = scenario();
+  s.bodyTypes = ['Styre', 'Programutvalg', 'Fagråd'];
+  s.nodes.push(
+    { id: 'styre', kind: 'body', name: 'Styret', bodyType: 'Styre' },
+    { id: 'pu2', kind: 'body', name: 'Programutvalg B', bodyType: 'Programutvalg' },
+    { id: 'loose', kind: 'body', name: 'Arbeidsgruppe' },
+  );
+  s.relationships.push({ id: 'm1', type: 'membership', from: 'sl1', to: 'pu' }, { id: 'm2', type: 'membership', from: 'fk', to: 'pu' }, { id: 'm3', type: 'membership', from: 'rektor', to: 'styre' });
+  const sections = sheetList(s);
+  assert.deepEqual(sections.map((x) => [x.kind, x.type, x.nodes.map((n) => n.id), x.kind === 'role' ? x.fte : x.count]), [
+    ['role', 'Studieleder', ['sl1'], 0.5],
+    ['role', 'Fagkontakt', ['fk'], 0.1],
+    ['role', 'Programkontakt', ['pk'], 0],
+    ['body', 'Styre', ['styre'], 1],
+    ['body', 'Programutvalg', ['pu', 'pu2'], 2], // no Fagråd: it has no Bodies
+    ['body', 'Body', ['loose'], 1], // a Body without a Body type comes last
   ]);
+  assert.deepEqual(sections[4].members, { pu: 2, pu2: 0 });
+  assert.deepEqual(sections[3].members, { styre: 1 });
 });
 
 test('a Role that is not a Studieleder, Fagkontakt or Programkontakt has no sheet', () => {

@@ -60,12 +60,13 @@ test('the sheet draws without stray text, and shows the first Role until another
   assert.ok(cell(renderRoles(calls({ sheet: 'unknown' }).ctx), 'sl1:name'));
 });
 
-test('the list has every Studieleder, Fagkontakt and Programkontakt Role as a link that keeps the address and names the Role', () => {
+test('the list has every Studieleder, Fagkontakt and Programkontakt Role, then every Body, as a link that keeps the address', () => {
   const { ctx } = calls({ baseline: 'forslag' });
   const list = dom.find(renderRoles(ctx), (el) => el.tag === 'nav')[0];
   assert.deepEqual(links(list), [
     ['Studieleder A', '#/scenario/now/tables?baseline=forslag&view=roles&sheet=sl1'],
     ['Fagkontakt X', '#/scenario/now/tables?baseline=forslag&view=roles&sheet=fk'],
+    ['Programutvalg A', '#/scenario/now/tables?baseline=forslag&view=roles&sheet=pu'],
   ]);
 });
 
