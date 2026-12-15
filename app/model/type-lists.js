@@ -124,6 +124,17 @@ export function nodesOfSameType(scenario, node) {
   return type ? (scenario?.nodes ?? []).filter((n) => n.kind === node.kind && n[field] === type).length : 0;
 }
 
+/**
+ * The place of `node`'s type in its Scenario's list for the kind (0 for the first), or
+ * null for a Node without a type, a type not in the list, and a kind with no list.
+ * The canvas colours a type by it.
+ */
+export function typeIndexOf(scenario, node) {
+  const field = TYPE_LISTS[node?.kind]?.typeField;
+  const index = field && node[field] ? typeListOf(scenario, node.kind).indexOf(node[field]) : -1;
+  return index === -1 ? null : index;
+}
+
 function isEmptyMap(value) {
   return value !== null && typeof value === 'object' && !Array.isArray(value) && Object.keys(value).length === 0;
 }

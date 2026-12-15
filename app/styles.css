@@ -153,11 +153,18 @@ html, body { margin: 0; height: 100%; }
 .canvas.editable .pin-marker { cursor: pointer; }
 .canvas.editable .pin-marker:hover circle:first-child { fill: var(--error-ink); }
 
-.node-type rect { fill: var(--body-stroke); }
-.node-role .node-type rect { fill: var(--role-stroke); }
-.node-programme .node-type rect { fill: var(--programme-stroke); }
-.node-variant .node-type rect { fill: var(--variant-stroke); }
-.node-course .node-type rect { fill: var(--course-stroke); }
+/* The type tag takes its kind's colour. A type from the Scenario's list
+   (`listed`) starts from that colour's hue and turns by `--type-hue`, which
+   spreads the list's types evenly round the colour wheel; `--type-shade`
+   darkens or lightens it, keeping the white text readable. */
+.node-type { --tag-colour: var(--body-stroke); }
+.node-role .node-type { --tag-colour: var(--role-stroke); }
+.node-unit .node-type { --tag-colour: var(--unit-stroke); }
+.node-programme .node-type { --tag-colour: var(--programme-stroke); }
+.node-variant .node-type { --tag-colour: var(--variant-stroke); }
+.node-course .node-type { --tag-colour: var(--course-stroke); }
+.node-type rect { fill: var(--tag-colour); }
+.node-type.listed rect { fill: oklch(from var(--tag-colour) calc(0.52 + var(--type-shade) * 0.08) 0.14 calc(h + var(--type-hue))); }
 .node-type text { font-size: 10px; font-weight: 600; fill: #fff; }
 
 /* Read-only mode (#11): no server, no saving. Editing controls carry the
