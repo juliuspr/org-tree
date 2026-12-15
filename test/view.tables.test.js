@@ -122,6 +122,20 @@ test('a Programme group row in two sections has a select key of its own in each'
   assert.equal(new Set(keys).size, keys.length);
 });
 
+test('the first row of each Studieleder section is marked, so the sections can be set apart', () => {
+  const { ctx } = calls();
+  ctx.scenario = {
+    ...scenario(),
+    nodes: [...scenario().nodes, { id: 'sl2', kind: 'role', name: 'Studieleder B', roleType: 'Studieleder' }, { id: 'p-x', kind: 'programme', name: 'Dirigering', programmeType: 'MA' }],
+    relationships: [...scenario().relationships, { id: 'r9', type: 'responsible_for', from: 'sl2', to: 'p-x' }],
+  };
+  const [tbody] = dom.find(renderLedger(ctx), (el) => el.tag === 'tbody');
+  const starts = tbody.children.map((tr) => (tr.attrs.class ?? '').split(' ').includes('section-start'));
+  // Studieleder A: group row, its Programme, Jazz; Studieleder B: Dirigering.
+  assert.deepEqual(starts, [true, false, false, true]);
+  assert.match(tbody.children[0].attrs.class, /\bsub\b/); // a group row keeps its own class
+});
+
 test('read-only: the ledger has no inputs', () => {
   const { ctx } = calls();
   const table = renderLedger({ ...ctx, editable: false });

@@ -48,7 +48,7 @@ function sectionRows(ctx, section) {
     const cell = (key, ...content) => h('td', { class: NUMERIC.has(key) ? 'n' : '' }, ...content);
     return h(
       'tr',
-      { class: row.kind === 'group' ? 'sub' : null },
+      { class: [i === 0 && 'section-start', row.kind === 'group' && 'sub'].filter(Boolean).join(' ') || null },
       cell('programme', programmeCell(ctx, row)),
       cell('students', studentsCell(ctx, row)),
       i === 0 && own.studentsSum,
