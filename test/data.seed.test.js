@@ -71,7 +71,7 @@ test('NMH v1 has its Programme groups, their Programmes and Responsible for to t
   const { nodes, relationships } = scenarioFromFiles(files);
   const byName = (name) => nodes.find((n) => n.kind === 'programme_group' && n.name === name);
   const programmesOf = (g) => nodes.filter((n) => n.kind === 'programme' && n.group === g.id).map((n) => n.programmeType).sort();
-  const expected = { 'Kirkemusikk': ['BA', 'MA', 'VU'], 'Utøvende klassisk - MA': ['MA', 'MA', 'MA', 'MA', 'MA', 'Other'], 'Utøvende IJ/folkemusikk': ['BA', 'BA', 'MA', 'MA', 'MA', 'MA'], 'Musikkterapi': ['MA', 'VU'] };
+  const expected = { 'Kirkemusikk': ['BA', 'MA', 'VU'], 'Utøvende klassisk - BA': ['BA', 'BA'], 'Utøvende klassisk - MA': ['MA', 'MA', 'MA', 'MA', 'MA', 'Other'], 'Utøvende IJ/folkemusikk': ['BA', 'BA', 'BA', 'MA', 'MA', 'MA', 'MA'], 'Musikkterapi': ['MA', 'VU'] };
   for (const [name, types] of Object.entries(expected)) {
     assert.ok(byName(name), name);
     assert.deepEqual(programmesOf(byName(name)), types, name);

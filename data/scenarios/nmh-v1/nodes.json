@@ -643,7 +643,8 @@
         "y": 593
       },
       "roleType": "Studieleder",
-      "fte": 0.3
+      "fte": 0.3,
+      "teachers": 80
     },
     {
       "id": "n-a6v60t",
@@ -654,7 +655,7 @@
         "y": 592
       },
       "roleType": "Studieleder",
-      "fte": 0.15
+      "fte": 0.1
     },
     {
       "id": "n-ct9vhx",
@@ -662,6 +663,28 @@
       "name": "FRIBA, FRIMA",
       "position": {
         "x": -2614,
+        "y": 596
+      },
+      "roleType": "Studieleder",
+      "fte": 0.15
+    },
+    {
+      "id": "n-ke7t9j",
+      "kind": "role",
+      "name": "Musikkteori og analyse",
+      "position": {
+        "x": -2837,
+        "y": 592
+      },
+      "roleType": "Studieleder",
+      "fte": 0.05
+    },
+    {
+      "id": "n-21h6gd",
+      "kind": "role",
+      "name": "MA Musikkpedagogikk",
+      "position": {
+        "x": -3041,
         "y": 596
       },
       "roleType": "Studieleder",
@@ -1223,11 +1246,11 @@
       "name": "Utøvende klassisk",
       "programmeType": "BA",
       "position": {
-        "x": -1962,
-        "y": 781
+        "x": -1952,
+        "y": 757
       },
-      "group": "n-z4mvsz",
-      "students": 156
+      "students": 156,
+      "group": "n-2kifnn"
     },
     {
       "id": "n-258pct",
@@ -1235,8 +1258,8 @@
       "name": "Utøvende klassisk",
       "programmeType": "MA",
       "position": {
-        "x": -1961,
-        "y": 851
+        "x": -1952,
+        "y": 988
       },
       "group": "n-z4mvsz",
       "students": 91
@@ -1271,8 +1294,8 @@
       "name": "Utøvende IJ",
       "programmeType": "MA",
       "position": {
-        "x": -2380,
-        "y": 865
+        "x": -2384,
+        "y": 976
       },
       "group": "n-b7dm4p",
       "students": 14
@@ -1507,10 +1530,10 @@
     {
       "id": "n-z4mvsz",
       "kind": "programme_group",
-      "name": "Utøvende klassisk",
+      "name": "Utøvende klassisk - MA",
       "position": {
-        "x": -1962,
-        "y": 1027
+        "x": -1952,
+        "y": 1097
       }
     },
     {
@@ -1593,8 +1616,8 @@
       "name": "Musikkpedagogikk",
       "programmeType": "MA",
       "position": {
-        "x": -2794,
-        "y": 1367
+        "x": -3051,
+        "y": 742
       },
       "students": 23
     },
@@ -1649,13 +1672,26 @@
     {
       "id": "n-7w4rwg",
       "kind": "programme",
-      "name": "Musikkpedagogikk",
+      "name": "Utøving med MP - IJ/folkemusikk",
       "programmeType": "BA",
       "position": {
-        "x": -2793,
-        "y": 1448
+        "x": -2383,
+        "y": 872
       },
-      "students": 53
+      "students": 53,
+      "group": "n-b7dm4p"
+    },
+    {
+      "id": "n-v849d1",
+      "kind": "programme",
+      "name": "Utøving med MP - klassisk",
+      "programmeType": "BA",
+      "position": {
+        "x": -1950,
+        "y": 829
+      },
+      "students": 53,
+      "group": "n-2kifnn"
     },
     {
       "id": "n-fuhsbh",
@@ -1663,8 +1699,8 @@
       "name": "Kulturledelse",
       "programmeType": "VU",
       "position": {
-        "x": -3064,
-        "y": 786
+        "x": -2462,
+        "y": 1306
       },
       "students": 24,
       "group": "n-t8twlh"
@@ -1675,8 +1711,8 @@
       "name": "Kulturelt entreprenørskap",
       "programmeType": "VU",
       "position": {
-        "x": -3064,
-        "y": 852
+        "x": -2462,
+        "y": 1372
       },
       "students": 27,
       "group": "n-t8twlh"
@@ -1711,7 +1747,7 @@
       "name": "Utøving med musikkforskning - solo/kammer",
       "programmeType": "MA",
       "position": {
-        "x": -1962,
+        "x": -1952,
         "y": 1288
       },
       "students": 7,
@@ -1723,8 +1759,8 @@
       "name": "Utøving med musikkforskning - IJ/folkemusikk",
       "programmeType": "MA",
       "position": {
-        "x": -2193,
-        "y": 982
+        "x": -2191,
+        "y": 1068
       },
       "students": 7,
       "group": "n-b7dm4p"
@@ -1735,7 +1771,7 @@
       "name": "Akkompagnement og kammermusikk",
       "programmeType": "MA",
       "position": {
-        "x": -1961,
+        "x": -1951,
         "y": 1064
       },
       "students": 2,
@@ -1747,7 +1783,7 @@
       "name": "Operarepetitør",
       "programmeType": "MA",
       "position": {
-        "x": -1961,
+        "x": -1951,
         "y": 1144
       },
       "students": 2,
@@ -1759,8 +1795,8 @@
       "name": "NoCom – Den komponerende musiker",
       "programmeType": "MA",
       "position": {
-        "x": -2392,
-        "y": 979
+        "x": -2382,
+        "y": 1068
       },
       "students": 6,
       "group": "n-b7dm4p"
@@ -1771,7 +1807,7 @@
       "name": "ECMAster",
       "programmeType": "MA",
       "position": {
-        "x": -1962,
+        "x": -1952,
         "y": 1218
       },
       "group": "n-z4mvsz"
@@ -1782,7 +1818,7 @@
       "name": "Artist Diploma",
       "programmeType": "Other",
       "position": {
-        "x": -1961,
+        "x": -1951,
         "y": 1364
       },
       "students": 4,
@@ -1910,8 +1946,8 @@
       "kind": "programme_group",
       "name": "Ledelse og Entreprenørskap. VU",
       "position": {
-        "x": -3064,
-        "y": 808
+        "x": -2462,
+        "y": 1328
       }
     },
     {
@@ -2347,6 +2383,11 @@
         "x": -630,
         "y": -894
       }
+    },
+    {
+      "id": "n-2kifnn",
+      "kind": "programme_group",
+      "name": "Utøvende klassisk - BA"
     }
   ]
 }
