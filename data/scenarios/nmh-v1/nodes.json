@@ -23,7 +23,8 @@
     "Hovedlærer TUP",
     "Seksjonssjef",
     "Avdelingsdirektør",
-    "Underviser"
+    "Underviser",
+    "Senterleder"
   ],
   "programmeTypes": [
     "BA",
@@ -48,8 +49,8 @@
       "name": "NMH Styret",
       "bodyType": "Styre",
       "position": {
-        "x": 339,
-        "y": -113
+        "x": 1158,
+        "y": -107
       }
     },
     {
@@ -87,18 +88,18 @@
       "kind": "role",
       "name": "Studier og FoU",
       "position": {
-        "x": 1921,
-        "y": 219
+        "x": 1608,
+        "y": 242
       },
       "roleType": "Avdelingsdirektør"
     },
     {
       "id": "n-eh9jgq",
       "kind": "role",
-      "name": "IT og Drift",
+      "name": "Drift og IKT",
       "position": {
-        "x": 2147,
-        "y": 219
+        "x": 2442,
+        "y": 228
       },
       "roleType": "Seksjonssjef"
     },
@@ -107,48 +108,58 @@
       "kind": "role",
       "name": "Bibliotek",
       "position": {
-        "x": 2343,
-        "y": 221
+        "x": 2679,
+        "y": 227
       },
       "roleType": "Seksjonssjef"
     },
     {
       "id": "n-pdo57d",
       "kind": "role",
-      "name": "Kommunikasjon",
+      "name": "Kommunikasjon og samfunnskontakt",
       "position": {
-        "x": 2541,
-        "y": 220
+        "x": 2960,
+        "y": 228
       },
       "roleType": "Seksjonssjef"
     },
     {
       "id": "n-py8xxz",
       "kind": "role",
-      "name": "Arkiv, HR",
+      "name": "Økonomi, personal og arkiv",
       "position": {
-        "x": 2737,
-        "y": 219
+        "x": 3262,
+        "y": 229
+      },
+      "roleType": "Seksjonssjef"
+    },
+    {
+      "id": "n-qjizwa",
+      "kind": "role",
+      "name": "Konsert- og arrangementsproduksjon",
+      "position": {
+        "x": 2207,
+        "y": 228
       },
       "roleType": "Seksjonssjef"
     },
     {
       "id": "n-qj9bxe",
       "kind": "role",
-      "name": "#1",
+      "name": "Studieadministrasjon og studentstøtte (SUS)",
       "position": {
-        "x": 1533,
-        "y": 387
+        "x": 1371,
+        "y": 389
       },
       "roleType": "Seksjonssjef"
     },
     {
-      "id": "n-p3midv",
+      "id": "n-6q478j",
       "kind": "role",
-      "name": "#2",
+      "name": "FoU, internasjonalisering og livslang læring (FIL)",
       "position": {
-        "x": 1726,
-        "y": 386
+        "x": 1855,
+        "y": 396
       },
       "roleType": "Seksjonssjef"
     },
@@ -181,6 +192,50 @@
         "y": 310
       },
       "roleType": "Viserektor"
+    },
+    {
+      "id": "n-mavr0t",
+      "kind": "role",
+      "name": "CERM",
+      "position": {
+        "x": 395,
+        "y": 765
+      },
+      "roleType": "Senterleder",
+      "fte": 0.4
+    },
+    {
+      "id": "n-53gfjf",
+      "kind": "role",
+      "name": "CREMAH",
+      "position": {
+        "x": 589,
+        "y": 765
+      },
+      "roleType": "Senterleder",
+      "fte": 0.4
+    },
+    {
+      "id": "n-yqi598",
+      "kind": "role",
+      "name": "NordART",
+      "position": {
+        "x": 784,
+        "y": 765
+      },
+      "roleType": "Senterleder",
+      "fte": 0.5
+    },
+    {
+      "id": "n-hb8keg",
+      "kind": "role",
+      "name": "PU-senter?",
+      "position": {
+        "x": 978,
+        "y": 765
+      },
+      "roleType": "Senterleder",
+      "fte": 0
     },
     {
       "id": "n-lq35rj",
@@ -295,8 +350,8 @@
       "kind": "stakeholder",
       "name": "Fagforeninger",
       "position": {
-        "x": 637,
-        "y": -80
+        "x": 1936,
+        "y": -289
       }
     },
     {
@@ -494,8 +549,8 @@
       "kind": "role",
       "name": "PPU for utøvende med MP",
       "position": {
-        "x": -4107,
-        "y": 1563
+        "x": -3891,
+        "y": 1141
       },
       "roleType": "Fagkontakt",
       "fte": 0.12
@@ -505,8 +560,8 @@
       "kind": "role",
       "name": "Utøving med musikkforskning",
       "position": {
-        "x": -2368,
-        "y": 1371
+        "x": -3896,
+        "y": 1246
       },
       "roleType": "Fagkontakt",
       "fte": 0.12
@@ -520,7 +575,8 @@
         "y": 592
       },
       "roleType": "Studieleder",
-      "fte": 0.15
+      "fte": 0.15,
+      "teachers": 0
     },
     {
       "id": "n-hb3vlp",
@@ -575,7 +631,8 @@
         "y": 593
       },
       "roleType": "Studieleder",
-      "fte": 0.45
+      "fte": 0.45,
+      "teachers": 80
     },
     {
       "id": "n-s48qoc",
@@ -615,8 +672,8 @@
       "kind": "role",
       "name": "Pedagogiske studier",
       "position": {
-        "x": -2804,
-        "y": 596
+        "x": -3227,
+        "y": 599
       },
       "roleType": "Studieleder"
     },
@@ -625,8 +682,8 @@
       "kind": "role",
       "name": "Pianostemmer",
       "position": {
-        "x": -3014,
-        "y": 593
+        "x": -3437,
+        "y": 596
       },
       "roleType": "Studieleder",
       "fte": 0.05
@@ -636,8 +693,8 @@
       "kind": "role",
       "name": "Treblås",
       "position": {
-        "x": -3252,
-        "y": 593
+        "x": -3675,
+        "y": 596
       },
       "roleType": "Hovedlærer TUP",
       "fte": 0.05
@@ -647,8 +704,8 @@
       "kind": "role",
       "name": "Messing",
       "position": {
-        "x": -3445,
-        "y": 593
+        "x": -3868,
+        "y": 596
       },
       "roleType": "Hovedlærer TUP",
       "fte": 0.05
@@ -658,8 +715,8 @@
       "kind": "role",
       "name": "Slagverk",
       "position": {
-        "x": -3636,
-        "y": 593
+        "x": -4059,
+        "y": 596
       },
       "roleType": "Hovedlærer TUP",
       "fte": 0.05
@@ -669,8 +726,8 @@
       "kind": "role",
       "name": "Strykere",
       "position": {
-        "x": -3833,
-        "y": 593
+        "x": -4256,
+        "y": 596
       },
       "roleType": "Hovedlærer TUP",
       "fte": 0.05
@@ -680,8 +737,8 @@
       "kind": "role",
       "name": "IJ?",
       "position": {
-        "x": -4019,
-        "y": 591
+        "x": -4442,
+        "y": 594
       },
       "roleType": "Hovedlærer TUP",
       "fte": 0.05
@@ -691,8 +748,8 @@
       "kind": "role",
       "name": "Folkemusikk?",
       "position": {
-        "x": -4204,
-        "y": 590
+        "x": -4627,
+        "y": 593
       },
       "roleType": "Hovedlærer TUP",
       "fte": 0.05
@@ -765,8 +822,8 @@
       "name": "Pedagogiske emner",
       "bodyType": "Ledergruppe",
       "position": {
-        "x": -2833,
-        "y": 378
+        "x": -3256,
+        "y": 381
       }
     },
     {
@@ -775,8 +832,18 @@
       "name": "TUP-klassisk",
       "bodyType": "Ledergruppe",
       "position": {
-        "x": -3338,
-        "y": 387
+        "x": -3761,
+        "y": 390
+      }
+    },
+    {
+      "id": "n-edyd0p",
+      "kind": "body",
+      "name": "TUP-tenketank",
+      "bodyType": "Ledergruppe",
+      "position": {
+        "x": -3971,
+        "y": 255
       }
     },
     {
@@ -785,8 +852,8 @@
       "name": "CERM",
       "bodyType": "FoU-senter",
       "position": {
-        "x": 272,
-        "y": 657
+        "x": 290,
+        "y": 887
       }
     },
     {
@@ -795,8 +862,8 @@
       "name": "CREMAH",
       "bodyType": "FoU-senter",
       "position": {
-        "x": 455,
-        "y": 656
+        "x": 473,
+        "y": 886
       }
     },
     {
@@ -805,8 +872,48 @@
       "name": "NordART",
       "bodyType": "FoU-senter",
       "position": {
-        "x": 637,
-        "y": 655
+        "x": 655,
+        "y": 885
+      }
+    },
+    {
+      "id": "n-b8n1vg",
+      "kind": "body",
+      "name": "Kammerkolleger",
+      "bodyType": "Faggruppe",
+      "position": {
+        "x": 655,
+        "y": 1017
+      }
+    },
+    {
+      "id": "n-ci8xf3",
+      "kind": "body",
+      "name": "Utvikling av Hovedinstrumentundervisning",
+      "bodyType": "Faggruppe",
+      "position": {
+        "x": 878,
+        "y": 1019
+      }
+    },
+    {
+      "id": "n-8mfxnx",
+      "kind": "body",
+      "name": "Seminarer / Mesterklasser / Utveksling",
+      "bodyType": "Faggruppe",
+      "position": {
+        "x": 882,
+        "y": 1095
+      }
+    },
+    {
+      "id": "n-a8zmf3",
+      "kind": "body",
+      "name": "Remote teaching and learning",
+      "bodyType": "Faggruppe",
+      "position": {
+        "x": 1081,
+        "y": 1017
       }
     },
     {
@@ -815,8 +922,8 @@
       "name": "PU-senter?",
       "bodyType": "FoU-senter",
       "position": {
-        "x": 819,
-        "y": 655
+        "x": 837,
+        "y": 885
       }
     },
     {
@@ -853,7 +960,7 @@
       "id": "n-poed50",
       "kind": "body",
       "name": "Eksamenskontor",
-      "bodyType": "Komité",
+      "bodyType": "Faggruppe",
       "position": {
         "x": 1496,
         "y": 607
@@ -863,60 +970,141 @@
       "id": "n-c3b93i",
       "kind": "body",
       "name": "Opptakskontor",
-      "bodyType": "Komité",
+      "bodyType": "Faggruppe",
       "position": {
-        "x": 1713,
-        "y": 608
+        "x": 1501,
+        "y": 687
+      }
+    },
+    {
+      "id": "n-b1m488",
+      "kind": "body",
+      "name": "Timeplan",
+      "bodyType": "Faggruppe",
+      "position": {
+        "x": 1507,
+        "y": 770
+      }
+    },
+    {
+      "id": "n-5pfa5g",
+      "kind": "body",
+      "name": "Studieplaner",
+      "bodyType": "Faggruppe",
+      "position": {
+        "x": 1508,
+        "y": 854
+      }
+    },
+    {
+      "id": "n-tgn800",
+      "kind": "body",
+      "name": "Valgemner",
+      "bodyType": "Faggruppe",
+      "position": {
+        "x": 1499,
+        "y": 945
+      }
+    },
+    {
+      "id": "n-ki0h34",
+      "kind": "body",
+      "name": "Tilrettelegging",
+      "bodyType": "Faggruppe",
+      "position": {
+        "x": 1496,
+        "y": 1030
+      }
+    },
+    {
+      "id": "n-ilyy6t",
+      "kind": "body",
+      "name": "Permisjoner",
+      "bodyType": "Faggruppe",
+      "position": {
+        "x": 1500,
+        "y": 1115
       }
     },
     {
       "id": "n-vbybti",
       "kind": "body",
       "name": "Internasjonaltkontor",
-      "bodyType": "Komité",
+      "bodyType": "Faggruppe",
       "position": {
-        "x": 1923,
-        "y": 608
+        "x": 1781,
+        "y": 610
       }
     },
     {
       "id": "n-abai34",
       "kind": "body",
       "name": "FoU-enhet",
-      "bodyType": "Komité",
+      "bodyType": "Faggruppe",
       "position": {
-        "x": 2137,
-        "y": 605
-      }
+        "x": 1782,
+        "y": 694
+      },
+      "description": "Burde hete forskningsstøtte"
     },
     {
-      "id": "n-fokt7t",
+      "id": "n-trzjr7",
       "kind": "body",
-      "name": "Kommunikasjon",
-      "bodyType": "Komité",
+      "name": "EVU",
+      "bodyType": "Faggruppe",
       "position": {
-        "x": 2339,
-        "y": 602
+        "x": 1776,
+        "y": 781
       }
     },
     {
       "id": "n-q2ka8x",
       "kind": "body",
       "name": "Drift",
-      "bodyType": "Komité",
+      "bodyType": "Faggruppe",
       "position": {
-        "x": 2547,
-        "y": 600
+        "x": 2341,
+        "y": 418
+      }
+    },
+    {
+      "id": "n-2u6qmf",
+      "kind": "body",
+      "name": "Økonomi",
+      "bodyType": "Faggruppe",
+      "position": {
+        "x": 3149,
+        "y": 413
+      }
+    },
+    {
+      "id": "n-uyh3kh",
+      "kind": "body",
+      "name": "Personal",
+      "bodyType": "Faggruppe",
+      "position": {
+        "x": 3150,
+        "y": 494
+      }
+    },
+    {
+      "id": "n-c3czxg",
+      "kind": "body",
+      "name": "Arkiv",
+      "bodyType": "Faggruppe",
+      "position": {
+        "x": 3149,
+        "y": 568
       }
     },
     {
       "id": "n-lauboe",
       "kind": "body",
-      "name": "IT",
-      "bodyType": "Komité",
+      "name": "IKT",
+      "bodyType": "Faggruppe",
       "position": {
-        "x": 2745,
-        "y": 597
+        "x": 2344,
+        "y": 494
       }
     },
     {
@@ -924,8 +1112,8 @@
       "kind": "role",
       "name": "Blåsere og slagverk",
       "position": {
-        "x": -1133,
-        "y": -603
+        "x": -1142,
+        "y": -818
       },
       "roleType": "Fagseksjonsleder"
     },
@@ -934,8 +1122,8 @@
       "kind": "role",
       "name": "Strykere og harpe",
       "position": {
-        "x": -1132,
-        "y": -527
+        "x": -1141,
+        "y": -742
       },
       "roleType": "Fagseksjonsleder"
     },
@@ -944,8 +1132,8 @@
       "kind": "role",
       "name": "Klaver, akkompagnement, akkordeon og gitar",
       "position": {
-        "x": -1132,
-        "y": -455
+        "x": -1141,
+        "y": -670
       },
       "roleType": "Fagseksjonsleder"
     },
@@ -954,8 +1142,8 @@
       "kind": "role",
       "name": "Dirigering, sang og kirkemusikk",
       "position": {
-        "x": -1132,
-        "y": -382
+        "x": -1141,
+        "y": -597
       },
       "roleType": "Fagseksjonsleder"
     },
@@ -964,8 +1152,8 @@
       "kind": "role",
       "name": "Musikkteori",
       "position": {
-        "x": -1130,
-        "y": -306
+        "x": -1139,
+        "y": -521
       },
       "roleType": "Fagseksjonsleder"
     },
@@ -974,8 +1162,8 @@
       "kind": "role",
       "name": "Musikkpedagogikk og musikkterapi",
       "position": {
-        "x": -1132,
-        "y": -230
+        "x": -1141,
+        "y": -445
       },
       "roleType": "Fagseksjonsleder"
     },
@@ -984,8 +1172,8 @@
       "kind": "role",
       "name": "Komposisjon og musikkteknologi",
       "position": {
-        "x": -1131,
-        "y": -152
+        "x": -1140,
+        "y": -367
       },
       "roleType": "Fagseksjonsleder"
     },
@@ -994,8 +1182,8 @@
       "kind": "role",
       "name": "IJ og folkemusikk",
       "position": {
-        "x": -1130,
-        "y": -73
+        "x": -1139,
+        "y": -288
       },
       "roleType": "Fagseksjonsleder"
     },
@@ -1208,8 +1396,8 @@
       "kind": "programme_group",
       "name": "Musikkteori",
       "position": {
-        "x": -1597,
-        "y": 1393
+        "x": -2848,
+        "y": 806
       }
     },
     {
@@ -1262,8 +1450,8 @@
       "kind": "programme_group",
       "name": "Pedagogiske videreutdanninger",
       "position": {
-        "x": -3014,
-        "y": 1827
+        "x": -3268,
+        "y": 925
       }
     },
     {
@@ -1272,8 +1460,8 @@
       "name": "Pianostemmer",
       "programmeType": "Other",
       "position": {
-        "x": -3049,
-        "y": 763
+        "x": -3472,
+        "y": 766
       },
       "students": 6
     },
@@ -1302,19 +1490,10 @@
       "kind": "unit",
       "name": "Blåsere og slagverk",
       "position": {
-        "x": -1434,
-        "y": -604
+        "x": -1443,
+        "y": -819
       },
       "unitType": "Fagseksjon"
-    },
-    {
-      "id": "n-5oh9a0",
-      "kind": "stakeholder",
-      "name": "FRI- stakeholders",
-      "position": {
-        "x": -2538,
-        "y": -287
-      }
     },
     {
       "id": "n-fdbydb",
@@ -1367,8 +1546,8 @@
       "name": "Musikk 1, 11.–13. trinn",
       "programmeType": "VU",
       "position": {
-        "x": -3175,
-        "y": 2032
+        "x": -3267,
+        "y": 1089
       },
       "group": "n-65jf3g",
       "students": 6
@@ -1379,8 +1558,8 @@
       "name": "Veilederutdanning for praksisveiledere",
       "programmeType": "VU",
       "position": {
-        "x": -3177,
-        "y": 1798
+        "x": -3269,
+        "y": 855
       },
       "group": "n-65jf3g",
       "students": 10
@@ -1391,8 +1570,8 @@
       "name": "Digital didaktikk i musikkundervisning",
       "programmeType": "VU",
       "position": {
-        "x": -3177,
-        "y": 1878
+        "x": -3269,
+        "y": 935
       },
       "group": "n-65jf3g"
     },
@@ -1402,8 +1581,8 @@
       "name": "Kulturelt mangfold i musikkundervisning",
       "programmeType": "VU",
       "position": {
-        "x": -3177,
-        "y": 1958
+        "x": -3269,
+        "y": 1015
       },
       "group": "n-65jf3g",
       "students": 8
@@ -1425,8 +1604,8 @@
       "name": "Klassisk",
       "programmeType": "TUP",
       "position": {
-        "x": -3370,
-        "y": 789
+        "x": -4154,
+        "y": 794
       },
       "students": 23,
       "group": "n-ux2l11"
@@ -1437,8 +1616,8 @@
       "name": "IJ",
       "programmeType": "TUP",
       "position": {
-        "x": -3567,
-        "y": 787
+        "x": -4351,
+        "y": 792
       },
       "students": 23,
       "group": "n-ux2l11"
@@ -1449,8 +1628,8 @@
       "name": "Folkemusikk",
       "programmeType": "TUP",
       "position": {
-        "x": -3767,
-        "y": 787
+        "x": -4551,
+        "y": 792
       },
       "students": 23,
       "group": "n-ux2l11"
@@ -1461,8 +1640,8 @@
       "name": "PPU",
       "programmeType": "VU",
       "position": {
-        "x": -3176,
-        "y": 1726
+        "x": -3268,
+        "y": 783
       },
       "students": 48,
       "group": "n-65jf3g"
@@ -1484,8 +1663,8 @@
       "name": "Kulturledelse",
       "programmeType": "VU",
       "position": {
-        "x": -2584,
-        "y": 1329
+        "x": -3064,
+        "y": 786
       },
       "students": 24,
       "group": "n-t8twlh"
@@ -1496,8 +1675,8 @@
       "name": "Kulturelt entreprenørskap",
       "programmeType": "VU",
       "position": {
-        "x": -2584,
-        "y": 1395
+        "x": -3064,
+        "y": 852
       },
       "students": 27,
       "group": "n-t8twlh"
@@ -1529,13 +1708,26 @@
     {
       "id": "n-4owqaz",
       "kind": "programme",
-      "name": "Utøving med musikkforskning",
+      "name": "Utøving med musikkforskning - solo/kammer",
       "programmeType": "MA",
       "position": {
-        "x": -2365,
-        "y": 1450
+        "x": -1962,
+        "y": 1288
       },
-      "students": 7
+      "students": 7,
+      "group": "n-z4mvsz"
+    },
+    {
+      "id": "n-0j2ln8",
+      "kind": "programme",
+      "name": "Utøving med musikkforskning - IJ/folkemusikk",
+      "programmeType": "MA",
+      "position": {
+        "x": -2193,
+        "y": 982
+      },
+      "students": 7,
+      "group": "n-b7dm4p"
     },
     {
       "id": "n-n4zpe0",
@@ -1590,8 +1782,8 @@
       "name": "Artist Diploma",
       "programmeType": "Other",
       "position": {
-        "x": -1963,
-        "y": 1295
+        "x": -1961,
+        "y": 1364
       },
       "students": 4,
       "group": "n-z4mvsz"
@@ -1695,8 +1887,8 @@
       "name": "Musikkteori og musikkhistorie",
       "programmeType": "VU",
       "position": {
-        "x": -1597,
-        "y": 1442
+        "x": -2848,
+        "y": 855
       },
       "students": 2,
       "group": "n-du0mq0"
@@ -1707,8 +1899,8 @@
       "name": "Praksisorientert musikkanalyse",
       "programmeType": "MA",
       "position": {
-        "x": -1597,
-        "y": 1367
+        "x": -2848,
+        "y": 780
       },
       "group": "n-du0mq0",
       "students": 9
@@ -1718,17 +1910,8 @@
       "kind": "programme_group",
       "name": "Ledelse og Entreprenørskap. VU",
       "position": {
-        "x": -2584,
-        "y": 1351
-      }
-    },
-    {
-      "id": "n-99j7dn",
-      "kind": "unit",
-      "name": "New Unit",
-      "position": {
-        "x": 1497,
-        "y": 697
+        "x": -3064,
+        "y": 808
       }
     },
     {
@@ -1752,12 +1935,22 @@
       "code": "MPHO20"
     },
     {
+      "id": "n-6d2m2e",
+      "kind": "course",
+      "name": "Blåseensemble",
+      "position": {
+        "x": -108,
+        "y": 2080
+      },
+      "code": "BLENS"
+    },
+    {
       "id": "n-2gioxt",
       "kind": "course",
       "name": "Kunstnerisk fordypning I",
       "position": {
-        "x": -1634,
-        "y": 2079
+        "x": -1363,
+        "y": 2091
       },
       "code": "KUNSTHO70a"
     },
@@ -1877,10 +2070,32 @@
     {
       "id": "n-d42dkq",
       "kind": "role",
-      "name": "Undervisere Blåsere og slagverk",
+      "name": "Undervisere treblås",
       "position": {
-        "x": -1651,
-        "y": -601
+        "x": -1660,
+        "y": -816
+      },
+      "roleType": "Underviser",
+      "headcount": 38
+    },
+    {
+      "id": "n-8ya5ji",
+      "kind": "role",
+      "name": "Undervisere messing",
+      "position": {
+        "x": -1662,
+        "y": -890
+      },
+      "roleType": "Underviser",
+      "headcount": 38
+    },
+    {
+      "id": "n-ci1jyq",
+      "kind": "role",
+      "name": "Undervisere slagverk",
+      "position": {
+        "x": -1663,
+        "y": -965
       },
       "roleType": "Underviser",
       "headcount": 38
@@ -1890,8 +2105,8 @@
       "kind": "unit",
       "name": "Strykere og harpe",
       "position": {
-        "x": -1434,
-        "y": -527
+        "x": -1443,
+        "y": -742
       },
       "unitType": "Fagseksjon"
     },
@@ -1900,8 +2115,8 @@
       "kind": "role",
       "name": "Undervisere Strykere og harpe",
       "position": {
-        "x": -1651,
-        "y": -524
+        "x": -1660,
+        "y": -739
       },
       "roleType": "Underviser"
     },
@@ -1910,8 +2125,8 @@
       "kind": "unit",
       "name": "Klaver, akkompagnement, akkordeon og gitar",
       "position": {
-        "x": -1434,
-        "y": -455
+        "x": -1443,
+        "y": -670
       },
       "unitType": "Fagseksjon"
     },
@@ -1920,8 +2135,8 @@
       "kind": "role",
       "name": "Undervisere Klaver, akkompagnement, akkordeon og gitar",
       "position": {
-        "x": -1651,
-        "y": -452
+        "x": -1660,
+        "y": -667
       },
       "roleType": "Underviser"
     },
@@ -1930,8 +2145,8 @@
       "kind": "unit",
       "name": "Dirigering, sang og kirkemusikk",
       "position": {
-        "x": -1434,
-        "y": -382
+        "x": -1443,
+        "y": -597
       },
       "unitType": "Fagseksjon"
     },
@@ -1940,8 +2155,8 @@
       "kind": "role",
       "name": "Undervisere Dirigering, sang og kirkemusikk",
       "position": {
-        "x": -1651,
-        "y": -379
+        "x": -1660,
+        "y": -594
       },
       "roleType": "Underviser"
     },
@@ -1950,8 +2165,8 @@
       "kind": "unit",
       "name": "Musikkteori",
       "position": {
-        "x": -1434,
-        "y": -306
+        "x": -1443,
+        "y": -521
       },
       "unitType": "Fagseksjon"
     },
@@ -1960,8 +2175,8 @@
       "kind": "role",
       "name": "Undervisere Musikkteori",
       "position": {
-        "x": -1651,
-        "y": -303
+        "x": -1660,
+        "y": -518
       },
       "roleType": "Underviser"
     },
@@ -1970,8 +2185,8 @@
       "kind": "unit",
       "name": "Musikkpedagogikk og musikkterapi",
       "position": {
-        "x": -1434,
-        "y": -230
+        "x": -1443,
+        "y": -445
       },
       "unitType": "Fagseksjon"
     },
@@ -1980,8 +2195,8 @@
       "kind": "role",
       "name": "Undervisere Musikkpedagogikk og musikkterapi",
       "position": {
-        "x": -1651,
-        "y": -227
+        "x": -1660,
+        "y": -442
       },
       "roleType": "Underviser"
     },
@@ -1990,18 +2205,28 @@
       "kind": "unit",
       "name": "Komposisjon og musikkteknologi",
       "position": {
-        "x": -1434,
-        "y": -152
+        "x": -1443,
+        "y": -367
       },
       "unitType": "Fagseksjon"
     },
     {
       "id": "n-utb1mj",
       "kind": "role",
-      "name": "Undervisere Komposisjon og musikkteknologi",
+      "name": "Undervisere komposisjon",
       "position": {
-        "x": -1651,
-        "y": -149
+        "x": -1660,
+        "y": -364
+      },
+      "roleType": "Underviser"
+    },
+    {
+      "id": "n-p25j7c",
+      "kind": "role",
+      "name": "Undervisere musikkteknologi",
+      "position": {
+        "x": -1657,
+        "y": -292
       },
       "roleType": "Underviser"
     },
@@ -2010,18 +2235,28 @@
       "kind": "unit",
       "name": "IJ og folkemusikk",
       "position": {
-        "x": -1434,
-        "y": -73
+        "x": -1443,
+        "y": -288
       },
       "unitType": "Fagseksjon"
     },
     {
       "id": "n-twhptc",
       "kind": "role",
-      "name": "Undervisere IJ og folkemusikk",
+      "name": "Undervisere IJ",
       "position": {
-        "x": -1651,
-        "y": -70
+        "x": -1663,
+        "y": -194
+      },
+      "roleType": "Underviser"
+    },
+    {
+      "id": "n-w08raf",
+      "kind": "role",
+      "name": "Undervisere folkemusikk",
+      "position": {
+        "x": -1658,
+        "y": -113
       },
       "roleType": "Underviser"
     },
@@ -2030,8 +2265,87 @@
       "kind": "programme_group",
       "name": "TUP",
       "position": {
-        "x": -3553,
-        "y": 774
+        "x": -3930,
+        "y": 779
+      }
+    },
+    {
+      "id": "n-5xaost",
+      "kind": "unit",
+      "name": "Studieadministrasjon og studentstøtte (SUS)",
+      "position": {
+        "x": 1510,
+        "y": 476
+      },
+      "unitType": "Seksjon"
+    },
+    {
+      "id": "n-ve0nmf",
+      "kind": "unit",
+      "name": "FoU, internasjonalisering og livslang læring (FIL)",
+      "position": {
+        "x": 1702,
+        "y": 478
+      },
+      "unitType": "Seksjon"
+    },
+    {
+      "id": "n-ezav6i",
+      "kind": "unit",
+      "name": "Konsert- og arrangementsproduksjon",
+      "position": {
+        "x": 2112,
+        "y": 310
+      },
+      "unitType": "Seksjon"
+    },
+    {
+      "id": "n-dunnbl",
+      "kind": "unit",
+      "name": "Drift og IKT",
+      "position": {
+        "x": 2344,
+        "y": 310
+      },
+      "unitType": "Seksjon"
+    },
+    {
+      "id": "n-byvb2m",
+      "kind": "unit",
+      "name": "Bibliotek",
+      "position": {
+        "x": 2577,
+        "y": 309
+      },
+      "unitType": "Seksjon"
+    },
+    {
+      "id": "n-d0468w",
+      "kind": "unit",
+      "name": "Kommunikasjon og samfunnskontakt",
+      "position": {
+        "x": 2855,
+        "y": 310
+      },
+      "unitType": "Seksjon"
+    },
+    {
+      "id": "n-7xdccm",
+      "kind": "unit",
+      "name": "Økonomi, personal og arkiv",
+      "position": {
+        "x": 3153,
+        "y": 311
+      },
+      "unitType": "Seksjon"
+    },
+    {
+      "id": "n-sq0ip6",
+      "kind": "stakeholder",
+      "name": "Studenter",
+      "position": {
+        "x": -630,
+        "y": -894
       }
     }
   ]

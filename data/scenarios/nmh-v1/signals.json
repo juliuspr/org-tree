@@ -2,13 +2,145 @@
   "signals": [
     {
       "id": "s-7nxqt1",
-      "name": "New Signal",
+      "name": "Student: hvorfor spiller ikke saksofon og eufonium i orkester?",
       "pathways": [
         {
           "id": "p-vib8br",
           "name": "as it is",
           "outcome": "unknown",
-          "hops": []
+          "hops": [
+            {
+              "from": "n-sq0ip6",
+              "to": "n-lq35rj",
+              "channel": ""
+            },
+            {
+              "from": "n-lq35rj",
+              "to": "n-m94kt3",
+              "channel": ""
+            },
+            {
+              "from": "n-m94kt3",
+              "to": "n-06lr9d",
+              "channel": ""
+            }
+          ]
+        }
+      ],
+      "description": "Til tross for at det står i studieplanen. "
+    },
+    {
+      "id": "s-u1ydew",
+      "name": "Studieadministrasjon: utfordrende læringsmiljø i en instrumentklasse",
+      "pathways": [
+        {
+          "id": "p-s9ula5",
+          "name": "as it is",
+          "outcome": "unknown",
+          "hops": [
+            {
+              "from": "n-sq0ip6",
+              "to": "n-eulpqv",
+              "channel": ""
+            },
+            {
+              "from": "n-eulpqv",
+              "to": "n-xnnxlo",
+              "channel": ""
+            },
+            {
+              "from": "n-xnnxlo",
+              "to": "n-d42dkq",
+              "channel": ""
+            }
+          ]
+        }
+      ],
+      "description": "Studieadministrasjonen har fanget opp signaler om utfordringer i en studentgruppe"
+    },
+    {
+      "id": "s-ei51cq",
+      "name": "Eksamen: innhente vurderinger KONSTHO70",
+      "pathways": [
+        {
+          "id": "p-0hpg5c",
+          "name": "as it is",
+          "outcome": "unknown",
+          "hops": [
+            {
+              "from": "n-poed50",
+              "to": "n-xnnxlo",
+              "channel": ""
+            },
+            {
+              "from": "n-xnnxlo",
+              "to": "n-d42dkq",
+              "channel": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s-4lbc9q",
+      "name": "Internasjonalt: IN.TUNE trenger undervisere til å prøve ut MVTP",
+      "pathways": [
+        {
+          "id": "p-j1fe9m",
+          "name": "as it is",
+          "outcome": "unknown",
+          "hops": [
+            {
+              "from": "n-6q478j",
+              "to": "n-xnnxlo",
+              "channel": ""
+            },
+            {
+              "from": "n-xnnxlo",
+              "to": "n-d42dkq",
+              "channel": ""
+            }
+          ]
+        },
+        {
+          "id": "p-1dhmfe",
+          "name": "as it could be",
+          "outcome": "unknown",
+          "hops": [
+            {
+              "from": "n-6q478j",
+              "to": "n-roejv2",
+              "channel": ""
+            },
+            {
+              "from": "n-roejv2",
+              "to": "n-a8zmf3",
+              "channel": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s-c9rbev",
+      "name": "Slagverk: Revisjon av emnebeskrivelse hovedinstrument",
+      "pathways": [
+        {
+          "id": "p-uyh7c7",
+          "name": "as it is",
+          "outcome": "unknown",
+          "hops": [
+            {
+              "from": "n-ci1jyq",
+              "to": "n-xnnxlo",
+              "channel": ""
+            },
+            {
+              "from": "n-xnnxlo",
+              "to": "n-5pfa5g",
+              "channel": ""
+            }
+          ]
         }
       ]
     }
