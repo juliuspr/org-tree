@@ -702,6 +702,13 @@ table.t { border-collapse: collapse; background: var(--panel); font-size: 0.85re
 .t .tagrow input[type='text'] { width: auto; min-width: 4rem; field-sizing: content; }
 .tagrow .delete-programme { margin-left: auto; padding-left: 0.4rem; }
 .tag.role { background: var(--role); border-color: var(--role-stroke); }
+.tagrow .role-type { margin-right: 0.3rem; }
+/* "+ Programme" and Delete show on hover or focus, so a quiet ledger is mostly figures; always on a touch screen. */
+@media (hover: hover) {
+  .t .add-programme, .t .delete-programme { opacity: 0; }
+  .t td:hover > .add-programme, .t tr:hover .delete-programme,
+  .t .add-programme:focus-visible, .t .delete-programme:focus-visible { opacity: 1; }
+}
 /* A Programme outside a Programme group heads its rows like a group does. */
 .t tr.lone > td:nth-child(-n+2) input { font-weight: 700; }
 

@@ -151,6 +151,14 @@ test('the Studieleder cell tags its name as a Role; the no-Studieleder section h
   assert.deepEqual(tags.map((el) => dom.textOf(el)), ['Role']);
 });
 
+test('the Studieleder cell reads "Role Studieleder <name>", the name still editable', () => {
+  const { ctx } = calls();
+  const [cell] = dom.find(renderLedger(ctx), (el) => el.attrs.class === 'tagrow' && dom.find(el, (c) => c.attrs.class === 'tag role').length > 0);
+  assert.equal(dom.find(cell, (el) => el.attrs.class === 'role-type').map((el) => dom.textOf(el)).join(), 'Studieleder');
+  const [input] = dom.find(cell, (el) => el.tag === 'input');
+  assert.equal(input.attrs.value, 'Studieleder A');
+});
+
 test('read-only: the ledger has no inputs', () => {
   const { ctx } = calls();
   const table = renderLedger({ ...ctx, editable: false });

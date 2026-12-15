@@ -4,7 +4,7 @@
 // and a Programme outside a group is styled as such a heading row itself;
 // a grouped Programme shows its Programutvalg "via" the Programme group.
 import { h } from '../../dom.js';
-import { nodeLabel, programmeLedger, programutvalgBodies, studieledere } from '../../model/index.js';
+import { nodeLabel, nodeType, programmeLedger, programutvalgBodies, studieledere } from '../../model/index.js';
 import { t } from '../../strings.js';
 import { countCell, fteCell, nameCell, responsibleCell } from './cells.js';
 import { deltaMarker, nodeNewMarker } from './delta.js';
@@ -39,7 +39,7 @@ function sectionRows(ctx, section) {
   const merged = (class_, ...content) => h('td', { class: class_, rowspan: rows.length }, ...content);
   const own = {
     studentsSum: merged('n', h('b', {}, section.students), studieleder && deltaMarker(ctx, studieleder.id, 'students')),
-    studieleder: merged('name', studieleder ? [h('div', { class: 'tagrow' }, h('span', { class: 'tag role' }, t('tables.ledger.roleTag')), nameCell(ctx, studieleder)), addButton(ctx, studieleder)] : h('span', { class: 'muted' }, t('tables.ledger.noStudieleder'))),
+    studieleder: merged('name', studieleder ? [h('div', { class: 'tagrow' }, h('span', { class: 'tag role' }, t('tables.ledger.roleTag')), h('span', { class: 'role-type' }, nodeType(ctx.scenario, studieleder)), nameCell(ctx, studieleder)), addButton(ctx, studieleder)] : h('span', { class: 'muted' }, t('tables.ledger.noStudieleder'))),
     fte: merged('n', studieleder && [fteCell(ctx, studieleder), deltaMarker(ctx, studieleder.id, 'fte')].flat()),
     total: merged('n', studieleder && [h('b', {}, percent(section.total)), deltaMarker(ctx, studieleder.id, 'total')]),
     perStudent: merged('n', studieleder && figure(section.perStudent)),
