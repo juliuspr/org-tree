@@ -136,6 +136,21 @@ test('the first row of each Studieleder section is marked, so the sections can b
   assert.match(tbody.children[0].attrs.class, /\bsub\b/); // a group row keeps its own class
 });
 
+test('a Programme outside a Programme group heads its rows like a group does; a grouped Programme does not', () => {
+  const { ctx } = calls();
+  const [tbody] = dom.find(renderLedger(ctx), (el) => el.tag === 'tbody');
+  const classes = tbody.children.map((tr) => (tr.attrs.class ?? '').split(' ').filter((c) => c === 'sub' || c === 'lone'));
+  // Studieleder A: the Komposisjon group row, its Programme, then Jazz on its own.
+  assert.deepEqual(classes, [['sub'], [], ['sub', 'lone']]);
+});
+
+test('the Studieleder cell tags its name as a Role; the no-Studieleder section has no tag', () => {
+  const { ctx } = calls();
+  ctx.scenario = { ...scenario(), nodes: [...scenario().nodes, { id: 'p-x', kind: 'programme', name: 'Dirigering', programmeType: 'MA' }] };
+  const tags = dom.find(renderLedger(ctx), (el) => (el.attrs.class ?? '').split(' ').includes('role'));
+  assert.deepEqual(tags.map((el) => dom.textOf(el)), ['Role']);
+});
+
 test('read-only: the ledger has no inputs', () => {
   const { ctx } = calls();
   const table = renderLedger({ ...ctx, editable: false });

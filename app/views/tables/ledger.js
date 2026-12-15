@@ -1,6 +1,7 @@
 // The Programme ledger table: one row per Programme in a section per
 // Studieleder (see model/tables/ledger.js). Name, students and FTE share are
-// editable cells. A Programme group is a row of its own above its Programmes;
+// editable cells. A Programme group is a row of its own above its Programmes,
+// and a Programme outside a group is styled as such a heading row itself;
 // a grouped Programme shows its Programutvalg "via" the Programme group.
 import { h } from '../../dom.js';
 import { nodeLabel, programmeLedger, programutvalgBodies, studieledere } from '../../model/index.js';
@@ -38,7 +39,7 @@ function sectionRows(ctx, section) {
   const merged = (class_, ...content) => h('td', { class: class_, rowspan: rows.length }, ...content);
   const own = {
     studentsSum: merged('n', h('b', {}, section.students), studieleder && deltaMarker(ctx, studieleder.id, 'students')),
-    studieleder: merged('name', studieleder ? [nameCell(ctx, studieleder), addButton(ctx, studieleder)] : h('span', { class: 'muted' }, t('tables.ledger.noStudieleder'))),
+    studieleder: merged('name', studieleder ? [h('div', { class: 'tagrow' }, h('span', { class: 'tag role' }, t('tables.ledger.roleTag')), nameCell(ctx, studieleder)), addButton(ctx, studieleder)] : h('span', { class: 'muted' }, t('tables.ledger.noStudieleder'))),
     fte: merged('n', studieleder && [fteCell(ctx, studieleder), deltaMarker(ctx, studieleder.id, 'fte')].flat()),
     total: merged('n', studieleder && [h('b', {}, percent(section.total)), deltaMarker(ctx, studieleder.id, 'total')]),
     perStudent: merged('n', studieleder && figure(section.perStudent)),
@@ -48,7 +49,7 @@ function sectionRows(ctx, section) {
     const cell = (key, ...content) => h('td', { class: NUMERIC.has(key) ? 'n' : '' }, ...content);
     return h(
       'tr',
-      { class: [i === 0 && 'section-start', row.kind === 'group' && 'sub'].filter(Boolean).join(' ') || null },
+      { class: [i === 0 && 'section-start', heads(row) && 'sub', row.kind === 'programme' && !row.group && 'lone'].filter(Boolean).join(' ') || null },
       cell('programme', programmeCell(ctx, row)),
       cell('students', studentsCell(ctx, row)),
       i === 0 && own.studentsSum,
@@ -63,6 +64,9 @@ function sectionRows(ctx, section) {
     );
   });
 }
+
+/** Whether `row` heads rows of its own: a Programme group, or a Programme outside one (a group of one). */
+const heads = (row) => row.kind === 'group' || (row.kind === 'programme' && !row.group);
 
 function programmeCell(ctx, row) {
   if (row.kind === 'empty') return h('span', { class: 'muted' }, t('tables.ledger.noProgrammes'));

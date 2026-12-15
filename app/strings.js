@@ -515,6 +515,7 @@ const en = {
   'tables.ledger.students': 'Students',
   'tables.ledger.studentsSum': 'Σ students',
   'tables.ledger.studieleder': 'Studieleder',
+  'tables.ledger.roleTag': 'Role',
   'tables.ledger.fte': 'FTE share',
   'tables.ledger.contacts': 'Fagkontakt and Programkontakt',
   'tables.ledger.total': 'Sum',
