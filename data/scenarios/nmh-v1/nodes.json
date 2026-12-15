@@ -678,8 +678,30 @@
       "kind": "role",
       "name": "Strykere",
       "position": {
-        "x": -3855,
+        "x": -3833,
         "y": 593
+      },
+      "roleType": "Hovedlærer TUP",
+      "fte": 0.05
+    },
+    {
+      "id": "n-dyeom5",
+      "kind": "role",
+      "name": "IJ?",
+      "position": {
+        "x": -4019,
+        "y": 591
+      },
+      "roleType": "Hovedlærer TUP",
+      "fte": 0.05
+    },
+    {
+      "id": "n-9vxqlw",
+      "kind": "role",
+      "name": "Folkemusikk?",
+      "position": {
+        "x": -4204,
+        "y": 590
       },
       "roleType": "Hovedlærer TUP",
       "fte": 0.05
@@ -752,18 +774,18 @@
       "name": "Pedagogiske emner",
       "bodyType": "Ledergruppe",
       "position": {
-        "x": -2886,
-        "y": 349
+        "x": -2833,
+        "y": 378
       }
     },
     {
       "id": "n-5xvizn",
       "kind": "body",
-      "name": "TUP",
+      "name": "TUP-klassisk",
       "bodyType": "Ledergruppe",
       "position": {
-        "x": -3468,
-        "y": 385
+        "x": -3338,
+        "y": 387
       }
     },
     {
@@ -1412,10 +1434,11 @@
       "name": "Klassisk",
       "programmeType": "TUP",
       "position": {
-        "x": -3402,
-        "y": 739
+        "x": -3370,
+        "y": 789
       },
-      "students": 23
+      "students": 23,
+      "group": "n-ux2l11"
     },
     {
       "id": "n-9hau4y",
@@ -1423,10 +1446,23 @@
       "name": "IJ",
       "programmeType": "TUP",
       "position": {
-        "x": -3737,
-        "y": 749
+        "x": -3567,
+        "y": 787
       },
-      "students": 23
+      "students": 23,
+      "group": "n-ux2l11"
+    },
+    {
+      "id": "n-y1y7mt",
+      "kind": "programme",
+      "name": "Folkemusikk",
+      "programmeType": "TUP",
+      "position": {
+        "x": -3767,
+        "y": 787
+      },
+      "students": 23,
+      "group": "n-ux2l11"
     },
     {
       "id": "n-z8zdlq",
@@ -1997,6 +2033,15 @@
         "y": 193
       },
       "roleType": "Underviser"
+    },
+    {
+      "id": "n-ux2l11",
+      "kind": "programme_group",
+      "name": "TUP",
+      "position": {
+        "x": -3553,
+        "y": 774
+      }
     }
   ]
 }
