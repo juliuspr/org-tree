@@ -8,7 +8,7 @@ import { groupDecorations } from './groups.js';
 import { arrowCurve } from './geometry.js';
 import { boxSize, FRAME_TITLE, layoutScenario, NODE_HEIGHT, NODE_WIDTH } from './layout.js';
 import { RELATIONSHIP_TYPES, findPathway, neighboursOf, isGroupAndOwnProgramme, isShownRelationshipType, nodeType } from '../model/index.js';
-import { typeTone } from './type-tone.js';
+import { typeTagAttrs } from './type-tone.js';
 import { drawPathways } from './pathway.js';
 
 const W = NODE_WIDTH;
@@ -224,7 +224,7 @@ function drawNode(scenario, node, x, y, { selected = false, group, neighbours } 
     SHAPES[node.kind]?.() ?? SHAPES.role(),
     s('text', { class: 'node-name', y: tag ? 6 : 0, 'dominant-baseline': 'middle' }, truncate(String(node.name ?? ''), 22)),
     s('text', { class: 'node-kind', y: H / 2 - 9, 'dominant-baseline': 'middle' }, kindLabel),
-    tag && typeTag(tag, typeTone(scenario, node)),
+    tag && typeTag(tag, typeTagAttrs(scenario, node, 'node-type')),
     ...(group?.badges ?? []),
     node.position && pinMarker(),
   );
@@ -301,13 +301,13 @@ const SHAPES = {
   },
 };
 
-// `tone` colours a type from the Scenario's list (see type-tone.js); null keeps the kind's colour.
-function typeTag(type, tone) {
+// `attrs` colour a type from the Scenario's list (see type-tone.js).
+function typeTag(type, attrs) {
   const label = truncate(String(type), 16);
   const width = label.length * 6.4 + 14;
   return s(
     'g',
-    { class: `node-type${tone ? ' listed' : ''}`, style: tone && `--type-hue: ${tone.hue}; --type-shade: ${tone.shade}`, transform: `translate(0,${-H / 2 + 12})` },
+    { ...attrs, transform: `translate(0,${-H / 2 + 12})` },
     s('rect', { x: -width / 2, y: -8, width, height: 16, rx: 8 }),
     s('text', { 'dominant-baseline': 'middle' }, label),
   );

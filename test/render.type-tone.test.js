@@ -2,7 +2,7 @@
 // list gets its place's hue and shade; any other tag keeps its kind's colour.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { typeTone } from '../app/render/type-tone.js';
+import { typeTagAttrs, typeTone } from '../app/render/type-tone.js';
 
 const scenario = { roleTypes: ['Rektor', 'Studieleder', 'Fagkontakt', 'Leder'], nodes: [] };
 
@@ -19,4 +19,12 @@ test("a tag that is no listed type keeps its kind's colour: a Course's code, an 
   assert.equal(typeTone(scenario, { kind: 'variant' }), null);
   assert.equal(typeTone(scenario, { kind: 'role', roleType: 'Dekan' }), null);
   assert.equal(typeTone(scenario, { kind: 'role' }), null);
+});
+
+test('typeTagAttrs gives a listed type the type-tone class with its hue and shade, any other tag only its class', () => {
+  assert.deepEqual(typeTagAttrs(scenario, { kind: 'role', roleType: 'Fagkontakt' }, 'tag role-type'), {
+    class: 'tag role-type type-tone',
+    style: '--type-hue: 180; --type-shade: 1',
+  });
+  assert.deepEqual(typeTagAttrs(scenario, { kind: 'course', code: 'MUS101' }, 'node-type'), { class: 'node-type' });
 });

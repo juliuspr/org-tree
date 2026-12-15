@@ -6,6 +6,7 @@
 // group. Without a server (`ctx.editable` false) the cells are plain text.
 import { h } from '../../dom.js';
 import { dependencyMatrix, FAGKONTAKT, nodeLabel, PROGRAMKONTAKT, PROGRAMUTVALG, STUDIELEDER, toggleResponsible } from '../../model/index.js';
+import { typeTagAttrs } from '../../render/type-tone.js';
 import { t } from '../../strings.js';
 import { percent } from './format.js';
 
@@ -56,7 +57,7 @@ function sectionRows(ctx, { studieleder, rows }, columns) {
       h(
         'tr',
         {},
-        h('td', {}, h('div', { class: `tagrow${row.group ? ' in-group' : ''}` }, h('span', { class: 'tag' }, row.programme.programmeType), nodeLabel(ctx.scenario, row.programme))),
+        h('td', {}, h('div', { class: `tagrow${row.group ? ' in-group' : ''}` }, h('span', typeTagAttrs(ctx.scenario, row.programme, 'tag'), row.programme.programmeType), nodeLabel(ctx.scenario, row.programme))),
         h('td', { class: 'n' }, row.programme.students ?? t('tables.noFigure')),
         columns.map((column) => matrixCell(ctx, row, column)),
         h('td', { class: 'n' }, row.count),

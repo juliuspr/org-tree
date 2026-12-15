@@ -154,9 +154,11 @@ html, body { margin: 0; height: 100%; }
 .canvas.editable .pin-marker:hover circle:first-child { fill: var(--error-ink); }
 
 /* The type tag takes its kind's colour. A type from the Scenario's list
-   (`listed`) starts from that colour's hue and turns by `--type-hue`, which
-   spreads the list's types evenly round the colour wheel; `--type-shade`
-   darkens or lightens it, keeping the white text readable. */
+   (`type-tone`, see app/render/type-tone.js; on the canvas and in the tables)
+   starts from that colour's hue and turns by `--type-hue`, which spreads the
+   list's types evenly round the colour wheel; `--type-shade` darkens or
+   lightens it, keeping white text readable. */
+.type-tone { --type-colour: oklch(from var(--tag-colour) calc(0.52 + var(--type-shade) * 0.08) 0.14 calc(h + var(--type-hue))); }
 .node-type { --tag-colour: var(--body-stroke); }
 .node-role .node-type { --tag-colour: var(--role-stroke); }
 .node-unit .node-type { --tag-colour: var(--unit-stroke); }
@@ -164,7 +166,7 @@ html, body { margin: 0; height: 100%; }
 .node-variant .node-type { --tag-colour: var(--variant-stroke); }
 .node-course .node-type { --tag-colour: var(--course-stroke); }
 .node-type rect { fill: var(--tag-colour); }
-.node-type.listed rect { fill: oklch(from var(--tag-colour) calc(0.52 + var(--type-shade) * 0.08) 0.14 calc(h + var(--type-hue))); }
+.node-type.type-tone rect { fill: var(--type-colour); }
 .node-type text { font-size: 10px; font-weight: 600; fill: #fff; }
 
 /* Read-only mode (#11): no server, no saving. Editing controls carry the
@@ -290,6 +292,8 @@ dialog::backdrop { background: rgb(0 0 0 / 0.3); overflow: hidden; overscroll-be
   padding: 0.35rem 0.7rem; background: var(--panel); border: 1px solid var(--border); border-radius: 6px;
 }
 .selection-count[hidden] { display: none; }
+.selection-count .icon { display: flex; padding: 0.3rem; }
+.selection-count .icon:disabled { opacity: 0.35; cursor: default; }
 
 .side-panel {
   flex: 0 0 20rem;
@@ -754,7 +758,9 @@ table.t { border-collapse: collapse; background: var(--panel); font-size: 0.85re
 .t .tagrow input[type='text'] { width: auto; min-width: 4rem; field-sizing: content; }
 .tagrow .delete-programme { margin-left: auto; padding-left: 0.4rem; }
 .tag.role { background: var(--role); border-color: var(--role-stroke); }
-.tagrow .role-type { margin-right: 0.3rem; }
+.tag { --tag-colour: var(--programme-stroke); }
+.tag.role-type { --tag-colour: var(--role-stroke); }
+.tag.type-tone { background: var(--type-colour); border-color: var(--type-colour); color: #fff; font-weight: 600; }
 /* "+ Programme" and Delete show on hover or focus, so a quiet ledger is mostly figures; always on a touch screen. */
 @media (hover: hover) {
   .t .add-programme, .t .delete-programme { opacity: 0; }

@@ -7,6 +7,7 @@
 // Responsible for to it.
 import { h } from '../../dom.js';
 import { nodeLabel, removeResponsibleFor, resourceRoles, roleSheet, STUDIELEDER } from '../../model/index.js';
+import { typeTagAttrs } from '../../render/type-tone.js';
 import { scenarioHash } from '../../route.js';
 import { t } from '../../strings.js';
 import { countCell, fteCell, nameCell } from './cells.js';
@@ -104,7 +105,7 @@ function programmeRow(ctx, role, row) {
       {},
       group
         ? h('b', {}, nodeLabel(ctx.scenario, target))
-        : h('div', { class: `tagrow${row.group ? ' in-group' : ''}` }, h('span', { class: 'tag' }, target.programmeType), nameCell(ctx, target), row.group && row.relationship === null && h('span', { class: 'via' }, ` ${t('tables.via', { name: row.group.name })}`)),
+        : h('div', { class: `tagrow${row.group ? ' in-group' : ''}` }, h('span', typeTagAttrs(ctx.scenario, target, 'tag'), target.programmeType), nameCell(ctx, target), row.group && row.relationship === null && h('span', { class: 'via' }, ` ${t('tables.via', { name: row.group.name })}`)),
     ),
     h('td', { class: 'n' }, group ? h('b', {}, row.students) : countCell(ctx, target, 'students', t('tables.studentsOf', { name: target.name }))),
     h(

@@ -151,10 +151,23 @@ test('the Studieleder cell tags its name as a Role; the no-Studieleder section h
   assert.deepEqual(tags.map((el) => dom.textOf(el)), ['Role']);
 });
 
+test('the Programme and Role type tags take the type colours of the canvas', () => {
+  const { ctx } = calls();
+  const tags = dom.find(renderLedger(ctx), (el) => (el.attrs.class ?? '').split(' ').includes('type-tone'));
+  assert.deepEqual(
+    tags.map((el) => [dom.textOf(el), el.attrs.style]),
+    [
+      ['Studieleder', '--type-hue: 0; --type-shade: 0'],
+      ['BA', '--type-hue: 0; --type-shade: 0'],
+      ['BA', '--type-hue: 0; --type-shade: 0'],
+    ],
+  );
+});
+
 test('the Studieleder cell reads "Role Studieleder <name>", the name still editable', () => {
   const { ctx } = calls();
   const [cell] = dom.find(renderLedger(ctx), (el) => el.attrs.class === 'tagrow' && dom.find(el, (c) => c.attrs.class === 'tag role').length > 0);
-  assert.equal(dom.find(cell, (el) => el.attrs.class === 'role-type').map((el) => dom.textOf(el)).join(), 'Studieleder');
+  assert.equal(dom.find(cell, (el) => (el.attrs.class ?? '').split(' ').includes('role-type')).map((el) => dom.textOf(el)).join(), 'Studieleder');
   const [input] = dom.find(cell, (el) => el.tag === 'input');
   assert.equal(input.attrs.value, 'Studieleder A');
 });
