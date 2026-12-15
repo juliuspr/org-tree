@@ -183,15 +183,15 @@ const fakeSession = () => ({
 });
 const tick = () => new Promise((resolve) => setTimeout(resolve, 5));
 
-test('the Tables view shows the ledger by default, and adds undo buttons to the top bar', () => {
+test('the Tables view shows the ledger by default, and adds undo buttons to its toolbar', () => {
   const container = h('div');
-  const topbar = h('header');
-  const view = showTables({ session: fakeSession(), container, topbar, params: {} });
+  const toolbar = h('div');
+  const view = showTables({ session: fakeSession(), container, toolbar, params: {} });
   assert.doesNotMatch(dom.textOf(container), /null|\[object/);
   assert.equal(dom.find(container, (el) => el.tag === 'table').length, 1);
-  assert.equal(topbar.children.length, 1);
+  assert.equal(toolbar.children.length, 1);
   view.destroy();
-  assert.equal(topbar.children.length, 0);
+  assert.equal(toolbar.children.length, 0);
   assert.equal(container.children.length, 0);
 });
 
@@ -199,7 +199,7 @@ test('a Scenario without Studieleder Roles shows a plain message instead of tabl
   const session = fakeSession();
   session.scenario = { ...scenario(), nodes: scenario().nodes.filter((n) => n.roleType !== 'Studieleder') };
   const container = h('div');
-  showTables({ session, container, topbar: h('header'), params: {} });
+  showTables({ session, container, toolbar: h('div'), params: {} });
   assert.deepEqual(dom.find(container, (el) => el.tag === 'table'), []);
   assert.match(dom.textOf(container), /no Studieleder Roles/);
 });
@@ -208,7 +208,7 @@ test('a Scenario without Studieleder Roles shows a plain message instead of tabl
 async function typedThenRedrawn() {
   const session = fakeSession();
   const container = h('div');
-  const view = showTables({ session, container, topbar: h('header'), params: {} });
+  const view = showTables({ session, container, toolbar: h('div'), params: {} });
   const field = () => cell(container, 'p-solo:students');
   field().focus();
   field().value = '12'; // typed, not yet committed
@@ -241,7 +241,7 @@ test('text kept over a redraw is saved when the field is left or Enter is presse
 test('kept text that equals the redrawn value is not saved', async () => {
   const session = fakeSession();
   const container = h('div');
-  const view = showTables({ session, container, topbar: h('header'), params: {} });
+  const view = showTables({ session, container, toolbar: h('div'), params: {} });
   const field = () => cell(container, 'p-solo:students');
   field().focus();
   view.onChange(session.scenario);
@@ -311,7 +311,7 @@ test('a field that a redraw removed does not save on its late blur', async () =>
 test('a focused field nothing was typed in shows a change from disk, and leaving it saves nothing', async () => {
   const session = fakeSession();
   const container = h('div');
-  const view = showTables({ session, container, topbar: h('header'), params: {} });
+  const view = showTables({ session, container, toolbar: h('div'), params: {} });
   const field = () => cell(container, 'p-solo:students');
   field().focus();
   const before = session.scenario;
@@ -352,7 +352,7 @@ test('after a failed read the text being typed is kept', async () => {
 test('text the browser cannot read as a number is not kept as a blank', async () => {
   const session = fakeSession();
   const container = h('div');
-  const view = showTables({ session, container, topbar: h('header'), params: {} });
+  const view = showTables({ session, container, toolbar: h('div'), params: {} });
   const field = () => cell(container, 'p-solo:students');
   field().focus();
   field().value = '';

@@ -68,7 +68,7 @@ test('the Delete Programme dialog names the Variants and counts their Relationsh
     redo() {},
   };
   const container = h('div');
-  const view = showTables({ session, container, topbar: h('header'), params: {} });
+  const view = showTables({ session, container, toolbar: h('div'), params: {} });
   dom.find(container, (el) => el.attrs.class === 'delete-programme' && /Jazz/.test(el.attrs['aria-label']))[0].listeners.click();
   await tick();
   const text = dom.textOf(dialog());

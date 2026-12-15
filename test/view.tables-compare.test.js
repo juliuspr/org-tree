@@ -64,7 +64,7 @@ const open = async (scenario, params, baselines) => {
   };
   const container = h('div');
   const session = fakeSession(scenario);
-  const view = showTables({ session, container, topbar: h('header'), params, compare: { list, read } });
+  const view = showTables({ session, container, toolbar: h('div'), params, compare: { list, read } });
   await tick();
   return { container, session, view, reads };
 };

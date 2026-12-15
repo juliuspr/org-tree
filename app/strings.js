@@ -163,7 +163,10 @@ const en = {
 
   // Editing Nodes (toolbar and side panel)
   'edit.toolbar': 'Add a Node',
-  'edit.add': ({ kind }) => `+ ${kind}`,
+  'edit.addMenu': '+ Add ▾',
+  'edit.addGroup.organisation': 'Organisation',
+  'edit.addGroup.programmes': 'Programmes',
+  'edit.addGroup.courses': 'Courses',
   'edit.newName': ({ kind }) => `New ${kind}`,
   'edit.firstType.body': 'This Scenario has no Body types yet. Name the first one (e.g. Komité):',
   'edit.firstType.programme': 'This Scenario has no Programme types yet. Name the first one (e.g. BA):',
@@ -222,6 +225,8 @@ const en = {
   'canvas.rows.course': 'Courses',
   'canvas.rows.course_part': 'Course parts',
   'canvas.relationshipTypes': 'Relationships shown',
+  'canvas.showAll': 'Show all',
+  'canvas.showNone': 'Show none',
   'rel.heading': 'Relationships',
   'rel.lineTo': ({ name }) => `Under ${name}`,
   'rel.noLine': 'No Line: shown as a separate root.',

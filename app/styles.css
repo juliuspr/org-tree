@@ -46,8 +46,15 @@ html, body { margin: 0; height: 100%; }
   background: var(--panel);
   border-bottom: 1px solid var(--border);
 }
-.topbar h1 { margin: 0; font-size: 1.1rem; }
-.back { color: var(--accent); text-decoration: none; }
+.topbar h1 { margin: 0; font-size: 1.1rem; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.back { color: var(--accent); text-decoration: none; flex: none; white-space: nowrap; }
+
+/* A view's controls, at the top bar's right end: editing tools (undo, redo,
+   "+ Add"), a separator, then modes (Signals, Present). See scenario-page.js. */
+.view-toolbar { flex: none; display: flex; align-items: center; gap: 0.75rem; margin-left: auto; }
+.edit-tools, .mode-tools { display: flex; align-items: center; gap: 0.4rem; }
+.mode-tools { padding-left: 0.75rem; border-left: 1px solid var(--border); }
+.presenting .mode-tools { border-left: none; }
 .back:hover { text-decoration: underline; }
 
 /* Scenario picker */
@@ -225,13 +232,12 @@ dialog::backdrop { background: rgb(0 0 0 / 0.3); overflow: hidden; overscroll-be
 
 /* Editing Nodes (#6): toolbar, selection and side panel */
 .workspace { display: flex; flex: 1; min-height: 0; }
-.node-toolbar { display: flex; gap: 0.4rem; margin-left: auto; }
-.history-toolbar { display: flex; gap: 0.25rem; margin-left: auto; }
-.history-toolbar ~ .node-toolbar { margin-left: 0; }
+.history-toolbar { display: flex; gap: 0.25rem; }
 .history-toolbar button { padding: 0.35rem 0.5rem; line-height: 1; }
 .history-toolbar button:disabled { opacity: 0.4; cursor: default; border-color: var(--border); }
 .history-toolbar button,
-.node-toolbar button,
+.add-menu-trigger,
+.add-menu-popover button,
 .side-panel button {
   padding: 0.35rem 0.7rem;
   font: inherit;
@@ -241,8 +247,32 @@ dialog::backdrop { background: rgb(0 0 0 / 0.3); overflow: hidden; overscroll-be
   cursor: pointer;
 }
 .history-toolbar button:hover,
-.node-toolbar button:hover,
+.add-menu-trigger:hover,
+.add-menu-popover button:hover,
 .side-panel button:hover { border-color: var(--accent); }
+
+/* The "+ Add" menu (add-menu.js): a popover under its button, the kinds in
+   columns by what they are. */
+.add-menu-trigger[aria-expanded='true'], .add-menu:has(:popover-open) .add-menu-trigger { border-color: var(--accent); }
+.add-menu-popover {
+  padding: 0.6rem 0.8rem;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.12);
+}
+.add-menu-popover:popover-open { display: flex; gap: 1.2rem; }
+.add-menu-popover section { display: grid; gap: 0.3rem; align-content: start; }
+.add-menu-popover h3 { margin: 0 0 0.1rem; font-size: 0.75rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+.add-menu-popover button { text-align: left; white-space: nowrap; }
+@supports (position-area: block-end) {
+  .add-menu-popover {
+    inset: auto;
+    margin: 0.3rem 0 0;
+    position-area: block-end span-inline-end;
+    position-try-fallbacks: flip-inline;
+  }
+}
 
 .node { cursor: pointer; }
 .node.selected .shape { stroke: var(--accent); stroke-width: 3.5; }
@@ -553,12 +583,9 @@ dialog::backdrop { background: rgb(0 0 0 / 0.3); overflow: hidden; overscroll-be
    See app/views/presentation.js. */
 .presenting .edit-only { display: none !important; }
 .present-toggle {
-  margin-left: auto;
   padding: 0.35rem 0.8rem; font: inherit; background: var(--panel); color: var(--ink);
   border: 1px solid var(--border); border-radius: 6px; cursor: pointer;
 }
-.node-toolbar ~ .present-toggle { margin-left: 0; }
-.presenting .node-toolbar ~ .present-toggle { margin-left: auto; }
 .present-toggle:hover { border-color: var(--accent); }
 .present-toggle[aria-pressed='true'] { background: var(--accent); border-color: var(--accent); color: #fff; }
 
@@ -652,7 +679,7 @@ dialog::backdrop { background: rgb(0 0 0 / 0.3); overflow: hidden; overscroll-be
 .card-facts dd { margin: 0; font-weight: 600; }
 
 /* Canvas | Tables switch (#30) */
-.view-switch { display: flex; gap: 0; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; font-size: 0.9rem; }
+.view-switch { flex: none; display: flex; gap: 0; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; font-size: 0.9rem; }
 .view-switch a { padding: 0.25rem 0.8rem; color: var(--accent); text-decoration: none; background: var(--panel); }
 .view-switch a + a { border-left: 1px solid var(--border); }
 .view-switch a[aria-current='page'] { background: var(--accent); color: #fff; }

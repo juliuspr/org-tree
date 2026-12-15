@@ -26,7 +26,7 @@ import { tabBar } from './tab-bar.js';
 const SAVE_REFUSED = new Set(['conflict', 'invalid', 'failed']);
 
 /**
- * Show the Tables view in `container`, with its undo buttons in `topbar`.
+ * Show the Tables view in `container`, with its undo buttons in `toolbar`.
  * `params` are the address parameters (`view`: the table to show;
  * `baseline`: the Scenario to compare with); `drawnAt(scenario)`, if given, is the
  * canvas layout's Map of centres, so a Programme group emptied by a delete is pinned where it
@@ -44,7 +44,7 @@ const SAVE_REFUSED = new Set(['conflict', 'invalid', 'failed']);
  * with the saved value in the cell `key` (its `data-cell`), or in every cell
  * without a key, to put back a value that was refused.
  */
-export function showTables({ session, container, topbar, params, drawnAt, compare = {} }) {
+export function showTables({ session, container, toolbar, params, drawnAt, compare = {} }) {
   const editable = !isReadOnly();
   const problems = h('div', {}); // errors in the data itself
   const notices = h('div', {}); // the outcome of the last save, if it failed
@@ -54,7 +54,7 @@ export function showTables({ session, container, topbar, params, drawnAt, compar
   const page = h('section', { class: 'tables' }, messages, compareHost, body);
   container.append(page);
 
-  const undoControls = editable ? enableUndo({ session, toolbarHost: topbar, active: () => true }) : null;
+  const undoControls = editable ? enableUndo({ session, toolbarHost: toolbar, active: () => true }) : null;
   const commit = (scenario) => session.commit(scenario);
   const ctx = {
     scenarioId: session.details.id,

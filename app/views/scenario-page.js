@@ -1,10 +1,11 @@
 // One Scenario's page: the top bar with the Canvas | Tables switch and the
-// view below it. The page owns the Scenario session and the live updates, so
+// view below it. A view puts its controls in the top bar's toolbar, at its
+// right end. The page owns the Scenario session and the live updates, so
 // the canvas and the Tables view share one session: switching between them
 // does not reload, and undo and redo cover edits made in either.
 //
 // A view (showCanvas, showTables) is mounted with { session, container,
-// topbar, params } and returns { onChange(scenario), onError(problem),
+// toolbar, params } and returns { onChange(scenario), onError(problem),
 // setParams?(params), destroy() }. The page forwards what the session
 // reports to the view shown.
 import { h } from '../dom.js';
@@ -29,7 +30,8 @@ export async function openScenarioPage(container, id, view, params) {
   let tablesParams = {}; // the last table view chosen, kept for the switch's link
   const title = h('h1', {}, '');
   const switcher = h('nav', { class: 'view-switch', 'aria-label': t('scenario.views') });
-  const topbar = h('header', { class: 'topbar' }, h('a', { class: 'back', href: '#/' }, t('scenario.back')), title, switcher);
+  const toolbar = h('div', { class: 'view-toolbar' });
+  const topbar = h('header', { class: 'topbar' }, h('a', { class: 'back', href: '#/' }, t('scenario.back')), title, switcher, toolbar);
   container.append(topbar);
 
   const session = createScenarioSession(id, {
@@ -88,7 +90,7 @@ export async function openScenarioPage(container, id, view, params) {
     active?.handle.destroy();
     container.replaceChildren(topbar);
     const mount = name === 'tables' ? showTables : showCanvas;
-    active = { name, handle: mount({ session, container, topbar, params: nextParams, drawnAt: (scenario) => layoutScenario(scenario).positions }) };
+    active = { name, handle: mount({ session, container, toolbar, params: nextParams, drawnAt: (scenario) => layoutScenario(scenario).positions }) };
     drawSwitch(name);
   }
 

@@ -93,7 +93,7 @@ test('a click that changes nothing (the Programme is gone from the session) save
     redo() {},
   };
   const container = h('div');
-  const view = showTables({ session, container, topbar: h('header'), params: { view: 'matrix' } });
+  const view = showTables({ session, container, toolbar: h('div'), params: { view: 'matrix' } });
   const button = cell(container, 'p-solo:pu');
   button.listeners.click();
   assert.equal(session.commits.length, 1);

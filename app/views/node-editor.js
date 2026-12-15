@@ -1,4 +1,4 @@
-// Editing Nodes: a toolbar to add a Role, Unit, Body, Stakeholder, Programme, Variant
+// Editing Nodes: a "+ Add" menu (add-menu.js) to add a Role, Unit, Body, Stakeholder, Programme, Variant
 // (after choosing its Programme), Course or Course part (pinned at the centre
 // of the view), click a Node to select it, and a side panel to edit the selected Node's fields.
 // Shift-click adds a Node to the selection or takes it out (a Shift-drag box,
@@ -9,10 +9,11 @@
 // Every change goes through the Scenario session, which saves it at once.
 // Only wired when the page is not read-only.
 import { h } from '../dom.js';
-import { NODE_KINDS, TYPE_LISTS, addNode, addNodeType, groupProgrammes, isProgrammeOrGroup, pinNode, removalEffects, removeNode, setTypeDocument, typeListOf, updateNode } from '../model/index.js';
+import { TYPE_LISTS, addNode, addNodeType, groupProgrammes, isProgrammeOrGroup, pinNode, removalEffects, removeNode, setTypeDocument, typeListOf, updateNode } from '../model/index.js';
 import { toggleInSelection } from '../selection.js';
 import { t } from '../strings.js';
 import { layoutScenario } from '../render/layout.js';
+import { addMenu } from './add-menu.js';
 import { commitKeepingFrames } from './empty-frames.js';
 import { createNodePanel } from './node-panel.js';
 import { confirmDeleteProgrammeGroup } from './programme-group-delete.js';
@@ -27,7 +28,7 @@ const CLICK_SLOP = 4; // px the pointer may move and still count as a click
  * @param {{
  *   session: ReturnType<import('../scenario-session.js').createScenarioSession>,
  *   svg: SVGSVGElement,          the canvas; Nodes carry data-id
- *   toolbarHost: Element,        where the add buttons go
+ *   toolbarHost: Element,        where the "+ Add" menu goes
  *   panelHost: Element,          where the side panel goes
  *   countHost: Element,          where the "N selected" label goes
  *   onSelect: () => void,        selection changed (to redraw the highlight)
@@ -43,14 +44,7 @@ export function createNodeEditor({ session, svg, toolbarHost, panelHost, countHo
   let grouping = null; // the panel's Programme group section, for a Programme or a group (#23)
   let variants = null; // the panel's Variants section, for a Programme (#43)
 
-  const toolbar = h(
-    'div',
-    { class: 'node-toolbar edit-only', role: 'toolbar', 'aria-label': t('edit.toolbar') },
-    // A Programme group is made from selected Programmes ("Group Programmes"), not added empty.
-    ...NODE_KINDS.filter((kind) => kind !== 'programme_group').map((kind) =>
-      h('button', { type: 'button', onclick: () => add(kind) }, t('edit.add', { kind: t(`kind.${kind}`) })),
-    ),
-  );
+  const toolbar = addMenu({ onAdd: (kind) => add(kind) });
   toolbarHost.append(toolbar);
   // With several Nodes selected: how many, and what can be done with them.
   const countText = h('span', { 'aria-live': 'polite' });

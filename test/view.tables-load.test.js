@@ -170,7 +170,7 @@ const tick = () => new Promise((resolve) => setTimeout(resolve, 5));
 
 test('the Tables view has a tab for each table, in the address, and shows the one the address names', () => {
   const container = h('div');
-  const view = showTables({ session: fakeSession(), container, topbar: h('header'), params: { view: 'load' } });
+  const view = showTables({ session: fakeSession(), container, toolbar: h('div'), params: { view: 'load' } });
   const tabs = dom.find(container, (el) => el.attrs.role === 'tab');
   assert.deepEqual(tabs.map((tab) => tab.attrs.href), ['#/scenario/now/tables?view=ledger', '#/scenario/now/tables?view=load', '#/scenario/now/tables?view=matrix', '#/scenario/now/tables?view=roles']);
   assert.deepEqual(tabs.map((tab) => tab.attrs['aria-selected']), ['false', 'true', 'false', 'false']);
@@ -180,7 +180,7 @@ test('the Tables view has a tab for each table, in the address, and shows the on
 
 test('changing the address parameter switches the table without a reload', async () => {
   const container = h('div');
-  const view = showTables({ session: fakeSession(), container, topbar: h('header'), params: { view: 'load' } });
+  const view = showTables({ session: fakeSession(), container, toolbar: h('div'), params: { view: 'load' } });
   view.setParams({ view: 'roles', role: 'sl2' });
   await tick();
   assert.match(dom.textOf(container), /Role sheet: pick a Role/);
@@ -193,7 +193,7 @@ test('changing the address parameter switches the table without a reload', async
 test('an edit in the load table is committed through the session', async () => {
   const session = fakeSession();
   const container = h('div');
-  const view = showTables({ session, container, topbar: h('header'), params: { view: 'load' } });
+  const view = showTables({ session, container, toolbar: h('div'), params: { view: 'load' } });
   cell(container, 'sl2:teachers').listeners.change({ target: { value: '4', validity: {} } });
   assert.equal(session.commits.length, 1);
   assert.equal(session.commits[0].nodes.find((n) => n.id === 'sl2').teachers, 4);
@@ -202,7 +202,7 @@ test('an edit in the load table is committed through the session', async () => {
 
 test('sorting keeps the keyboard focus on the heading that was clicked', async () => {
   const container = h('div');
-  const view = showTables({ session: fakeSession(), container, topbar: h('header'), params: { view: 'load' } });
+  const view = showTables({ session: fakeSession(), container, toolbar: h('div'), params: { view: 'load' } });
   const button = () => cell(container, 'sort:students');
   button().focus();
   button().listeners.click();

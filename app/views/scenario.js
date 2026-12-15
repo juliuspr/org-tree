@@ -22,12 +22,13 @@ import { enablePinning } from './pinning.js';
 import { enableUndo } from './undo-controls.js';
 
 /**
- * Draw the session's Scenario into `container` and add the canvas toolbars to
- * `topbar`. Returns { onChange(scenario), onError(problem), destroy() }: the
- * page calls the first two when the session reports, and `destroy` to leave
- * the canvas (which removes everything it added).
+ * Draw the session's Scenario into `container` and add the canvas controls to
+ * `toolbar`: the editing tools (undo, redo, "+ Add"), then the modes
+ * (Signals, Present) after a separator. Returns { onChange(scenario),
+ * onError(problem), destroy() }: the page calls the first two when the session
+ * reports, and `destroy` to leave the canvas (which removes everything it added).
  */
-export function showCanvas({ session, container, topbar }) {
+export function showCanvas({ session, container, toolbar: viewToolbar }) {
   const messages = h('div', { class: 'messages', 'aria-live': 'polite' });
   const problems = h('div', {}); // errors in the data itself
   const notices = h('div', {}); // the outcome of the last save, if it failed
@@ -46,6 +47,9 @@ export function showCanvas({ session, container, topbar }) {
   const canvasWrap = h('section', { class: 'canvas-wrap' }, svg, toolbar, messages, relationshipToggles(svg));
   const workspace = h('div', { class: 'workspace' }, canvasWrap);
   container.append(workspace);
+  const editTools = h('div', { class: 'edit-tools' });
+  const modeTools = h('div', { class: 'mode-tools' });
+  viewToolbar.append(editTools, modeTools);
 
   let editor = null;
   let signals = null; // the Signals panel (#10)
@@ -64,12 +68,12 @@ export function showCanvas({ session, container, topbar }) {
   showDetails();
 
   if (!isReadOnly()) {
-    // Before the editor, so the buttons sit left of the add-Node toolbar.
-    undoControls = enableUndo({ session, svg, toolbarHost: topbar, active: () => !presentation?.active });
+    // Before the editor, so the buttons sit left of the "+ Add" menu.
+    undoControls = enableUndo({ session, svg, toolbarHost: editTools, active: () => !presentation?.active });
     editor = createNodeEditor({
       session,
       svg,
-      toolbarHost: topbar,
+      toolbarHost: editTools,
       panelHost: workspace,
       countHost: canvasWrap,
       onSelect: () => draw(session.scenario),
@@ -78,7 +82,7 @@ export function showCanvas({ session, container, topbar }) {
     signals = createSignalEditor({
       session,
       svg,
-      toolbarHost: topbar,
+      toolbarHost: modeTools,
       panelHost: workspace,
       onShow: () => draw(session.scenario),
     });
@@ -110,7 +114,7 @@ export function showCanvas({ session, container, topbar }) {
   presentation = createPresentation({
     svg,
     scenario: () => session.scenario,
-    toolbarHost: topbar,
+    toolbarHost: modeTools,
     panelHost: workspace,
     cardHost: canvasWrap,
     onChange: () => draw(session.scenario),
@@ -144,6 +148,8 @@ export function showCanvas({ session, container, topbar }) {
       presentation.destroy();
       viewport.destroy();
       workspace.remove();
+      editTools.remove();
+      modeTools.remove();
     },
   };
 }

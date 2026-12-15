@@ -145,7 +145,7 @@ const fakeSession = () => ({
 test('in the Tables view, a submitted New Programme is committed; a cancelled one commits nothing', async () => {
   const session = fakeSession();
   const container = h('div');
-  const view = showTables({ session, container, topbar: h('header'), params: {} });
+  const view = showTables({ session, container, toolbar: h('div'), params: {} });
   const addButtons = () => dom.find(container, (el) => el.attrs.class === 'add-programme');
 
   addButtons()[1].listeners.click(); // under Studieleder B
@@ -171,7 +171,7 @@ test('in the Tables view, a submitted New Programme is committed; a cancelled on
 test('in the Tables view, Delete Programme names the Programme, deletes only when confirmed, and removes its Relationships', async () => {
   const session = fakeSession();
   const container = h('div');
-  const view = showTables({ session, container, topbar: h('header'), params: {} });
+  const view = showTables({ session, container, toolbar: h('div'), params: {} });
   const deleteButton = () => dom.find(container, (el) => el.attrs.class === 'delete-programme' && /Jazz/.test(el.attrs['aria-label']))[0];
 
   deleteButton().listeners.click();
@@ -229,7 +229,7 @@ test('Delete Programme lists the Pathways the Programme is taken out of', async 
   const session = fakeSession();
   session.scenario.signals = [{ id: 's1', name: 'Signal', pathways: [{ id: 'pw', name: 'Vei', hops: [{ id: 'h', from: 'p-solo', to: 'sl-a' }] }] }];
   const container = h('div');
-  const view = showTables({ session, container, topbar: h('header'), params: {} });
+  const view = showTables({ session, container, toolbar: h('div'), params: {} });
   dom.find(container, (el) => el.attrs.class === 'delete-programme' && /Jazz/.test(el.attrs['aria-label']))[0].listeners.click();
   await tick();
   assert.match(dom.textOf(dialog()), /Signal: Vei/);
