@@ -1,20 +1,11 @@
 // Editing Nodes and the type lists (Body, Role, Programme and Unit types). Every function is pure: it takes a
 // Scenario and returns a new one, leaving the original untouched.
 import { TYPE_LISTS, addTypeTo, typeListOf } from './type-lists.js';
-import { newId } from './ids.js';
+import { idsInScenario, newId } from './ids.js';
 import { programmeGroupTypes, responsibleForCopies } from './programme-groups.js';
 import { pathwaysUsingNode, removeNodeFromPathways } from './signals.js';
 import { areasEmptiedBy, removeNodeFromAreas } from './areas.js';
 import { programmeOf, variantsOf } from './variants.js';
-
-/** Every id in use in a Scenario (Nodes, Relationships, Signals, Pathways). */
-function idsIn({ nodes = [], relationships = [], signals = [] }) {
-  return new Set([
-    ...nodes.map((n) => n.id),
-    ...relationships.map((r) => r.id),
-    ...signals.flatMap((s) => [s.id, ...(s.pathways ?? []).map((p) => p.id)]),
-  ]);
-}
 
 /**
  * Add a Node of `kind` named `name` at the end of the Node list. A new Body or
@@ -22,7 +13,7 @@ function idsIn({ nodes = [], relationships = [], signals = [] }) {
  * with its `programme`, which it needs to be valid. Returns { scenario, node }.
  */
 export function addNode(scenario, { kind, name, programme }) {
-  const node = { id: newId('n', idsIn(scenario)), kind, name };
+  const node = { id: newId('n', idsInScenario(scenario)), kind, name };
   if (kind === 'variant') node.programme = programme;
   // A Node whose type is required starts with the first type of its list.
   if (TYPE_LISTS[kind]?.required) node[TYPE_LISTS[kind].typeField] = typeListOf(scenario, kind)[0];
@@ -39,7 +30,7 @@ export function duplicateNode(scenario, id, position) {
   const nodes = scenario.nodes ?? [];
   const index = nodes.findIndex((n) => n.id === id);
   if (index === -1) return { scenario, node: null };
-  const node = { ...structuredClone(nodes[index]), id: newId('n', idsIn(scenario)) };
+  const node = { ...structuredClone(nodes[index]), id: newId('n', idsInScenario(scenario)) };
   delete node.group; // A copy of a grouped Programme stays out of the Programme group.
   node.position = { x: Math.round(position.x), y: Math.round(position.y) };
   return { scenario: { ...scenario, nodes: nodes.toSpliced(index + 1, 0, node) }, node };

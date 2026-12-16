@@ -2,7 +2,7 @@
 // Area (an Area left empty goes too), and a copy of a Node is in no Area.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { duplicateNode, removalEffects, removeNode, validateScenario } from '../app/model/index.js';
+import { addNode, duplicateNode, removalEffects, removeNode, validateScenario } from '../app/model/index.js';
 
 const scenario = () => ({
   bodyTypes: [],
@@ -53,4 +53,16 @@ test('a copy of a Node (Option-drag) is in no Area', () => {
   const { scenario: after, node } = duplicateNode(scenario(), 'n-a', { x: 10, y: 20 });
   assert.ok(after.areas.every((a) => !a.members.includes(node.id)));
   assert.deepEqual(after.areas, scenario().areas);
+});
+
+test("a new Node's id is never an Area's id, nor is a copy's", (t) => {
+  // The first id tried is the Area's; the next one is free.
+  const tried = `n-${(0.5).toString(36).slice(2, 8)}`;
+  const before = { ...scenario(), areas: [{ id: tried, label: 'Taken', members: ['n-a'] }] };
+  const values = () => { const seq = [0.5, 0.25]; return () => seq.shift() ?? 0.75; };
+
+  t.mock.method(Math, 'random', values());
+  assert.notEqual(addNode(before, { kind: 'role', name: 'Ny' }).node.id, tried);
+  t.mock.method(Math, 'random', values());
+  assert.notEqual(duplicateNode(before, 'n-b', { x: 0, y: 0 }).node.id, tried);
 });
