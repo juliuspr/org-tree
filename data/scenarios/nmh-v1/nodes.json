@@ -1388,7 +1388,7 @@
       "programmeType": "VU",
       "position": {
         "x": -1176,
-        "y": 928
+        "y": 953
       },
       "group": "n-312kgy",
       "students": 5
@@ -1462,8 +1462,8 @@
       "name": "Dirigering og ensembleledelse",
       "programmeType": "VU",
       "position": {
-        "x": -1587,
-        "y": 932
+        "x": -1586,
+        "y": 957
       },
       "group": "n-bcd9k8",
       "students": 14
@@ -2589,6 +2589,20 @@
       "name": "Jazzkomposisjon for større ensembler",
       "programme": "n-h0svph",
       "initials": "JK"
+    },
+    {
+      "id": "n-rtovud",
+      "kind": "variant",
+      "name": "Orkester-/korpsdirigering",
+      "programme": "n-iyy88d",
+      "initials": "OK"
+    },
+    {
+      "id": "n-ve1qul",
+      "kind": "variant",
+      "name": "Kordirigering",
+      "programme": "n-iyy88d",
+      "initials": "KO"
     }
   ]
 }
