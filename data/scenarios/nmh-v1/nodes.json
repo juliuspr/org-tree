@@ -2547,6 +2547,48 @@
       "name": "Klassisk sang",
       "programme": "n-v849d1",
       "initials": "KS"
+    },
+    {
+      "id": "n-8sz3ss",
+      "kind": "variant",
+      "name": "Orkester-/korpsledelse",
+      "programme": "n-ymcos3",
+      "initials": "OK"
+    },
+    {
+      "id": "n-amcv9r",
+      "kind": "variant",
+      "name": "Korledelse",
+      "programme": "n-ymcos3",
+      "initials": "KO"
+    },
+    {
+      "id": "n-amnjsb",
+      "kind": "variant",
+      "name": "Interdisiplinær komposisjon",
+      "programme": "n-h0svph",
+      "initials": "IK"
+    },
+    {
+      "id": "n-t8vzed",
+      "kind": "variant",
+      "name": "Akustisk komposisjon",
+      "programme": "n-h0svph",
+      "initials": "AK"
+    },
+    {
+      "id": "n-w5vf7x",
+      "kind": "variant",
+      "name": "Skapende musikkteknologi",
+      "programme": "n-h0svph",
+      "initials": "SM"
+    },
+    {
+      "id": "n-ob7dmp",
+      "kind": "variant",
+      "name": "Jazzkomposisjon for større ensembler",
+      "programme": "n-h0svph",
+      "initials": "JK"
     }
   ]
 }
