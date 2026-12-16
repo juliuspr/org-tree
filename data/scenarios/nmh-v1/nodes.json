@@ -2617,6 +2617,20 @@
       "name": "Folkemusikk",
       "programme": "n-0j2ln8",
       "initials": "FO"
+    },
+    {
+      "id": "n-e0dvjx",
+      "kind": "variant",
+      "name": "Soloinstrument/kammermusikk",
+      "programme": "n-258pct",
+      "initials": "SK"
+    },
+    {
+      "id": "n-n3a22a",
+      "kind": "variant",
+      "name": "Prosjektbasert hovedinstrumentvariant",
+      "programme": "n-258pct",
+      "initials": "PB"
     }
   ]
 }
