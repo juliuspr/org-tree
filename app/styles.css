@@ -471,6 +471,20 @@ dialog::backdrop { background: rgb(0 0 0 / 0.3); overflow: hidden; overscroll-be
 .side-panel .group-programmes { padding-left: 1.2rem; }
 .side-panel .group-programmes .rel-empty { list-style: none; margin-left: -1.2rem; }
 
+/* Making and editing Areas (#59): a label tab opens its Area; the Area panel's
+   members, each with a remove button; a Node panel's Areas, each a link. */
+.canvas.editable .area-label { cursor: pointer; }
+.side-panel .area-members-section,
+.side-panel .node-areas-section { display: grid; gap: 0.5rem; margin: 0 0 1.2rem; }
+.side-panel .area-members-section h3,
+.side-panel .node-areas-section h3 { margin: 0.4rem 0 0; font-size: 0.9rem; }
+.side-panel .area-members,
+.side-panel .node-areas { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.25rem; }
+.side-panel .area-member { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.side-panel .node-areas button { font: inherit; color: var(--accent); background: none; border: none; padding: 0; cursor: pointer; text-align: left; }
+.side-panel .node-areas button:hover { text-decoration: underline; }
+.side-panel.area-panel.is-picking .rel-actions button { border-color: var(--accent); }
+
 /* The Relationships legend and, beside it, the Areas toggle (area-toggle.js). */
 .canvas-legend {
   position: absolute;

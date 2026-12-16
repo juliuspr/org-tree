@@ -338,6 +338,8 @@ On the canvas an Area is drawn above the bands and behind the Programme group fr
 
 The "Areas" toggle beside the "Relationships shown" toggles shows or hides every Area. It is on at first, and the choice is kept for the rest of the visit, like the Relationship toggles. While a Node is selected (or pointed at) or a Pathway is shown, Areas are dimmed like the Nodes that are not involved, except an Area containing that Node, which stays at full tint.
 
+An Area made in the page ("Make Area" with two or more Nodes selected) is written with its `colour`: the one it would take by its place in the list, so it keeps that colour when an Area before it is deleted. Removing an Area's last member in the page deletes the Area.
+
 Deleting a Node takes it out of every Area; an Area left without members is deleted too, and the question asked before deleting names it. A copy of a Node (Option-drag) is in no Area.
 
 ## Rules

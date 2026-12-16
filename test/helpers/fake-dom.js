@@ -12,7 +12,7 @@
 // Only what the tests need: attributes (`getAttribute`), children, listeners, `data-*`
 // (as `dataset`), `hidden` and `classList` (reflecting their attributes), `textContent`, `contains`,
 // `querySelectorAll` and `querySelector` (simple selectors such as 'input, textarea',
-// '.node[data-id="n-1"]' or '[data-members~="n-1"]'),
+// '.node[data-id="n-1"]' or '[data-members~="n-1"]'), `before`, `after`, `parentElement`,
 // `focus`, `select` and `dispatchEvent`.
 
 class Text {
@@ -150,6 +150,29 @@ export class El {
 
   querySelector(selector) {
     return this.querySelectorAll(selector)[0] ?? null;
+  }
+
+  get parentElement() {
+    return this.parent;
+  }
+
+  /** Put `items` just before this element in its parent. */
+  before(...items) {
+    this.insertAround(0, items);
+  }
+
+  /** Put `items` just after this element in its parent. */
+  after(...items) {
+    this.insertAround(1, items);
+  }
+
+  insertAround(offset, items) {
+    const parent = this.parent;
+    for (const item of items) item.remove();
+    const index = parent.children.indexOf(this) + offset;
+    const rest = parent.children.splice(index);
+    parent.append(...items);
+    parent.children.push(...rest);
   }
 
   focus() {

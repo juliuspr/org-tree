@@ -12,11 +12,12 @@ export function newId(prefix, taken = []) {
   }
 }
 
-/** Every id in use in a Scenario (Nodes, Relationships, Signals, Pathways). */
-export function idsInScenario({ nodes = [], relationships = [], signals = [] }) {
+/** Every id in use in a Scenario (Nodes, Relationships, Signals, Pathways, Areas). */
+export function idsInScenario({ nodes = [], relationships = [], signals = [], areas = [] }) {
   return new Set([
     ...nodes.map((n) => n.id),
     ...relationships.map((r) => r.id),
     ...signals.flatMap((s) => [s.id, ...(s.pathways ?? []).map((p) => p.id)]),
+    ...areas.map((a) => a.id),
   ]);
 }

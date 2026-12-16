@@ -6,15 +6,40 @@
 // to a count, and dragging any of them moves them all (pinning.js). With two
 // or more Programmes selected, "Group Programmes" puts them in a new
 // Programme group (#23). Four buttons line the selection up: align top,
-// align left, space evenly across and down (arrangeNodes).
+// align left, space evenly across and down (arrangeNodes). With two or more
+// Nodes selected that aren't Variants, "Make Area" makes an Area of them (#59);
+// clicking an Area's label tab selects its members and opens its panel
+// (area-panel.js), as does choosing it in a Node's panel (area-section.js).
 // Every change goes through the Scenario session, which saves it at once.
 // Only wired when the page is not read-only.
 import { h, s } from '../dom.js';
-import { TYPE_LISTS, addNode, arrangeNodes, addNodeType, groupProgrammes, isProgrammeOrGroup, pinNode, removalEffects, removeNode, setTypeDocument, typeListOf, updateNode } from '../model/index.js';
+import {
+  TYPE_LISTS,
+  addArea,
+  addAreaMember,
+  addNode,
+  arrangeNodes,
+  addNodeType,
+  groupProgrammes,
+  isProgrammeOrGroup,
+  membersOfArea,
+  pinNode,
+  removalEffects,
+  removeArea,
+  removeAreaMember,
+  removeNode,
+  setTypeDocument,
+  typeListOf,
+  updateArea,
+  updateNode,
+} from '../model/index.js';
 import { toggleInSelection } from '../selection.js';
 import { t } from '../strings.js';
 import { boxSize, layoutScenario, pinPoint, pinPoints } from '../render/layout.js';
 import { addMenu } from './add-menu.js';
+import { createAreaPanel } from './area-panel.js';
+import { areaSection } from './area-section.js';
+import { pickNode } from './canvas-pick.js';
 import { deleteQuestion } from './delete-question.js';
 import { commitKeepingFrames } from './empty-frames.js';
 import { createNodePanel } from './node-panel.js';
@@ -54,12 +79,17 @@ export function createNodeEditor({ session, svg, toolbarHost, panelHost, countHo
   let relationships = null; // the panel's Relationships section (#4)
   let grouping = null; // the panel's Programme group section, for a Programme or a group (#23)
   let variants = null; // the panel's Variants section, for a Programme (#43)
+  let areas = null; // the panel's Areas section (#59)
+  let areaId = null; // the Area in the side panel instead of a Node (#59): its members are the selection
+  let areaPanel = null;
+  let picking = null; // "Add Node…" in the Area panel, while it waits for a click
 
   const toolbar = addMenu({ onAdd: (kind) => add(kind) });
   toolbarHost.append(toolbar);
   // With several Nodes selected: how many, and what can be done with them.
   const countText = h('span', { 'aria-live': 'polite' });
   const groupButton = h('button', { type: 'button', onclick: () => groupSelection(), hidden: true }, t('programmeGroup.create'));
+  const areaButton = h('button', { type: 'button', onclick: () => makeArea(), hidden: true }, t('area.make'));
   const arrangeButtons = ARRANGE_BUTTONS.map(({ arrangement, needs, lines, boxes }) => {
     const label = t(`edit.arrange.${arrangement}`);
     const icon = s(
@@ -77,6 +107,7 @@ export function createNodeEditor({ session, svg, toolbarHost, panelHost, countHo
     countText,
     arrangeButtons.map(({ button }) => button),
     groupButton,
+    areaButton,
   );
   countHost.append(count);
 
@@ -97,6 +128,29 @@ export function createNodeEditor({ session, svg, toolbarHost, panelHost, countHo
     const { scenario, group } = groupProgrammes(session.scenario, programmes.map((p) => p.id), name);
     commitKeepingFrames(session, scenario);
     select(group.id);
+  }
+
+  /** The selected Nodes that can be in an Area (not Variants), if they are two or more. */
+  function selectedForArea() {
+    const nodes = selection.map((id) => session.scenario.nodes.find((n) => n.id === id)).filter((n) => n && n.kind !== 'variant');
+    return nodes.length >= 2 ? nodes : null;
+  }
+
+  /** Ask for a label and make an Area of the selected Nodes, then open it. */
+  function makeArea() {
+    const nodes = selectedForArea();
+    if (!nodes) return;
+    const label = prompt(t('area.labelPrompt'), '');
+    if (!label?.trim()) return;
+    const { scenario, area } = addArea(session.scenario, nodes.map((n) => n.id), label);
+    session.commit(scenario);
+    openArea(area.id);
+  }
+
+  /** Select the members of the Area `id` and open its panel. */
+  function openArea(id) {
+    const area = (session.scenario.areas ?? []).find((a) => a.id === id);
+    if (area) setSelection(membersOfArea(area), { area: id });
   }
 
   /** Line up or space out the selected Nodes as they are drawn now, and pin them there. */
@@ -143,16 +197,18 @@ export function createNodeEditor({ session, svg, toolbarHost, panelHost, countHo
     setSelection(id ? [id] : []);
   }
 
-  /** Select the Nodes `ids` (those that exist). */
-  function setSelection(ids) {
+  /** Select the Nodes `ids` (those that exist); with `area`, they are that Area's members and its panel shows. */
+  function setSelection(ids, { area = null } = {}) {
     const existing = new Set(session.scenario.nodes.map((n) => n.id));
     const next = [...new Set(ids)].filter((id) => existing.has(id));
-    if (next.length === selection.length && next.every((id, i) => id === selection[i])) return;
+    if (area === areaId && next.length === selection.length && next.every((id, i) => id === selection[i])) return;
     selection = next;
-    showPanel(selection.length === 1 ? selection[0] : null);
+    showArea(area);
+    showPanel(selection.length === 1 && !area ? selection[0] : null);
     count.hidden = selection.length < 2;
     countText.textContent = t('edit.selectedCount', { count: selection.length });
     groupButton.hidden = !selectedProgrammes();
+    areaButton.hidden = !selectedForArea();
     for (const { button, needs } of arrangeButtons) button.disabled = selection.length < needs;
     onSelect();
   }
@@ -165,6 +221,7 @@ export function createNodeEditor({ session, svg, toolbarHost, panelHost, countHo
     grouping?.destroy();
     grouping = null;
     variants = null;
+    areas = null;
     panel?.element.remove();
     panel = null;
     const node = session.scenario.nodes.find((n) => n.id === id);
@@ -195,10 +252,54 @@ export function createNodeEditor({ session, svg, toolbarHost, panelHost, countHo
         variants = variantSection({ session, nodeId: id });
         relationships.element.before(variants.element);
       }
+      if (node.kind !== 'variant') {
+        areas = areaSection({ scenario: session.scenario, nodeId: id, open: openArea });
+        relationships.element.before(areas.element);
+      }
       panelHost.append(panel.element);
     } else {
       selectedId = null;
     }
+  }
+
+  /** Show the panel of the Area `id` in place of a Node's, or none for null. */
+  function showArea(id) {
+    if (id === areaId) return;
+    areaId = id;
+    picking?.stop();
+    areaPanel?.element.remove();
+    areaPanel = null;
+    if (!id) return;
+    areaPanel = createAreaPanel(id, session.scenario, {
+      change: (changes) => session.commit(updateArea(session.scenario, id, changes)),
+      removeMember: (nodeId) => session.commit(removeAreaMember(session.scenario, id, nodeId)),
+      pickMember: () => pickMember(id),
+      remove: () => {
+        select(null);
+        session.commit(removeArea(session.scenario, id));
+      },
+      close: () => select(null),
+    });
+    panelHost.append(areaPanel.element);
+  }
+
+  /** "Add Node…": add the next Node clicked on the canvas (not a Variant, not a member) to the Area `id`. */
+  function pickMember(id) {
+    const area = () => (session.scenario.areas ?? []).find((a) => a.id === id);
+    picking?.stop();
+    areaPanel.element.classList.add('is-picking');
+    picking = pickNode(svg, {
+      message: t('area.pickMember', { label: area()?.label ?? '' }),
+      accept: (nodeId) => {
+        const node = session.scenario.nodes.find((n) => n.id === nodeId);
+        return Boolean(node) && node.kind !== 'variant' && !membersOfArea(area()).includes(nodeId);
+      },
+      onPick: (nodeId) => session.commit(addAreaMember(session.scenario, id, nodeId)),
+      onEnd: () => {
+        picking = null;
+        areaPanel?.element.classList.remove('is-picking');
+      },
+    });
   }
 
   async function remove(id) {
@@ -231,12 +332,19 @@ export function createNodeEditor({ session, svg, toolbarHost, panelHost, countHo
   // under the pointer when it went down, and ignore drags.
   let down = null;
   const onPointerDown = (event) => {
-    down = { id: event.target.closest?.('[data-id]')?.dataset.id ?? null, x: event.clientX, y: event.clientY, shift: event.shiftKey };
+    down = {
+      id: event.target.closest?.('[data-id]')?.dataset.id ?? null,
+      area: event.target.closest?.('.area-label')?.dataset.area ?? null, // an Area's label tab (render/areas.js)
+      x: event.clientX,
+      y: event.clientY,
+      shift: event.shiftKey,
+    };
   };
   const onClick = (event) => {
     if (!down) return;
     const moved = Math.hypot(event.clientX - down.x, event.clientY - down.y);
-    if (moved <= CLICK_SLOP && down.shift) {
+    if (moved <= CLICK_SLOP && down.area) openArea(down.area);
+    else if (moved <= CLICK_SLOP && down.shift) {
       if (down.id) setSelection(toggleInSelection(selection, down.id));
     } else if (moved <= CLICK_SLOP) select(down.id);
     down = null;
@@ -251,15 +359,21 @@ export function createNodeEditor({ session, svg, toolbarHost, panelHost, countHo
   return {
     /** Bring the panel up to date with `scenario` (after a save, reload or undo of a refused edit). */
     refresh(scenario) {
-      setSelection(selection); // drop Nodes that no longer exist
+      // Drop Nodes that no longer exist; an open Area's members stay the selection, and a gone Area closes.
+      const area = areaId && (scenario.areas ?? []).find((a) => a.id === areaId);
+      if (area) setSelection(membersOfArea(area), { area: areaId });
+      else setSelection(areaId ? [] : selection);
+      areaPanel?.update(scenario);
       const node = scenario.nodes.find((n) => n.id === selectedId);
       if (node) {
         panel?.update(node, scenario);
         relationships?.update(scenario);
         grouping?.update(scenario);
         variants?.update(scenario);
+        areas?.update(scenario);
       }
       groupButton.hidden = !selectedProgrammes();
+      areaButton.hidden = !selectedForArea();
     },
     /** The selected Node's id when exactly one is selected, else null. */
     get selected() {
@@ -271,7 +385,9 @@ export function createNodeEditor({ session, svg, toolbarHost, panelHost, countHo
     },
     select,
     setSelection,
+    openArea,
     destroy() {
+      picking?.stop();
       relationships?.destroy();
       grouping?.destroy();
       toolbar.remove();
