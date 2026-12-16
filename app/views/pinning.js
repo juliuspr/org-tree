@@ -6,13 +6,15 @@
 // selects just that Node first. Dragging a Programme group's frame moves
 // and pins its Programmes with it (see moveNodes); a Programme in a group can
 // still be dragged on its own. A Variant's circle sits in its Programme's box,
-// so dragging it drags the Programme (its `data-drag`). Dragging never
-// creates Relationships.
+// so dragging it drags the Programme (its `data-drag`). Dragging an Area's
+// label tab moves and pins its members (see moveArea); a press without
+// movement is left to the node editor's click, which opens the Area.
+// Dragging never creates Relationships.
 //
 // Each change goes through the Scenario session, which shows it at once and
 // saves the Nodes file (conflicts and refusals are reported by the session).
 // Not wired in read-only mode.
-import { duplicateNode, moveNodes, programmesOf, unpinNode } from '../model/index.js';
+import { duplicateNode, membersOfArea, moveArea, moveNodes, programmesOf, unpinNode } from '../model/index.js';
 import { isReadOnly } from '../read-only.js';
 import { layoutScenario, pinPoints } from '../render/layout.js';
 
@@ -43,6 +45,8 @@ export function enablePinning({
 
   function onPointerDown(event) {
     if (event.button !== 0) return;
+    const tab = event.target.closest?.('.area-label');
+    if (tab) return pressAreaLabel(event, tab.dataset.area);
     const pressed = event.target.closest?.('.node, .group-frame');
     if (!pressed) return;
     const element = pressed.dataset.drag ? (layer.querySelector(`.node[data-id="${pressed.dataset.drag}"]`) ?? pressed) : pressed;
@@ -66,12 +70,19 @@ export function enablePinning({
     };
   }
 
+  /** A press on the label tab of the Area `areaId`: a drag of its members, once it moves. */
+  function pressAreaLabel(event, areaId) {
+    event.preventDefault(); // never pans the canvas; the click still reaches the editor
+    drag = { area: areaId, pointerId: event.pointerId, startX: event.clientX, startY: event.clientY, from: null, offset: null };
+  }
+
   function onPointerMove(event) {
     if (!drag || event.pointerId !== drag.pointerId) return;
     const dx = event.clientX - drag.startX;
     const dy = event.clientY - drag.startY;
-    if (!drag.position && Math.hypot(dx, dy) < DRAG_THRESHOLD) return;
+    if (!drag.offset && !drag.position && Math.hypot(dx, dy) < DRAG_THRESHOLD) return;
     const { k } = viewport.state;
+    if (drag.area) return moveAreaBy(drag, { x: dx / k, y: dy / k });
     drag.position = { x: drag.origin.x + dx / k, y: drag.origin.y + dy / k };
     if (!drag.duplicate && !drag.moving) drag.moving = startMove(drag.id);
     if (drag.duplicate) {
@@ -102,8 +113,25 @@ export function enablePinning({
     return { ids, from: Object.fromEntries(pinPoints(layoutScenario(session.scenario))) };
   }
 
+  /** Show the members of the dragged Area moved by `offset`, pinned where they are drawn at the start. */
+  function moveAreaBy(areaDrag, offset) {
+    areaDrag.from ??= Object.fromEntries(pinPoints(layoutScenario(session.scenario)));
+    areaDrag.offset = offset;
+    preview(moveArea(session.scenario, areaDrag.area, offset, areaDrag.from));
+    const area = (session.scenario.areas ?? []).find((a) => a.id === areaDrag.area);
+    for (const id of membersOfArea(area)) {
+      for (const el of elementsMovedWith(id)) el.classList.add('dragging');
+    }
+  }
+
   function onPointerUp(event) {
     if (!drag || event.pointerId !== drag.pointerId) return;
+    if (drag.area) {
+      const { area, offset, from } = drag;
+      drag = null;
+      if (offset) session.commit(moveArea(session.scenario, area, offset, from));
+      return;
+    }
     const { id, position, moving, offset, onMarker, duplicate } = drag;
     drag = null;
     svg.classList.remove('duplicating');
@@ -118,7 +146,7 @@ export function enablePinning({
 
   function onPointerCancel(event) {
     if (!drag || event.pointerId !== drag.pointerId) return;
-    const moved = drag.position;
+    const moved = drag.position ?? drag.offset;
     drag = null;
     svg.classList.remove('duplicating');
     if (moved) preview(session.scenario);

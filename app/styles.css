@@ -473,7 +473,7 @@ dialog::backdrop { background: rgb(0 0 0 / 0.3); overflow: hidden; overscroll-be
 
 /* Making and editing Areas (#59): a label tab opens its Area; the Area panel's
    members, each with a remove button; a Node panel's Areas, each a link. */
-.canvas.editable .area-label { cursor: pointer; }
+.canvas.editable .area-label { cursor: grab; } /* click to open, drag to move its members (#60) */
 .side-panel .area-members-section,
 .side-panel .node-areas-section { display: grid; gap: 0.5rem; margin: 0 0 1.2rem; }
 .side-panel .area-members-section h3,

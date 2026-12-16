@@ -3,6 +3,7 @@
 // edits takes a Scenario and returns a new one.
 import { AREA_COLOURS } from './constants.js';
 import { idsInScenario, newId } from './ids.js';
+import { moveNodes } from './positions.js';
 
 /**
  * The tint an Area is drawn in: its own colour, or (none, or not in the
@@ -87,6 +88,18 @@ export function removeArea(scenario, id) {
 /** An Area's member ids; none if the list is missing or broken (hand-edited data). */
 export function membersOfArea(area) {
   return Array.isArray(area?.members) ? area.members : [];
+}
+
+/**
+ * Move the members of the Area `id` by `offset` { x, y } and pin them there,
+ * as dragging its label does. `from` is { [id]: { x, y } }, where each Node
+ * is drawn now (see moveNodes): a Programme group member brings its
+ * Programmes along, and a Node that is both a member and in a member group
+ * moves once. An unknown Area changes nothing.
+ */
+export function moveArea(scenario, id, offset, from) {
+  const area = (scenario.areas ?? []).find((a) => a.id === id);
+  return area ? moveNodes(scenario, membersOfArea(area), offset, from) : scenario;
 }
 
 /** The Areas that removing the Nodes `ids` would leave without members. */
