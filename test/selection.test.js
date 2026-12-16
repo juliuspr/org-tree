@@ -24,3 +24,13 @@ test('the box catches every Node it touches, however it was drawn', () => {
   assert.deepEqual(nodesInBox(positions, { x1: 95, y1: 10, x2: -10, y2: -10 }, size), ['inside', 'edge']);
   assert.deepEqual(nodesInBox(positions, { x1: 500, y1: 500, x2: 600, y2: 600 }, size), []);
 });
+
+test('a Shift-drag box can give each Node its own size: a tall Programme, a small Variant circle', () => {
+  const positions = new Map([
+    ['tall', { x: 0, y: 0 }],
+    ['chip', { x: 0, y: 30 }],
+  ]);
+  const sizes = { tall: { width: 100, height: 100 }, chip: { width: 18, height: 18 } };
+  const box = { x1: -10, y1: 45, x2: 10, y2: 48 }; // below the chip, inside the tall box
+  assert.deepEqual(nodesInBox(positions, box, (id) => sizes[id]), ['tall']);
+});

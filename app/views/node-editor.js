@@ -13,7 +13,7 @@ import { h, s } from '../dom.js';
 import { TYPE_LISTS, addNode, arrangeNodes, addNodeType, groupProgrammes, isProgrammeOrGroup, pinNode, removalEffects, removeNode, setTypeDocument, typeListOf, updateNode } from '../model/index.js';
 import { toggleInSelection } from '../selection.js';
 import { t } from '../strings.js';
-import { boxSize, layoutScenario } from '../render/layout.js';
+import { boxSize, layoutScenario, pinPoint, pinPoints } from '../render/layout.js';
 import { addMenu } from './add-menu.js';
 import { commitKeepingFrames } from './empty-frames.js';
 import { createNodePanel } from './node-panel.js';
@@ -101,7 +101,7 @@ export function createNodeEditor({ session, svg, toolbarHost, panelHost, countHo
   /** Line up or space out the selected Nodes as they are drawn now, and pin them there. */
   function arrange(arrangement) {
     const layout = layoutScenario(session.scenario);
-    const drawn = Object.fromEntries([...layout.positions].map(([id, p]) => [id, { ...p, ...boxSize(layout, id) }]));
+    const drawn = Object.fromEntries([...layout.positions].map(([id, p]) => [id, { ...p, ...boxSize(layout, id), pin: pinPoint(layout, id) }]));
     session.commit(arrangeNodes(session.scenario, selection, arrangement, drawn));
   }
 
@@ -218,7 +218,7 @@ export function createNodeEditor({ session, svg, toolbarHost, panelHost, countHo
       const current = session.scenario;
       if (!current.nodes.some((n) => n.id === id)) return;
       select(null);
-      session.commit(removeNode(current, id, { ...answer, drawnAt: layoutScenario(current).positions }));
+      session.commit(removeNode(current, id, { ...answer, drawnAt: pinPoints(layoutScenario(current)) }));
       return;
     }
     let question = t('edit.confirmDelete', { name: node.name, count });

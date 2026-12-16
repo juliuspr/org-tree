@@ -36,8 +36,8 @@ export function moveNodes(nodesFile, ids, offset, from) {
  * Tidy the Nodes `ids` and pin them where they land. `arrangement` is
  * 'top' or 'left' (line up their top or left edges with the highest or
  * leftmost), or 'spaceX' or 'spaceY' (keep the outermost two and make the gaps
- * between edges equal across or down). `drawn` is { [id]: { x, y, width, height } },
- * each Node's centre and size as drawn now. A Programme group brings its
+ * between edges equal across or down). `drawn` is { [id]: { x, y, width, height, pin? } },
+ * each Node's centre and size as drawn now, and where it is pinned to be drawn there if not at its centre. A Programme group brings its
  * Programmes along; a Programme whose group is also among `ids` is left to it.
  * Aligning needs two Nodes and spacing three: with fewer, nothing changes.
  */
@@ -46,7 +46,7 @@ export function arrangeNodes(nodesFile, ids, arrangement, drawn) {
   const boxes = ids.filter((id) => drawn[id] && !ids.includes(groupOf.get(id))).map((id) => ({ id, ...drawn[id] }));
   const offsets = ARRANGEMENTS[arrangement](boxes);
   if (!offsets) return nodesFile;
-  const from = Object.fromEntries(Object.entries(drawn).map(([id, { x, y }]) => [id, { x, y }]));
+  const from = Object.fromEntries(Object.entries(drawn).map(([id, { x, y, pin }]) => [id, pin ?? { x, y }]));
   return Object.entries(offsets).reduce((file, [id, offset]) => moveNodes(file, [id], offset, from), nodesFile);
 }
 

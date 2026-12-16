@@ -4,7 +4,7 @@
 import { s } from '../dom.js';
 import { programmeGroupIds } from '../model/index.js';
 import { isReadOnly } from '../read-only.js';
-import { layoutScenario, NODE_HEIGHT, NODE_WIDTH } from '../render/layout.js';
+import { boxSize, layoutScenario } from '../render/layout.js';
 import { nodesInBox } from '../selection.js';
 
 /**
@@ -56,11 +56,9 @@ export function enableMarquee({ svg, viewport, session, selection, setSelection 
     const [x2, y2] = canvas(x, y);
     // A Programme group is a frame, not a Node box: the box catches its Programmes, not the group.
     const groups = programmeGroupIds(session.scenario.nodes);
-    const positions = new Map([...layoutScenario(session.scenario).positions].filter(([id]) => !groups.has(id)));
-    const caught = nodesInBox(positions, { x1, y1, x2, y2 }, {
-      width: NODE_WIDTH,
-      height: NODE_HEIGHT,
-    });
+    const layout = layoutScenario(session.scenario);
+    const positions = new Map([...layout.positions].filter(([id]) => !groups.has(id)));
+    const caught = nodesInBox(positions, { x1, y1, x2, y2 }, (id) => boxSize(layout, id));
     if (caught.length > 0) setSelection([...selection(), ...caught]);
   }
 

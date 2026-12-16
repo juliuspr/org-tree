@@ -139,6 +139,13 @@ html, body { margin: 0; height: 100%; }
 .node-programme .shape-inner { fill: none; stroke: var(--programme-stroke); }
 .node-variant .shape { fill: var(--variant); stroke: var(--variant-stroke); }
 .node-variant .shape-inner { fill: none; stroke: var(--variant-stroke); }
+/* A Variant is a circle with its initials in its Programme's box (render/renderer.js drawVariant). */
+.variant-chip .shape { fill: var(--variant-stroke); stroke: #fff; }
+.variant-chip .variant-initials { font-size: 8.5px; font-weight: 700; letter-spacing: 0.02em; fill: #fff; }
+.node-programme .node-separator { stroke-dasharray: 3 3; }
+/* Drawn by the page: Orca's browser does not show SVG title tooltips (render/chip-tooltip.js). */
+.chip-tooltip { position: absolute; z-index: 5; transform: translate(-50%, calc(-100% - 6px)); padding: 0.3rem 0.5rem; background: #222; color: #fff; border-radius: 4px; font-size: 0.75rem; line-height: 1.3; pointer-events: none; white-space: nowrap; }
+.chip-tooltip[hidden] { display: none; }
 .node-course .shape { fill: var(--course); stroke: var(--course-stroke); }
 .node-course .shape-inner { fill: none; stroke: var(--course-stroke); stroke-width: 0.75; }
 .node-course_part .shape { fill: var(--course-part); stroke: var(--course-part-stroke); }

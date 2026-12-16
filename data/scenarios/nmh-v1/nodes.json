@@ -2389,6 +2389,160 @@
       "id": "n-2kifnn",
       "kind": "programme_group",
       "name": "Utøvende klassisk - BA"
+    },
+    {
+      "id": "n-no1377",
+      "kind": "variant",
+      "name": "Messing- og treblåseinstrumenter",
+      "programme": "n-g74dnt",
+      "initials": "MT"
+    },
+    {
+      "id": "n-5aanoo",
+      "kind": "variant",
+      "name": "Harpe",
+      "programme": "n-g74dnt",
+      "initials": "HA"
+    },
+    {
+      "id": "n-dyc2mi",
+      "kind": "variant",
+      "name": "Strykeinstrumenter",
+      "programme": "n-g74dnt",
+      "initials": "ST"
+    },
+    {
+      "id": "n-zlkov6",
+      "kind": "variant",
+      "name": "Sang",
+      "programme": "n-g74dnt",
+      "initials": "SA"
+    },
+    {
+      "id": "n-gi3lwx",
+      "kind": "variant",
+      "name": "Slagverk",
+      "programme": "n-g74dnt",
+      "initials": "SL"
+    },
+    {
+      "id": "n-shhc77",
+      "kind": "variant",
+      "name": "Klaver",
+      "programme": "n-g74dnt",
+      "initials": "KL"
+    },
+    {
+      "id": "n-8u8qoy",
+      "kind": "variant",
+      "name": "Gitar",
+      "programme": "n-g74dnt",
+      "initials": "GI"
+    },
+    {
+      "id": "n-li2oot",
+      "kind": "variant",
+      "name": "Akkordeon",
+      "programme": "n-g74dnt",
+      "initials": "AK"
+    },
+    {
+      "id": "n-me8t8m",
+      "kind": "variant",
+      "name": "Blokkfløyte",
+      "programme": "n-g74dnt",
+      "initials": "BF"
+    },
+    {
+      "id": "n-rwwqov",
+      "kind": "variant",
+      "name": "Cembalo",
+      "programme": "n-g74dnt",
+      "initials": "CE"
+    },
+    {
+      "id": "n-umpkxp",
+      "kind": "variant",
+      "name": "Orgel",
+      "programme": "n-g74dnt",
+      "initials": "OR"
+    },
+    {
+      "id": "n-cmqi3m",
+      "kind": "variant",
+      "name": "Instrumentalister",
+      "programme": "n-4zzeo8",
+      "initials": "IN"
+    },
+    {
+      "id": "n-muaxpt",
+      "kind": "variant",
+      "name": "Sangere",
+      "programme": "n-4zzeo8",
+      "initials": "SA"
+    },
+    {
+      "id": "n-h8tfq7",
+      "kind": "variant",
+      "name": "Instrumentalister",
+      "programme": "n-9zz55e",
+      "initials": "IN"
+    },
+    {
+      "id": "n-wnysgv",
+      "kind": "variant",
+      "name": "Sangere",
+      "programme": "n-9zz55e",
+      "initials": "SA"
+    },
+    {
+      "id": "n-iolx49",
+      "kind": "variant",
+      "name": "Jazz/pop/rock - instrumental",
+      "programme": "n-7w4rwg",
+      "initials": "JI"
+    },
+    {
+      "id": "n-3sbwhy",
+      "kind": "variant",
+      "name": "Jazz/pop/rock - vokal",
+      "programme": "n-7w4rwg",
+      "initials": "JV"
+    },
+    {
+      "id": "n-fht049",
+      "kind": "variant",
+      "name": "Folkemusikkinstrumenter - alle unntatt folkesang/kveding",
+      "programme": "n-7w4rwg",
+      "initials": "FI"
+    },
+    {
+      "id": "n-qy9fcc",
+      "kind": "variant",
+      "name": "Folkesang/kveding",
+      "programme": "n-7w4rwg",
+      "initials": "FS"
+    },
+    {
+      "id": "n-9bax2d",
+      "kind": "variant",
+      "name": "Klassiske instrumenter - alle unntatt klaver og sang",
+      "programme": "n-v849d1",
+      "initials": "KI"
+    },
+    {
+      "id": "n-ysiysj",
+      "kind": "variant",
+      "name": "Klassiske instrumenter - klaver",
+      "programme": "n-v849d1",
+      "initials": "KK"
+    },
+    {
+      "id": "n-m43s9n",
+      "kind": "variant",
+      "name": "Klassisk sang",
+      "programme": "n-v849d1",
+      "initials": "KS"
     }
   ]
 }

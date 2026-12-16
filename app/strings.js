@@ -68,6 +68,7 @@ const en = {
   'error.coursePartLine': ({ id }) =>
     `Line "${id}" starts or ends at a Course part: Course parts are outside the tree and have no Line.`,
   'error.invalidCode': ({ id }) => `Node "${id}" has a code: only a Course has one, and it is text.`,
+  'error.invalidInitials': ({ id }) => `Node "${id}" has initials: only a Variant has them, and they are one or two characters.`,
   'error.invalid.placed_in': ({ id }) => `Placed in "${id}" must go from a Course to a Variant or a Programme.`,
   'error.duplicate.placed_in': ({ id, from, to }) =>
     `Placed in "${id}" repeats a Placed in from "${from}" to "${to}": a Course is Placed in each Variant or Programme once.`,
@@ -122,6 +123,8 @@ const en = {
   'field.unitType': 'Unit type',
   'field.code': 'Code',
   'field.code.hint': 'The Course code in the catalogue, e.g. UTHO11. Shown on the Node.',
+  'field.initials': 'Initials',
+  'field.initials.hint': "Two letters on the Variant's circle in its Programme, e.g. SL. Empty: the first two letters of its name.",
   'field.text': 'Text',
   'field.url': 'Link',
 
@@ -225,7 +228,6 @@ const en = {
   'function.member': 'member',
   'canvas.stakeholders': 'Stakeholders',
   'canvas.programmes': 'Programmes',
-  'canvas.rows.variant': 'Variants',
   'canvas.rows.course': 'Courses',
   'canvas.rows.course_part': 'Course parts',
   'canvas.relationshipTypes': 'Relationships shown',

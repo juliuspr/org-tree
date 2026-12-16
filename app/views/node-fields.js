@@ -114,10 +114,10 @@ export function fteField(actions) {
   };
 }
 
-/** An optional one-line text field with a hint, e.g. a Course's code. */
-export function hintedTextField(name, actions) {
+/** An optional one-line text field with a hint, e.g. a Course's code; `attrs` go on the input (e.g. maxlength). */
+export function hintedTextField(name, actions, attrs = {}) {
   const note = hint(`field.${name}.hint`);
-  const input = h('input', { name, type: 'text', autocomplete: 'off', 'aria-describedby': note.id });
+  const input = h('input', { name, type: 'text', autocomplete: 'off', 'aria-describedby': note.id, ...attrs });
   input.addEventListener('change', () => actions.change({ [name]: input.value.trim() }));
   return {
     element: labelled(t(`field.${name}`), input, note),

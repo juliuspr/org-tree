@@ -42,5 +42,5 @@ export {
 export { isLeadershipGroup, LEADERSHIP_GROUP_TYPE, membersOf } from './groups.js';
 export { arrangeNodes, moveNodes, pinNode, pinNodes, unpinNode } from './positions.js';
 export * from './tables/index.js';
-export { isVariantAndOwnProgramme, programmeOf, variantsOf } from './variants.js';
+export { isVariantAndOwnProgramme, programmeOf, variantInitials, variantsOf } from './variants.js';
 export { groupProgrammes, isGroupAndOwnProgramme, isProgrammeOrGroup, pinEmptiedGroups, programmeGroupIds, programmeGroupTypes, programmesOf, responsibleFor } from './programme-groups.js';

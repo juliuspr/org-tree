@@ -7,6 +7,11 @@ export function variantsOf(scenario, programmeId) {
   return (scenario.nodes ?? []).filter((n) => n.kind === 'variant' && n.programme === programmeId);
 }
 
+/** The two letters on the Variant `variant`'s circle: its `initials`, or else the first two letters of its name, in capitals. */
+export function variantInitials(variant) {
+  return (variant.initials || String(variant.name ?? '').trim().slice(0, 2)).toUpperCase();
+}
+
 /** The Programme the Variant `variant` belongs to, or null if it names none of the Scenario's. */
 export function programmeOf(scenario, variant) {
   return (scenario.nodes ?? []).find((n) => n.kind === 'programme' && n.id === variant.programme) ?? null;

@@ -21,7 +21,7 @@ const KIND_FIELDS = {
   body: (actions) => [typeField('body', actions), typeDocumentField('body', actions)],
   programme: (actions) => [typeField('programme', actions), numberField('students', 1, actions)],
   unit: (actions) => [typeField('unit', actions)],
-  variant: (actions) => [programmeField(actions)],
+  variant: (actions) => [programmeField(actions), hintedTextField('initials', actions, { maxlength: 2 })],
   course: (actions) => [hintedTextField('code', actions)],
 };
 

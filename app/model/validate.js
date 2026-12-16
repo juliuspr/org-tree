@@ -152,6 +152,14 @@ function courseCodes({ nodes }, report) {
   }
 }
 
+/** Only a Variant has `initials`, and they are text of one or two characters. */
+function variantInitialsValid({ nodes }, report) {
+  for (const { id, kind, initials } of nodes) {
+    if (initials === undefined) continue;
+    if (kind !== 'variant' || typeof initials !== 'string' || [...initials].length > 2) report('invalid-initials', 'error.invalidInitials', { id });
+  }
+}
+
 function noLineCycles(scenario, report) {
   for (const nodes of findLineCycles(scenario)) {
     report('line-cycle', 'error.lineCycle', { nodes });
@@ -308,6 +316,7 @@ const RULES = [
   programmeGroupsExist,
   variantProgrammes,
   courseCodes,
+  variantInitialsValid,
   nodeTypesKnown,
   nodesHaveNames,
   nodeNumbers,

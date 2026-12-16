@@ -5,14 +5,16 @@
 // moves and pins them all, as one edit; dragging a Node outside the selection
 // selects just that Node first. Dragging a Programme group's frame moves
 // and pins its Programmes with it (see moveNodes); a Programme in a group can
-// still be dragged on its own. Dragging never creates Relationships.
+// still be dragged on its own. A Variant's circle sits in its Programme's box,
+// so dragging it drags the Programme (its `data-drag`). Dragging never
+// creates Relationships.
 //
 // Each change goes through the Scenario session, which shows it at once and
 // saves the Nodes file (conflicts and refusals are reported by the session).
 // Not wired in read-only mode.
 import { duplicateNode, moveNodes, programmesOf, unpinNode } from '../model/index.js';
 import { isReadOnly } from '../read-only.js';
-import { layoutScenario } from '../render/layout.js';
+import { layoutScenario, pinPoints } from '../render/layout.js';
 
 const DRAG_THRESHOLD = 4; // screen pixels before a press becomes a drag
 
@@ -41,8 +43,9 @@ export function enablePinning({
 
   function onPointerDown(event) {
     if (event.button !== 0) return;
-    const element = event.target.closest?.('.node, .group-frame');
-    if (!element) return;
+    const pressed = event.target.closest?.('.node, .group-frame');
+    if (!pressed) return;
+    const element = pressed.dataset.drag ? (layer.querySelector(`.node[data-id="${pressed.dataset.drag}"]`) ?? pressed) : pressed;
     // A press on a Node never pans the canvas (the viewport skips handled
     // presses); it still reaches the editor, so a click selects as before.
     event.preventDefault();
@@ -90,13 +93,13 @@ export function enablePinning({
 
   /**
    * The Nodes a drag of `id` moves, the selection or `id` alone, and where
-   * every Node is drawn now (moveNodes brings a group's Programmes along).
+   * every Node is pinned to be drawn where it is now (moveNodes brings a group's Programmes along).
    */
   function startMove(id) {
     const selected = selection();
     if (!selected.includes(id)) onGrab(id);
     const ids = selected.includes(id) ? selected : [id];
-    return { ids, from: Object.fromEntries(layoutScenario(session.scenario).positions) };
+    return { ids, from: Object.fromEntries(pinPoints(layoutScenario(session.scenario))) };
   }
 
   function onPointerUp(event) {

@@ -6,8 +6,8 @@ import { t } from '../strings.js';
 import { focusNode } from './focus.js';
 import { groupDecorations } from './groups.js';
 import { arrowCurve } from './geometry.js';
-import { boxSize, FRAME_TITLE, layoutScenario, NODE_HEIGHT, NODE_WIDTH } from './layout.js';
-import { RELATIONSHIP_TYPES, findPathway, neighboursOf, isGroupAndOwnProgramme, isShownRelationshipType, nodeType } from '../model/index.js';
+import { boxSize, FRAME_TITLE, layoutScenario, NODE_HEIGHT, NODE_WIDTH, VARIANT_SIZE } from './layout.js';
+import { RELATIONSHIP_TYPES, findPathway, neighboursOf, isGroupAndOwnProgramme, isShownRelationshipType, nodeType, variantInitials } from '../model/index.js';
 import { typeTagAttrs } from './type-tone.js';
 import { drawPathways } from './pathway.js';
 
@@ -38,8 +38,14 @@ export function renderScenario(layer, scenario, view = {}) {
   const selection = new Set(view.selection ?? (view.selected ? [view.selected] : []));
   const neighbours = (id) => [...neighboursOf(scenario, id)].join(' ');
   for (const [id, { x, y }] of layout.positions) {
-    if (byId.get(id).kind === 'programme_group') continue; // drawn as a frame
-    nodes.append(drawNode(scenario, byId.get(id), x, y, { selected: selection.has(id), group: groups.get(id), neighbours: neighbours(id) }));
+    const node = byId.get(id);
+    if (node.kind === 'programme_group') continue; // drawn as a frame
+    const options = { selected: selection.has(id), group: groups.get(id), neighbours: neighbours(id) };
+    nodes.append(
+      node.kind === 'variant'
+        ? drawVariant(node, x, y, options)
+        : drawNode(scenario, node, x, y, { ...options, height: boxSize(layout, id).height }),
+    );
   }
   const frames = drawFrames(layout.frames, byId, selection, neighbours);
 
@@ -207,10 +213,16 @@ function drawFrames(frames, byId, selection, neighbours) {
   return layer;
 }
 
-function drawNode(scenario, node, x, y, { selected = false, group, neighbours } = {}) {
+/**
+ * A Node box. A taller one (`height` above a Node's, a Programme with
+ * Variants) keeps its name, kind and type in a Node-sized header at the top,
+ * above a separator; its Variants are drawn in the part below (drawVariant).
+ */
+function drawNode(scenario, node, x, y, { selected = false, group, neighbours, height = H } = {}) {
   const kindLabel = t(`kind.${node.kind}`);
   const tag = nodeType(scenario, node);
   const title = tag ? `${kindLabel} (${tag}): ${node.name}` : `${kindLabel}: ${node.name}`;
+  const header = (height - H) / 2; // how far the header's centre is above the box's
   return s(
     'g',
     {
@@ -221,27 +233,55 @@ function drawNode(scenario, node, x, y, { selected = false, group, neighbours } 
       ...group?.attrs,
     },
     s('title', {}, [title, ...(group?.title ?? [])].join('\n')),
-    SHAPES[node.kind]?.() ?? SHAPES.role(),
-    s('text', { class: 'node-name', y: tag ? 6 : 0, 'dominant-baseline': 'middle' }, truncate(String(node.name ?? ''), 22)),
-    s('text', { class: 'node-kind', y: H / 2 - 9, 'dominant-baseline': 'middle' }, kindLabel),
-    tag && typeTag(tag, typeTagAttrs(scenario, node, 'node-type')),
-    ...(group?.badges ?? []),
-    node.position && pinMarker(),
+    (SHAPES[node.kind] ?? SHAPES.role)(height),
+    height > H && s('line', { class: 'shape-inner node-separator', x1: -W / 2, y1: H - height / 2, x2: W / 2, y2: H - height / 2 }),
+    s(
+      'g',
+      { transform: `translate(0,${-header})` },
+      s('text', { class: 'node-name', y: tag ? 6 : 0, 'dominant-baseline': 'middle' }, truncate(String(node.name ?? ''), 22)),
+      s('text', { class: 'node-kind', y: H / 2 - 9, 'dominant-baseline': 'middle' }, kindLabel),
+      tag && typeTag(tag, typeTagAttrs(scenario, node, 'node-type')),
+      ...(group?.badges ?? []),
+    ),
+    node.position && pinMarker(height),
   );
 }
 
-/** Marks a pinned Node (one with a stored position) at its bottom-right corner. */
-function pinMarker() {
+/**
+ * A Variant: a small circle with its initials, in the lower part of its
+ * Programme's box. Its name (`data-name`) shows on hover (chip-tooltip.js). Dragging it drags its Programme
+ * (`data-drag`, see views/pinning.js); clicking it selects the Variant.
+ */
+function drawVariant(node, x, y, { selected = false, group, neighbours } = {}) {
   return s(
     'g',
-    { class: 'pin-marker edit-only', transform: `translate(${W / 2 - 4},${H / 2 - 4})` },
+    {
+      class: `node node-variant variant-chip${selected ? ' selected' : ''}`,
+      transform: `translate(${x},${y})`,
+      'data-id': node.id,
+      'data-drag': node.programme,
+      'data-name': node.name,
+      'data-neighbours': neighbours,
+      ...group?.attrs,
+    },
+    s('title', {}, [node.name, ...(group?.title ?? [])].join('\n')),
+    s('circle', { class: 'shape', r: VARIANT_SIZE / 2 }),
+    s('text', { class: 'variant-initials', 'dominant-baseline': 'central' }, variantInitials(node)),
+  );
+}
+
+/** Marks a pinned Node (one with a stored position) at the bottom-right corner of its box, `height` tall. */
+function pinMarker(height = H) {
+  return s(
+    'g',
+    { class: 'pin-marker edit-only', transform: `translate(${W / 2 - 4},${height / 2 - 4})` },
     s('title', {}, t('pin.marker')),
     s('circle', { r: 8 }),
     s('circle', { class: 'pin-head', r: 3 }),
   );
 }
 
-// One distinct shape per Node kind, centred on 0,0.
+// One distinct shape per Node kind, centred on 0,0. A Programme's may be taller (`h`).
 const SHAPES = {
   role: () => s('rect', { class: 'shape', x: -W / 2, y: -H / 2, width: W, height: H, rx: 8 }),
   unit: () =>
@@ -261,25 +301,14 @@ const SHAPES = {
     return s('polygon', { class: 'shape', points: points.map((p) => p.join(',')).join(' ') });
   },
   // A folded corner, like a document: a Programme is something offered, not a group or position.
-  programme: () => {
+  programme: (h = H) => {
     const fold = 14;
-    const [l, r, top, bottom] = [-W / 2, W / 2, -H / 2, H / 2];
+    const [l, r, top, bottom] = [-W / 2, W / 2, -h / 2, h / 2];
     return s(
       'g',
       {},
       s('polygon', { class: 'shape', points: `${l},${top} ${r - fold},${top} ${r},${top + fold} ${r},${bottom} ${l},${bottom}` }),
       s('polyline', { class: 'shape-inner', points: `${r - fold},${top} ${r - fold},${top + fold} ${r},${top + fold}` }),
-    );
-  },
-  // A Programme's document folded at the other corner: one slice of a Programme.
-  variant: () => {
-    const fold = 14;
-    const [l, r, top, bottom] = [-W / 2, W / 2, -H / 2, H / 2];
-    return s(
-      'g',
-      {},
-      s('polygon', { class: 'shape', points: `${l + fold},${top} ${r},${top} ${r},${bottom} ${l},${bottom} ${l},${top + fold}` }),
-      s('polyline', { class: 'shape-inner', points: `${l + fold},${top} ${l + fold},${top + fold} ${l},${top + fold}` }),
     );
   },
   // A bound book: a spine down the left edge.

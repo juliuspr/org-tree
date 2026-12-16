@@ -144,10 +144,13 @@ A **Variant** (`"kind": "variant"`) is one set of Courses within a Programme for
 | Field       | Required | Meaning |
 | ----------- | -------- | ------- |
 | `programme` | yes      | The id of the Programme the Variant belongs to, in the same Scenario. A Variant belongs to exactly one Programme. Only a Variant has a `programme`. |
+| `initials`  | no       | One or two characters shown on the Variant's circle, e.g. `SL`. Without them the circle shows the first two letters of the name. Only a Variant has `initials`. |
 
 Like a Programme's `group`, `programme` is a field, not a Relationship: it is not drawn as an arrow. The Programme's name is shown as a tag on the Variant and after its name in lists, "Slagverk (BUKL)", so same-named Variants of different Programmes read apart. Deleting a Programme deletes its Variants too, with every Relationship from or to them; the page warns first and names them. A copy of a Variant (Option-drag) keeps its Programme.
 
-In the page, "+ Variant" asks which Programme the new Variant belongs to, offering the selected Programme (or the selected Variant's) first; with no Programme in the Scenario, add one first. A Variant's panel shows its Programme, which can be changed there, and lists the Courses Placed in it ("Has Course…"); a Programme's panel lists its Variants.
+On the canvas a Variant is not a box: it is a small circle with its initials in the lower part of its Programme's box, below a dashed separator; hover over it for its name. A Programme with Variants is taller than other Programmes to hold them, seven circles to a row, in file order, and its top lines up with the other Programmes in the band. Pinned, its `position` is the centre of its top part (where a Programme without Variants would be centred), and the box grows downwards from there. A Variant always sits in its Programme, so a `position` on a Variant is ignored; dragging a Variant's circle drags its Programme, and clicking it selects the Variant.
+
+In the page, "+ Variant" asks which Programme the new Variant belongs to, offering the selected Programme (or the selected Variant's) first; with no Programme in the Scenario, add one first. A Variant's panel shows its Programme, which can be changed there, and its initials, and lists the Courses Placed in it ("Has Course…"); a Programme's panel lists its Variants.
 
 A **Course** (`"kind": "course"`) is a course with its own code in the catalogue. Courses with the same name (e.g. "Hovedinstrument I" in two Variants) are separate Courses, told apart by their codes. It has:
 
@@ -157,7 +160,7 @@ A **Course** (`"kind": "course"`) is a course with its own code in the catalogue
 
 A **Course part** (`"kind": "course_part"`) is a named part of a Course's teaching, e.g. "Orkester" or "Forum og interpretasjon". It has only the common fields. One Course part is one Node however many Courses share it: each Course that contains it gets its own Part of (see Relationships), so the arrows fan out from it to every Course.
 
-Variants, Courses and Course parts are outside the tree: they have no Line, and no Node has a Line to them. Unpinned, they sit in rows below the Programme band: Variants in one row, ordered by where their Programme is drawn (so each Programme's Variants sit together, in file order); Courses in a row below that; Course parts in a row below that, Courses and Course parts in file order. Pinned ones stay where they are pinned, and can be dragged like any Node.
+Variants, Courses and Course parts are outside the tree: they have no Line, and no Node has a Line to them. Variants sit in their Programme (above). Unpinned Courses sit in a row below the Programme band, and Course parts in a row below that, each in file order. Pinned ones stay where they are pinned, and can be dragged like any Node.
 
 A **Stakeholder** has only the common fields.
 
@@ -336,6 +339,7 @@ The data is invalid, and is rejected or reported, if any of these fail:
 26. Only a Course has a `code`, and it is text.
 27. A Placed in goes from a Course to a Variant or a Programme, and there is at most one Placed in from the same Course to the same Variant or Programme.
 28. A Variant has a `programme`, and it is the id of a Programme in the same Scenario. Only a Variant has a `programme`.
+29. Only a Variant has `initials`, and they are text of at most two characters.
 
 A Node without a Line is drawn as a separate root of the tree; that is allowed.
 

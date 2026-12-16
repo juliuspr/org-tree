@@ -7,6 +7,7 @@
 import { h, s } from '../dom.js';
 import { validateScenario } from '../model/index.js';
 import { isReadOnly } from '../read-only.js';
+import { followChipTooltip } from '../render/chip-tooltip.js';
 import { followFocus } from '../render/focus.js';
 import { freeSpotNear } from '../render/layout.js';
 import { renderScenario } from '../render/renderer.js';
@@ -127,6 +128,7 @@ export function showCanvas({ session, container, toolbar: viewToolbar }) {
   draw(session.scenario);
   viewport.fit();
   const stopFocus = followFocus(svg, layer, selected);
+  const stopTooltip = followChipTooltip(svg, canvasWrap);
   return {
     onChange(scenario) {
       undoControls?.refresh();
@@ -141,6 +143,7 @@ export function showCanvas({ session, container, toolbar: viewToolbar }) {
     },
     destroy() {
       stopFocus();
+      stopTooltip();
       undoControls?.destroy();
       disablePinning();
       editor?.destroy();
