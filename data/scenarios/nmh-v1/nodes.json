@@ -2603,6 +2603,20 @@
       "name": "Kordirigering",
       "programme": "n-iyy88d",
       "initials": "KO"
+    },
+    {
+      "id": "n-mf7ycn",
+      "kind": "variant",
+      "name": "Improvisert musikk/jazz",
+      "programme": "n-0j2ln8",
+      "initials": "IJ"
+    },
+    {
+      "id": "n-74p0yl",
+      "kind": "variant",
+      "name": "Folkemusikk",
+      "programme": "n-0j2ln8",
+      "initials": "FO"
     }
   ]
 }
