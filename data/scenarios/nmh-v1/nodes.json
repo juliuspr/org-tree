@@ -431,8 +431,8 @@
       "name": "Pedagogiske emner",
       "bodyType": "Komité",
       "position": {
-        "x": -275,
-        "y": 1475
+        "x": -300,
+        "y": 1581
       }
     },
     {
@@ -441,8 +441,18 @@
       "name": "EXMUS",
       "bodyType": "Komité",
       "position": {
-        "x": -482,
-        "y": 1474
+        "x": -507,
+        "y": 1580
+      }
+    },
+    {
+      "id": "n-ad06x8",
+      "kind": "body",
+      "name": "Musikerhelse",
+      "bodyType": "Komité",
+      "position": {
+        "x": -507,
+        "y": 1655
       }
     },
     {
@@ -560,8 +570,8 @@
       "kind": "role",
       "name": "Utøving med musikkforskning",
       "position": {
-        "x": -3736,
-        "y": 1242
+        "x": -3726,
+        "y": 1225
       },
       "roleType": "Fagkontakt",
       "fte": 0.12
@@ -1438,8 +1448,8 @@
       "name": "Dirigering",
       "programmeType": "MA",
       "position": {
-        "x": -1588,
-        "y": 854
+        "x": -1587,
+        "y": 885
       },
       "group": "n-bcd9k8",
       "students": 5
@@ -1462,8 +1472,8 @@
       "name": "Dirigering og ensembleledelse",
       "programmeType": "VU",
       "position": {
-        "x": -1586,
-        "y": 957
+        "x": -1583,
+        "y": 993
       },
       "group": "n-bcd9k8",
       "students": 14
@@ -1748,8 +1758,8 @@
       "name": "Utøving med musikkforskning - solo/kammer",
       "programmeType": "MA",
       "position": {
-        "x": -2004,
-        "y": 1081
+        "x": -2003,
+        "y": 1112
       },
       "students": 7,
       "group": "n-z4mvsz"
@@ -1772,8 +1782,8 @@
       "name": "Akkompagnement og kammermusikk",
       "programmeType": "MA",
       "position": {
-        "x": -2003,
-        "y": 857
+        "x": -2002,
+        "y": 888
       },
       "students": 2,
       "group": "n-z4mvsz"
@@ -1784,8 +1794,8 @@
       "name": "Operarepetitør",
       "programmeType": "MA",
       "position": {
-        "x": -2003,
-        "y": 937
+        "x": -2002,
+        "y": 968
       },
       "students": 2,
       "group": "n-z4mvsz"
@@ -1808,8 +1818,8 @@
       "name": "ECMAster",
       "programmeType": "MA",
       "position": {
-        "x": -2004,
-        "y": 1011
+        "x": -2003,
+        "y": 1042
       },
       "group": "n-z4mvsz"
     },
@@ -1819,8 +1829,8 @@
       "name": "Artist Diploma",
       "programmeType": "Other",
       "position": {
-        "x": -2003,
-        "y": 1157
+        "x": -2002,
+        "y": 1188
       },
       "students": 4,
       "group": "n-z4mvsz"
