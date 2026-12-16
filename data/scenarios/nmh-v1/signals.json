@@ -11,17 +11,17 @@
           "hops": [
             {
               "from": "n-sq0ip6",
-              "to": "n-lq35rj",
+              "to": "n-xnnxlo",
               "channel": ""
             },
             {
-              "from": "n-lq35rj",
+              "from": "n-xnnxlo",
               "to": "n-m94kt3",
               "channel": ""
             },
             {
               "from": "n-m94kt3",
-              "to": "n-06lr9d",
+              "to": "n-ydkczv",
               "channel": ""
             }
           ]
@@ -109,6 +109,46 @@
             {
               "from": "n-xnnxlo",
               "to": "n-5pfa5g",
+              "channel": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s-j0tnca",
+      "name": "Orkester: utvikling",
+      "pathways": [
+        {
+          "id": "p-7kv7ll",
+          "name": "as it is",
+          "outcome": "unknown",
+          "hops": [
+            {
+              "from": "n-xnnxlo",
+              "to": "n-8uk9gc",
+              "channel": ""
+            },
+            {
+              "from": "n-8uk9gc",
+              "to": "n-06lr9d",
+              "channel": ""
+            }
+          ]
+        },
+        {
+          "id": "p-yjvbiv",
+          "name": "as is - Björn",
+          "outcome": "unknown",
+          "hops": [
+            {
+              "from": "n-ydkczv",
+              "to": "n-5xaost",
+              "channel": ""
+            },
+            {
+              "from": "n-5xaost",
+              "to": "n-xnnxlo",
               "channel": ""
             }
           ]
