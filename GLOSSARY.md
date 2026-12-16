@@ -70,6 +70,14 @@ _Avoid_: Emne, module, subject
 A named part of a Course's teaching with its own content and organisation, e.g. "Orkester" or "Forum og interpretasjon". One Course part can belong to many Courses across Programmes.
 _Avoid_: Delemne, subcourse, component, section
 
+**Area**:
+A labelled, non-binding outline around a chosen set of Nodes, e.g. "Fagkontakter" or "Møteplasser om studier", with an optional description. Purely visual: not a Node, no Relationships, and no effect on the layout, the tables or Hops. A Node can be in several Areas; a Variant can't be in any.
+_Avoid_: Band, zone, group (alone)
+
+**Band**:
+A row the layout makes for one Node kind outside the tree: Stakeholders above it; Programmes, Courses and Course parts below. Unpinned Nodes of that kind sit in it; a pinned Node leaves it.
+_Avoid_: Area, row (alone)
+
 ## Relationships
 
 **Relationship**:
