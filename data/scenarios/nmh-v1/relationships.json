@@ -1455,6 +1455,18 @@
       "type": "responsible_for",
       "from": "n-epbblr",
       "to": "n-t8twlh"
+    },
+    {
+      "id": "r-7xwbrl",
+      "type": "line",
+      "from": "n-m7dbl6",
+      "to": "n-blynbp"
+    },
+    {
+      "id": "r-yzm4id",
+      "type": "membership",
+      "from": "n-m7dbl6",
+      "to": "n-w8jwdq"
     }
   ]
 }

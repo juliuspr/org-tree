@@ -24,7 +24,8 @@
     "Seksjonssjef",
     "Avdelingsdirektør",
     "Underviser",
-    "Senterleder"
+    "Senterleder",
+    "Programkontakt"
   ],
   "programmeTypes": [
     "BA",
@@ -198,8 +199,8 @@
       "kind": "role",
       "name": "CERM",
       "position": {
-        "x": 395,
-        "y": 765
+        "x": 294,
+        "y": 767
       },
       "roleType": "Senterleder",
       "fte": 0.4
@@ -209,8 +210,8 @@
       "kind": "role",
       "name": "CREMAH",
       "position": {
-        "x": 589,
-        "y": 765
+        "x": 502,
+        "y": 767
       },
       "roleType": "Senterleder",
       "fte": 0.4
@@ -220,7 +221,7 @@
       "kind": "role",
       "name": "NordART",
       "position": {
-        "x": 784,
+        "x": 692,
         "y": 765
       },
       "roleType": "Senterleder",
@@ -231,7 +232,7 @@
       "kind": "role",
       "name": "PU-senter?",
       "position": {
-        "x": 978,
+        "x": 881,
         "y": 765
       },
       "roleType": "Senterleder",
@@ -243,8 +244,8 @@
       "name": "Fagseksjonledere",
       "bodyType": "Ledergruppe",
       "position": {
-        "x": -632,
-        "y": -203
+        "x": -383,
+        "y": -657
       }
     },
     {
@@ -253,8 +254,8 @@
       "name": "Studieledere",
       "bodyType": "Ledergruppe",
       "position": {
-        "x": -1131,
-        "y": 398
+        "x": -1261,
+        "y": 337
       }
     },
     {
@@ -401,8 +402,8 @@
       "name": "Orkesterkomite",
       "bodyType": "Komité",
       "position": {
-        "x": -1943,
-        "y": 42
+        "x": -1746,
+        "y": -7
       }
     },
     {
@@ -411,8 +412,8 @@
       "name": "Kammermusikkomite",
       "bodyType": "Komité",
       "position": {
-        "x": -2130,
-        "y": 43
+        "x": -1933,
+        "y": -6
       }
     },
     {
@@ -421,8 +422,18 @@
       "name": "Tidligmusikk-komite",
       "bodyType": "Komité",
       "position": {
-        "x": -2313,
-        "y": 46
+        "x": -2115,
+        "y": -4
+      }
+    },
+    {
+      "id": "n-blynbp",
+      "kind": "body",
+      "name": "Samtidsmusikk-komite?",
+      "bodyType": "Komité",
+      "position": {
+        "x": -2308,
+        "y": -4
       }
     },
     {
@@ -460,8 +471,8 @@
       "kind": "role",
       "name": "Messing",
       "position": {
-        "x": -4346,
-        "y": 1115
+        "x": -1852,
+        "y": 1538
       },
       "roleType": "Fagkontakt",
       "fte": 0.06
@@ -471,8 +482,8 @@
       "kind": "role",
       "name": "Harpe",
       "position": {
-        "x": -4544,
-        "y": 1266
+        "x": -2050,
+        "y": 1689
       },
       "roleType": "Fagkontakt",
       "fte": 0
@@ -482,8 +493,8 @@
       "kind": "role",
       "name": "Strykere",
       "position": {
-        "x": -4147,
-        "y": 1114
+        "x": -1653,
+        "y": 1537
       },
       "roleType": "Fagkontakt",
       "fte": 0.06
@@ -493,8 +504,8 @@
       "kind": "role",
       "name": "Treblås",
       "position": {
-        "x": -4340,
-        "y": 1192
+        "x": -1846,
+        "y": 1615
       },
       "roleType": "Fagkontakt",
       "fte": 0.06
@@ -504,8 +515,8 @@
       "kind": "role",
       "name": "Slagverk",
       "position": {
-        "x": -4345,
-        "y": 1270
+        "x": -1851,
+        "y": 1693
       },
       "roleType": "Fagkontakt",
       "fte": 0.04
@@ -515,8 +526,8 @@
       "kind": "role",
       "name": "Gitar",
       "position": {
-        "x": -4546,
-        "y": 1113
+        "x": -2052,
+        "y": 1536
       },
       "roleType": "Fagkontakt",
       "fte": 0
@@ -526,8 +537,8 @@
       "kind": "role",
       "name": "Akkordeon",
       "position": {
-        "x": -4542,
-        "y": 1187
+        "x": -2048,
+        "y": 1610
       },
       "roleType": "Fagkontakt",
       "fte": 0
@@ -537,8 +548,8 @@
       "kind": "role",
       "name": "Klaver",
       "position": {
-        "x": -4148,
-        "y": 1190
+        "x": -1654,
+        "y": 1613
       },
       "roleType": "Fagkontakt",
       "fte": 0.04
@@ -548,8 +559,8 @@
       "kind": "role",
       "name": "Sang",
       "position": {
-        "x": -4149,
-        "y": 1266
+        "x": -1655,
+        "y": 1689
       },
       "roleType": "Fagkontakt",
       "fte": 0.04
@@ -559,10 +570,10 @@
       "kind": "role",
       "name": "PPU for utøvende med MP",
       "position": {
-        "x": -3727,
-        "y": 1137
+        "x": -3724,
+        "y": 1146
       },
-      "roleType": "Fagkontakt",
+      "roleType": "Programkontakt",
       "fte": 0.12
     },
     {
@@ -573,7 +584,7 @@
         "x": -3726,
         "y": 1225
       },
-      "roleType": "Fagkontakt",
+      "roleType": "Programkontakt",
       "fte": 0.12
     },
     {
@@ -835,8 +846,8 @@
       "name": "Klassisk",
       "bodyType": "Ledergruppe",
       "position": {
-        "x": -1978,
-        "y": 369
+        "x": -1946,
+        "y": 344
       }
     },
     {
@@ -845,8 +856,8 @@
       "name": "IJ/Folkemusikk/FRI-",
       "bodyType": "Ledergruppe",
       "position": {
-        "x": -2497,
-        "y": 371
+        "x": -2456,
+        "y": 333
       }
     },
     {
@@ -936,7 +947,7 @@
       "bodyType": "Faggruppe",
       "position": {
         "x": 882,
-        "y": 1095
+        "y": 1100
       }
     },
     {
@@ -1145,8 +1156,8 @@
       "kind": "role",
       "name": "Blåsere og slagverk",
       "position": {
-        "x": -1142,
-        "y": -818
+        "x": -893,
+        "y": -1272
       },
       "roleType": "Fagseksjonsleder"
     },
@@ -1155,8 +1166,8 @@
       "kind": "role",
       "name": "Strykere og harpe",
       "position": {
-        "x": -1141,
-        "y": -742
+        "x": -892,
+        "y": -1196
       },
       "roleType": "Fagseksjonsleder"
     },
@@ -1165,8 +1176,8 @@
       "kind": "role",
       "name": "Klaver, akkompagnement, akkordeon og gitar",
       "position": {
-        "x": -1141,
-        "y": -670
+        "x": -892,
+        "y": -1124
       },
       "roleType": "Fagseksjonsleder"
     },
@@ -1175,8 +1186,8 @@
       "kind": "role",
       "name": "Dirigering, sang og kirkemusikk",
       "position": {
-        "x": -1141,
-        "y": -597
+        "x": -892,
+        "y": -1051
       },
       "roleType": "Fagseksjonsleder"
     },
@@ -1185,8 +1196,8 @@
       "kind": "role",
       "name": "Musikkteori",
       "position": {
-        "x": -1139,
-        "y": -521
+        "x": -890,
+        "y": -975
       },
       "roleType": "Fagseksjonsleder"
     },
@@ -1195,8 +1206,8 @@
       "kind": "role",
       "name": "Musikkpedagogikk og musikkterapi",
       "position": {
-        "x": -1141,
-        "y": -445
+        "x": -892,
+        "y": -899
       },
       "roleType": "Fagseksjonsleder"
     },
@@ -1205,8 +1216,8 @@
       "kind": "role",
       "name": "Komposisjon og musikkteknologi",
       "position": {
-        "x": -1140,
-        "y": -367
+        "x": -891,
+        "y": -821
       },
       "roleType": "Fagseksjonsleder"
     },
@@ -1215,8 +1226,8 @@
       "kind": "role",
       "name": "IJ og folkemusikk",
       "position": {
-        "x": -1139,
-        "y": -288
+        "x": -890,
+        "y": -742
       },
       "roleType": "Fagseksjonsleder"
     },
@@ -1225,8 +1236,18 @@
       "kind": "role",
       "name": "Tidligmusikk-komite",
       "position": {
-        "x": -2312,
-        "y": 130
+        "x": -2115,
+        "y": 81
+      },
+      "roleType": "Komiteleder"
+    },
+    {
+      "id": "n-m7dbl6",
+      "kind": "role",
+      "name": "Samtidsmusikk-komite?",
+      "position": {
+        "x": -2301,
+        "y": 81
       },
       "roleType": "Komiteleder"
     },
@@ -1235,8 +1256,8 @@
       "kind": "role",
       "name": "Kammermusikk-komite",
       "position": {
-        "x": -2129,
-        "y": 130
+        "x": -1932,
+        "y": 81
       },
       "roleType": "Komiteleder"
     },
@@ -1245,8 +1266,8 @@
       "kind": "role",
       "name": "Orkester-komite",
       "position": {
-        "x": -1943,
-        "y": 128
+        "x": -1746,
+        "y": 79
       },
       "roleType": "Komiteleder"
     },
@@ -1523,8 +1544,8 @@
       "kind": "unit",
       "name": "Blåsere og slagverk",
       "position": {
-        "x": -1443,
-        "y": -819
+        "x": -1194,
+        "y": -1273
       },
       "unitType": "Fagseksjon"
     },
@@ -2119,8 +2140,8 @@
       "kind": "role",
       "name": "Undervisere treblås",
       "position": {
-        "x": -1660,
-        "y": -816
+        "x": -1411,
+        "y": -1270
       },
       "roleType": "Underviser",
       "headcount": 38
@@ -2130,8 +2151,8 @@
       "kind": "role",
       "name": "Undervisere messing",
       "position": {
-        "x": -1662,
-        "y": -890
+        "x": -1413,
+        "y": -1344
       },
       "roleType": "Underviser",
       "headcount": 38
@@ -2141,8 +2162,8 @@
       "kind": "role",
       "name": "Undervisere slagverk",
       "position": {
-        "x": -1663,
-        "y": -965
+        "x": -1414,
+        "y": -1419
       },
       "roleType": "Underviser",
       "headcount": 38
@@ -2152,8 +2173,8 @@
       "kind": "unit",
       "name": "Strykere og harpe",
       "position": {
-        "x": -1443,
-        "y": -742
+        "x": -1194,
+        "y": -1196
       },
       "unitType": "Fagseksjon"
     },
@@ -2162,8 +2183,8 @@
       "kind": "role",
       "name": "Undervisere Strykere og harpe",
       "position": {
-        "x": -1660,
-        "y": -739
+        "x": -1411,
+        "y": -1193
       },
       "roleType": "Underviser"
     },
@@ -2172,8 +2193,8 @@
       "kind": "unit",
       "name": "Klaver, akkompagnement, akkordeon og gitar",
       "position": {
-        "x": -1443,
-        "y": -670
+        "x": -1194,
+        "y": -1124
       },
       "unitType": "Fagseksjon"
     },
@@ -2182,8 +2203,8 @@
       "kind": "role",
       "name": "Undervisere Klaver, akkompagnement, akkordeon og gitar",
       "position": {
-        "x": -1660,
-        "y": -667
+        "x": -1411,
+        "y": -1121
       },
       "roleType": "Underviser"
     },
@@ -2192,8 +2213,8 @@
       "kind": "unit",
       "name": "Dirigering, sang og kirkemusikk",
       "position": {
-        "x": -1443,
-        "y": -597
+        "x": -1194,
+        "y": -1051
       },
       "unitType": "Fagseksjon"
     },
@@ -2202,8 +2223,8 @@
       "kind": "role",
       "name": "Undervisere Dirigering, sang og kirkemusikk",
       "position": {
-        "x": -1660,
-        "y": -594
+        "x": -1411,
+        "y": -1048
       },
       "roleType": "Underviser"
     },
@@ -2212,8 +2233,8 @@
       "kind": "unit",
       "name": "Musikkteori",
       "position": {
-        "x": -1443,
-        "y": -521
+        "x": -1194,
+        "y": -975
       },
       "unitType": "Fagseksjon"
     },
@@ -2222,8 +2243,8 @@
       "kind": "role",
       "name": "Undervisere Musikkteori",
       "position": {
-        "x": -1660,
-        "y": -518
+        "x": -1411,
+        "y": -972
       },
       "roleType": "Underviser"
     },
@@ -2232,8 +2253,8 @@
       "kind": "unit",
       "name": "Musikkpedagogikk og musikkterapi",
       "position": {
-        "x": -1443,
-        "y": -445
+        "x": -1194,
+        "y": -899
       },
       "unitType": "Fagseksjon"
     },
@@ -2242,8 +2263,8 @@
       "kind": "role",
       "name": "Undervisere Musikkpedagogikk og musikkterapi",
       "position": {
-        "x": -1660,
-        "y": -442
+        "x": -1411,
+        "y": -896
       },
       "roleType": "Underviser"
     },
@@ -2252,8 +2273,8 @@
       "kind": "unit",
       "name": "Komposisjon og musikkteknologi",
       "position": {
-        "x": -1443,
-        "y": -367
+        "x": -1194,
+        "y": -821
       },
       "unitType": "Fagseksjon"
     },
@@ -2262,8 +2283,8 @@
       "kind": "role",
       "name": "Undervisere komposisjon",
       "position": {
-        "x": -1660,
-        "y": -364
+        "x": -1411,
+        "y": -818
       },
       "roleType": "Underviser"
     },
@@ -2272,8 +2293,8 @@
       "kind": "role",
       "name": "Undervisere musikkteknologi",
       "position": {
-        "x": -1657,
-        "y": -292
+        "x": -1408,
+        "y": -746
       },
       "roleType": "Underviser"
     },
@@ -2282,8 +2303,8 @@
       "kind": "unit",
       "name": "IJ og folkemusikk",
       "position": {
-        "x": -1443,
-        "y": -288
+        "x": -1194,
+        "y": -742
       },
       "unitType": "Fagseksjon"
     },
@@ -2292,8 +2313,8 @@
       "kind": "role",
       "name": "Undervisere IJ",
       "position": {
-        "x": -1663,
-        "y": -194
+        "x": -1414,
+        "y": -648
       },
       "roleType": "Underviser"
     },
@@ -2302,8 +2323,8 @@
       "kind": "role",
       "name": "Undervisere folkemusikk",
       "position": {
-        "x": -1658,
-        "y": -113
+        "x": -1409,
+        "y": -567
       },
       "roleType": "Underviser"
     },
@@ -2391,8 +2412,8 @@
       "kind": "stakeholder",
       "name": "Studenter",
       "position": {
-        "x": -630,
-        "y": -894
+        "x": -381,
+        "y": -1348
       }
     },
     {
