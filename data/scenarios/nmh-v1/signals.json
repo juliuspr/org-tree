@@ -30,35 +30,6 @@
       "description": "Til tross for at det står i studieplanen. "
     },
     {
-      "id": "s-u1ydew",
-      "name": "Studieadministrasjon: utfordrende læringsmiljø i en instrumentklasse",
-      "pathways": [
-        {
-          "id": "p-s9ula5",
-          "name": "as it is",
-          "outcome": "unknown",
-          "hops": [
-            {
-              "from": "n-sq0ip6",
-              "to": "n-eulpqv",
-              "channel": ""
-            },
-            {
-              "from": "n-eulpqv",
-              "to": "n-xnnxlo",
-              "channel": ""
-            },
-            {
-              "from": "n-xnnxlo",
-              "to": "n-d42dkq",
-              "channel": ""
-            }
-          ]
-        }
-      ],
-      "description": "Studieadministrasjonen har fanget opp signaler om utfordringer i en studentgruppe"
-    },
-    {
       "id": "s-ei51cq",
       "name": "Eksamen: innhente vurderinger KONSTHO70",
       "pathways": [
