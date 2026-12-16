@@ -242,6 +242,7 @@ const en = {
   'canvas.relationshipTypesCount': ({ shown, total }) => `Relationships shown (${shown} of ${total})`,
   'canvas.showAll': 'Show all',
   'canvas.showNone': 'Show none',
+  'canvas.areas': 'Areas',
   'rel.heading': 'Relationships',
   'rel.lineTo': ({ name }) => `Under ${name}`,
   'rel.noLine': 'No Line: shown as a separate root.',

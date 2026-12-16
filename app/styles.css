@@ -448,6 +448,7 @@ dialog::backdrop { background: rgb(0 0 0 / 0.3); overflow: hidden; overscroll-be
 .area-label rect { fill: var(--area-tint); stroke: var(--area-ink); stroke-width: 1; }
 .area-label text { font-size: 11px; font-weight: 600; fill: var(--area-ink); }
 .area-label { cursor: default; }
+.area.dimmed { opacity: 0.3; } /* like an uninvolved Node, see app/render/focus.js */
 
 /* Programme groups (#23): a labelled frame behind the group's Programmes.
    Only the title strip and the edge take the pointer (an empty frame takes
@@ -470,10 +471,17 @@ dialog::backdrop { background: rgb(0 0 0 / 0.3); overflow: hidden; overscroll-be
 .side-panel .group-programmes { padding-left: 1.2rem; }
 .side-panel .group-programmes .rel-empty { list-style: none; margin-left: -1.2rem; }
 
-.relationship-toggles {
+/* The Relationships legend and, beside it, the Areas toggle (area-toggle.js). */
+.canvas-legend {
   position: absolute;
   left: 1rem;
   bottom: 1rem;
+  display: flex;
+  align-items: flex-end;
+  gap: 0.4rem;
+}
+.read-only .canvas-legend { bottom: 3.2rem; }
+.relationship-toggles, .area-toggle {
   margin: 0;
   padding: 0.4rem 0.7rem;
   background: var(--panel);
@@ -481,7 +489,8 @@ dialog::backdrop { background: rgb(0 0 0 / 0.3); overflow: hidden; overscroll-be
   border-radius: 6px;
   font-size: 0.85rem;
 }
-.read-only .relationship-toggles { bottom: 3.2rem; }
+.area-toggle { font-weight: 600; font-size: 0.8rem; color: var(--muted); cursor: pointer; }
+.canvas.hide-areas .areas { display: none; }
 .relationship-toggles summary { font-weight: 600; font-size: 0.8rem; color: var(--muted); cursor: pointer; }
 .relationship-toggles fieldset { margin: 0.4rem 0 0.1rem; padding: 0; border: none; }
 .relationship-toggles .toggle-all { display: flex; gap: 0.3rem; margin-bottom: 0.35rem; }

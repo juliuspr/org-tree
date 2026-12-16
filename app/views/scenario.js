@@ -16,6 +16,7 @@ import { t } from '../strings.js';
 import { showNotice, showProblems } from './messages.js';
 import { createNodeEditor } from './node-editor.js';
 import { createPresentation } from './presentation.js';
+import { areaToggle } from './area-toggle.js';
 import { relationshipToggles } from './relationship-toggles.js';
 import { createSignalEditor } from './signal-editor.js';
 import { enableMarquee } from './marquee.js';
@@ -45,7 +46,8 @@ export function showCanvas({ session, container, toolbar: viewToolbar }) {
     h('button', { type: 'button', onclick: () => viewport.zoomOut(), title: t('canvas.zoomOut'), 'aria-label': t('canvas.zoomOut') }, '−'),
     h('button', { type: 'button', onclick: () => viewport.fit() }, t('canvas.fit')),
   );
-  const canvasWrap = h('section', { class: 'canvas-wrap' }, svg, toolbar, messages, relationshipToggles(svg));
+  const legend = h('div', { class: 'canvas-legend' }, relationshipToggles(svg), areaToggle(svg));
+  const canvasWrap = h('section', { class: 'canvas-wrap' }, svg, toolbar, messages, legend);
   const workspace = h('div', { class: 'workspace' }, canvasWrap);
   container.append(workspace);
   const editTools = h('div', { class: 'edit-tools' });

@@ -9,9 +9,10 @@
 //   dom.textOf(root)
 //   dom.restore();
 //
-// Only what the tests need: attributes, children, listeners, `data-*`
+// Only what the tests need: attributes (`getAttribute`), children, listeners, `data-*`
 // (as `dataset`), `hidden` and `classList` (reflecting their attributes), `textContent`, `contains`,
-// `querySelectorAll` ('[data-cell]' or tag names such as 'input, textarea'),
+// `querySelectorAll` and `querySelector` (simple selectors such as 'input, textarea',
+// '.node[data-id="n-1"]' or '[data-members~="n-1"]'),
 // `focus`, `select` and `dispatchEvent`.
 
 class Text {
@@ -35,6 +36,10 @@ export class El {
     this.attrs[name] = value;
     if (name.startsWith('data-')) this.dataset[name.slice(5)] = value;
     if (name === 'value' || name === 'id') this[name] = value;
+  }
+
+  getAttribute(name) {
+    return name in this.attrs ? String(this.attrs[name]) : null;
   }
 
   /** Reflects the `hidden` attribute, as in a browser. */
@@ -128,14 +133,9 @@ export class El {
   }
 
   querySelectorAll(selector) {
-    const tags = selector.split(',').map((part) => part.trim());
-    const matches =
-      selector === '[data-cell]'
-        ? (el) => el.dataset.cell !== undefined
-        : tags.every((tag) => /^[a-z]+$/.test(tag))
-          ? (el) => tags.includes(el.tag)
-          : null;
-    if (!matches) throw new Error(`fake DOM: unsupported selector ${selector}`);
+    const parts = selector.split(',').map(simpleSelector);
+    if (parts.includes(null)) throw new Error(`fake DOM: unsupported selector ${selector}`);
+    const matches = (el) => parts.some((part) => part(el));
     const found = [];
     const walk = (el) => {
       for (const child of el.children) {
@@ -146,6 +146,10 @@ export class El {
     };
     walk(this);
     return found;
+  }
+
+  querySelector(selector) {
+    return this.querySelectorAll(selector)[0] ?? null;
   }
 
   focus() {
@@ -177,6 +181,28 @@ export class El {
     });
     return !prevented;
   }
+}
+
+/**
+ * A test for one simple selector: a tag, classes and attributes, in that
+ * order (`g`, `.node.selected`, `.node[data-id="n-1"]`, `[data-members~="n-1"]`,
+ * `[data-cell]`). Null for anything else (descendants, pseudo-classes).
+ */
+function simpleSelector(text) {
+  const match = /^([a-z]+)?((?:\.[\w-]+)*)((?:\[[\w-]+(?:~?="[^"]*")?\])*)$/.exec(text.trim());
+  if (!match || match[0] === '') return null;
+  const [, tag, classText, attrText] = match;
+  const classes = classText.split('.').filter(Boolean);
+  const attrs = [...attrText.matchAll(/\[([\w-]+)(?:(~?)="([^"]*)")?\]/g)].map(([, name, word, value]) => ({ name, word, value }));
+  return (el) =>
+    (!tag || el.tag === tag) &&
+    classes.every((name) => el.classList.contains(name)) &&
+    attrs.every(({ name, word, value }) => {
+      if (!(name in el.attrs)) return false;
+      if (value === undefined) return true;
+      const actual = String(el.attrs[name]);
+      return word ? actual.split(/\s+/).includes(value) : actual === value;
+    });
 }
 
 export function installFakeDom() {

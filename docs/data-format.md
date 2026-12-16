@@ -336,6 +336,8 @@ An **Area** is a labelled, tinted outline around a chosen set of Nodes, e.g. "Fa
 
 On the canvas an Area is drawn above the bands and behind the Programme group frames, Lines, arrows and Nodes. Its outline hugs its members: each member's box (a Programme with Variants at its full height, a Programme group as its frame) is padded by 14 units, half the gap between neighbours in a row, so the padding never covers a Node that is not a member. Members whose padded boxes touch or overlap make one island; members further apart make separate islands of the same Area. The label tab sits at the top left of the topmost island (the leftmost, if several are as high).
 
+The "Areas" toggle beside the "Relationships shown" toggles shows or hides every Area. It is on at first, and the choice is kept for the rest of the visit, like the Relationship toggles. While a Node is selected (or pointed at) or a Pathway is shown, Areas are dimmed like the Nodes that are not involved, except an Area containing that Node, which stays at full tint.
+
 Deleting a Node takes it out of every Area; an Area left without members is deleted too, and the question asked before deleting names it. A copy of a Node (Option-drag) is in no Area.
 
 ## Rules
