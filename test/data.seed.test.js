@@ -7,6 +7,12 @@ import { classifyHops } from '../app/model/index.js';
 
 const dataDir = new URL('../data/', import.meta.url);
 const readJson = async (path) => JSON.parse(await readFile(new URL(path, dataDir), 'utf8'));
+/** A Scenario file's content, or null if it is missing (a missing file counts as empty). */
+const readScenarioFile = (id, file) =>
+  readJson(`scenarios/${id}/${file}.json`).catch((error) => {
+    if (error.code === 'ENOENT') return null;
+    throw error;
+  });
 
 const { scenarios } = await readJson('scenarios.json');
 
@@ -17,7 +23,7 @@ test('the data folder has at least one Scenario', () => {
 for (const { id } of scenarios) {
   test(`Scenario "${id}" is valid`, async () => {
     const files = {};
-    for (const file of SCENARIO_FILES) files[file] = await readJson(`scenarios/${id}/${file}.json`);
+    for (const file of SCENARIO_FILES) files[file] = await readScenarioFile(`${id}`, file);
     assert.deepEqual(validateScenario(scenarioFromFiles(files)).map((e) => e.message), []);
   });
 }
@@ -42,7 +48,7 @@ test('the seed Scenario has an example of every Relationship type, a note and a 
 test('the seed Scenario has two Signals: "as it is" vs "as intended", an Off-structure Hop and a "lost" outcome', async () => {
   const id = scenarios[0].id;
   const files = {};
-  for (const file of SCENARIO_FILES) files[file] = await readJson(`scenarios/${id}/${file}.json`);
+  for (const file of SCENARIO_FILES) files[file] = await readScenarioFile(`${id}`, file);
   const scenario = scenarioFromFiles(files);
   assert.equal(scenario.signals.length, 2);
   assert.ok(scenario.signals.some((s) => s.frequency));
@@ -56,7 +62,7 @@ test('the seed Scenario has two Signals: "as it is" vs "as intended", an Off-str
 
 test('the seed Scenario has a Leadership group with a leader and other members', async () => {
   const files = {};
-  for (const file of SCENARIO_FILES) files[file] = await readJson(`scenarios/${scenarios[0].id}/${file}.json`);
+  for (const file of SCENARIO_FILES) files[file] = await readScenarioFile(`${scenarios[0].id}`, file);
   const scenario = scenarioFromFiles(files);
   const groups = scenario.nodes.filter(isLeadershipGroup);
   assert.ok(groups.length > 0);
@@ -67,7 +73,7 @@ test('the seed Scenario has a Leadership group with a leader and other members',
 
 test('NMH v1 has its Programme groups, their Programmes and Responsible for to the groups', async () => {
   const files = {};
-  for (const file of SCENARIO_FILES) files[file] = await readJson(`scenarios/nmh-v1/${file}.json`);
+  for (const file of SCENARIO_FILES) files[file] = await readScenarioFile(`nmh-v1`, file);
   const { nodes, relationships } = scenarioFromFiles(files);
   const byName = (name) => nodes.find((n) => n.kind === 'programme_group' && n.name === name);
   const programmesOf = (g) => nodes.filter((n) => n.kind === 'programme' && n.group === g.id).map((n) => n.programmeType).sort();
@@ -88,7 +94,7 @@ test('NMH v1 has its Programme groups, their Programmes and Responsible for to t
 
 test('NMH v1 carries programmeTypes and unitTypes, and the Blåsere og slagverk Unit is a Fagseksjon', async () => {
   const files = {};
-  for (const file of SCENARIO_FILES) files[file] = await readJson(`scenarios/nmh-v1/${file}.json`);
+  for (const file of SCENARIO_FILES) files[file] = await readScenarioFile(`nmh-v1`, file);
   const nodesFile = files.nodes;
   assert.deepEqual(nodesFile.programmeTypes, ['BA', 'MA', 'VU', 'Other', 'TUP']);
   assert.deepEqual(nodesFile.unitTypes, ['Seksjon', 'Fagseksjon']);

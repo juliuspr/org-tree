@@ -6,6 +6,7 @@ import { t } from '../strings.js';
 import { focusNode } from './focus.js';
 import { groupDecorations } from './groups.js';
 import { arrowCurve } from './geometry.js';
+import { drawAreas } from './areas.js';
 import { boxSize, FRAME_TITLE, layoutScenario, NODE_HEIGHT, NODE_WIDTH, VARIANT_SIZE } from './layout.js';
 import { RELATIONSHIP_TYPES, findPathway, neighboursOf, isGroupAndOwnProgramme, isShownRelationshipType, nodeType, variantInitials } from '../model/index.js';
 import { typeTagAttrs } from './type-tone.js';
@@ -64,6 +65,7 @@ export function renderScenario(layer, scenario, view = {}) {
       drawBand(layout.band, 'stakeholder-band', t('canvas.stakeholders')),
       drawBand(layout.programmeBand, 'programme-band', t('canvas.programmes')),
       ...layout.rows.map(({ kind, band }) => drawBand(band, `${kind.replaceAll('_', '-')}-band`, t(`canvas.rows.${kind}`))),
+      drawAreas(scenario, layout), // above the bands, behind the Programme group frames, Lines, arrows and Nodes
       frames,
       lines,
       overlays,

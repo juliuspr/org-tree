@@ -4,6 +4,7 @@ import { TYPE_LISTS, addTypeTo, typeListOf } from './type-lists.js';
 import { newId } from './ids.js';
 import { programmeGroupTypes, responsibleForCopies } from './programme-groups.js';
 import { pathwaysUsingNode, removeNodeFromPathways } from './signals.js';
+import { areasEmptiedBy, removeNodeFromAreas } from './areas.js';
 import { programmeOf, variantsOf } from './variants.js';
 
 /** Every id in use in a Scenario (Nodes, Relationships, Signals, Pathways). */
@@ -65,9 +66,9 @@ export function updateNode(scenario, id, changes) {
 
 /**
  * What removeNode takes with the Node `id`, for the question asked before deleting:
- * { variants, relationships, pathways }, the Variants removed with it (a Programme's own),
+ * { variants, relationships, pathways, areas }, the Variants removed with it (a Programme's own),
  * every Relationship from or to it or them, and every { signal, pathway } with a Hop at
- * it or them (each once).
+ * it or them (each once), and the Areas it leaves without members (which go too).
  */
 export function removalEffects(scenario, id) {
   const node = (scenario.nodes ?? []).find((n) => n.id === id);
@@ -78,12 +79,13 @@ export function removalEffects(scenario, id) {
   const pathways = [...ids]
     .flatMap((nodeId) => pathwaysUsingNode(scenario, nodeId))
     .filter(({ pathway }) => !seen.has(pathway.id) && seen.add(pathway.id));
-  return { variants, relationships, pathways };
+  return { variants, relationships, pathways, areas: areasEmptiedBy(scenario, ids) };
 }
 
 /**
  * Remove the Node `id` and every Relationship from or to it, and take it out
- * of every Pathway (which stays connected; see removeNodeFromPathways). The
+ * of every Pathway (which stays connected; see removeNodeFromPathways) and every Area
+ * (an Area left without members goes). The
  * Programmes of a removed Programme group are left ungrouped; with
  * `copyResponsibleFor`, each Responsible for to the Programme group is first copied onto
  * every Programme in it that does not already have one from the same Role or Body.
@@ -97,7 +99,7 @@ export function removeNode(scenario, id, { copyResponsibleFor = false, drawnAt }
   const relationships = scenario.relationships ?? [];
   const copies = copyResponsibleFor && node?.kind === 'programme_group' ? responsibleForCopies(scenario, id) : [];
   return {
-    ...removeNodeFromPathways(scenario, id),
+    ...removeNodeFromAreas(removeNodeFromPathways(scenario, id), id),
     nodes: scenario.nodes.filter((n) => n.id !== id).map((n) => (n.group === id ? ungrouped(pinnedWhereDrawn(n, drawnAt)) : n)),
     relationships: [...relationships.filter((r) => r.from !== id && r.to !== id), ...copies],
   };

@@ -10,10 +10,11 @@ let nextId = 0;
 
 /**
  * Ask whether to delete the Programme group `group`. `relationships` lists the
- * lines of text for its Relationships, `pathways` for the Pathways using it.
+ * lines of text for its Relationships, `pathways` for the Pathways using it, `areas`
+ * the labels of the Areas it leaves without members.
  * Resolves to { copyResponsibleFor } to delete, or null if cancelled.
  */
-export async function confirmDeleteProgrammeGroup(scenario, group, { relationships, pathways }) {
+export async function confirmDeleteProgrammeGroup(scenario, group, { relationships, pathways, areas = [] }) {
   const n = ++nextId;
   const programmes = programmesOf(scenario, group.id).length;
   const copyable = programmes > 0 && scenario.relationships.some((r) => r.type === 'responsible_for' && r.to === group.id);
@@ -30,6 +31,7 @@ export async function confirmDeleteProgrammeGroup(scenario, group, { relationshi
         ? [h('p', {}, t('programmeGroup.delete.relationships', { count: relationships.length })), h('ul', { class: 'group-delete-relationships' }, ...relationships.map((line) => h('li', {}, line)))]
         : []),
       ...(pathways.length > 0 ? [h('p', {}, t('edit.deleteUsedByPathways', { name: group.name, pathways }))] : []),
+      ...(areas.length > 0 ? [h('p', {}, t('edit.deleteEmptiesAreas', { name: group.name, areas }))] : []),
       ...(copyable ? [h('label', { for: `group-copy-${n}` }, copy, ' ', t('programmeGroup.delete.copy'))] : []),
       h(
         'div',

@@ -101,6 +101,14 @@ const en = {
   'error.invalidFunction': ({ id, function: fn }) =>
     `Relationship "${id}" has a function "${fn}"; only a Membership has one, and it must be leader, secretary, observer or member.`,
   'error.invalidNote': ({ id }) => `Relationship "${id}" has a note that is not text.`,
+  'error.unknownAreaMember': ({ id, member }) => `Area "${id}" lists "${member}" as a member, but there is no Node with that id.`,
+  'error.variantAreaMember': ({ id, member }) => `Area "${id}" lists the Variant "${member}" as a member; a Variant can't be in an Area.`,
+  'error.duplicateAreaMember': ({ id, member }) => `Area "${id}" lists "${member}" as a member more than once.`,
+  'error.emptyArea': ({ id }) => `Area "${id}" has no members; list the ids of its Nodes in "members".`,
+  'error.missingAreaLabel': ({ id }) => `Area "${id}" needs a label.`,
+  'error.invalidAreaDescription': ({ id }) => `Area "${id}" has a description that is not text.`,
+  'error.unknownAreaColour': ({ id, colour, colours }) =>
+    `Area "${id}" has the colour "${colour}"; it must be one of ${colours.join(', ')}.`,
 
   // Node fields
   'field.name': 'Name',
@@ -370,6 +378,10 @@ const en = {
   'pathways.hopRemove': 'Remove Hop',
   'pathways.delete': 'Delete Pathway',
   'pathways.confirmDelete': ({ name }) => `Delete the Pathway "${name}"?`,
+  'edit.deleteEmptiesAreas': ({ name, areas }) =>
+    areas.length === 1
+      ? `${name} is the only member of the Area "${areas[0]}", so the Area is deleted too.`
+      : `${name} is the only member of the Areas ${areas.map((a) => `"${a}"`).join(', ')}, so they are deleted too.`,
   'edit.deleteUsedByPathways': ({ name, pathways }) =>
     `${name} is used by ${pathways.length === 1 ? 'a Pathway' : `${pathways.length} Pathways`} (${pathways.join('; ')}). It will be taken out of ${pathways.length === 1 ? 'it' : 'them'}: the Hops before and after it are joined.`,
 

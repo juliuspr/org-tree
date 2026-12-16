@@ -80,7 +80,7 @@ export function showTables({ session, container, toolbar, params, drawnAt, compa
       if (!programme) return;
       const effects = removalEffects(session.scenario, id);
       const used = effects.pathways.map(({ signal, pathway }) => `${signal.name}: ${pathway.name}`);
-      if (!(await confirmDeleteProgramme(programme, effects.relationships.length, used, effects.variants.map((v) => v.name)))) return;
+      if (!(await confirmDeleteProgramme(programme, effects.relationships.length, used, effects.variants.map((v) => v.name), effects.areas.map((a) => a.label)))) return;
       const current = session.scenario;
       const next = deleteProgramme(current, id, { drawnAt: drawnAt?.(current) });
       if (next !== current) commit(next);

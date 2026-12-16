@@ -13,7 +13,8 @@ data/
     └── <scenario-id>/
         ├── nodes.json             Body types, Role types and Nodes
         ├── relationships.json     Relationships
-        └── signals.json           Signals and their Pathways
+        ├── signals.json           Signals and their Pathways
+        └── areas.json             Areas (optional)
 ```
 
 The server reads `data/` by default. Start it with `--data <folder>` (or `ORG_TREE_DATA=<folder>`) to use another folder.
@@ -307,11 +308,41 @@ In the page, the "Signals" button opens a panel listing the Signals. Choose a Si
 - **Moving a Hop up** visits its Node one place earlier (moving it down, one place later); the Hop's channel and note move with it.
 - **Deleting a Node** that a Pathway uses asks first, then takes the Node out of every Pathway the same way: the Hop arriving at it goes and the Hop leaving it starts from the Node before. When editing by hand, keep every Pathway connected and every Hop pointing at existing Nodes.
 
+## Areas: `areas.json`
+
+An **Area** is a labelled, tinted outline around a chosen set of Nodes, e.g. "Fagkontakter" or "Møteplasser om studier": a non-binding grouping, purely visual. It is not a Node: nothing points at it, and it has no effect on the layout, the Tables view, the Baseline comparison, Hops or Off-structure Hops (see `docs/adr/0007-areas-are-not-nodes.md`). The file is optional: a Scenario without it has no Areas.
+
+```json
+{
+  "areas": [
+    {
+      "id": "a-fagkontakter",
+      "label": "Fagkontakter",
+      "description": "Ikke forpliktende: who teachers can ask about their subject.",
+      "members": ["n-fagkontakt-blas", "n-fagkontakt-strykere"],
+      "colour": "green"
+    }
+  ]
+}
+```
+
+| Field         | Required | Meaning |
+| ------------- | -------- | ------- |
+| `id`          | yes      | Unique id (shared with Nodes, Relationships, Signals and Pathways), e.g. `a-fagkontakter`. |
+| `label`       | yes      | Shown on the Area's label tab. Not blank. |
+| `description` | no       | Free text, shown as the label tab's tooltip. |
+| `members`     | yes      | The ids of its Nodes, at least one. Any kind of Node except a Variant; a Node may be in several Areas. The order has no meaning. |
+| `colour`      | no       | One of `blue`, `green`, `amber`, `rose`, `violet`, `teal`. Without it, an Area takes the colours in that order by its place in the list (the seventh starts again at `blue`). |
+
+On the canvas an Area is drawn above the bands and behind the Programme group frames, Lines, arrows and Nodes. Its outline hugs its members: each member's box (a Programme with Variants at its full height, a Programme group as its frame) is padded by 14 units, half the gap between neighbours in a row, so the padding never covers a Node that is not a member. Members whose padded boxes touch or overlap make one island; members further apart make separate islands of the same Area. The label tab sits at the top left of the topmost island (the leftmost, if several are as high).
+
+Deleting a Node takes it out of every Area; an Area left without members is deleted too, and the question asked before deleting names it. A copy of a Node (Option-drag) is in no Area.
+
 ## Rules
 
 The data is invalid, and is rejected or reported, if any of these fail:
 
-1. Ids are unique within a Scenario (across Nodes, Relationships, Signals and Pathways).
+1. Ids are unique within a Scenario (across Nodes, Relationships, Signals, Pathways and Areas).
 2. Every Node `kind` is one of `role`, `unit`, `body`, `stakeholder`, `programme`, `programme_group`, `variant`, `course`, `course_part`.
 3. Every Relationship `type` is one of the fixed types above.
 4. Every `from` and `to`, in Relationships and Hops, is the id of a Node in the same Scenario.
@@ -322,7 +353,7 @@ The data is invalid, and is rejected or reported, if any of these fail:
 9. Every Node has a `name` that is not blank.
 10. A Role's `fte` is a number of 0 or more; its `headcount` and `teachers`, and a Programme's `students`, are whole numbers of 0 or more.
 11. Each entry of `roleTypeJobDescriptions` and `bodyTypeMandates` is an object whose `text` and `url`, if present, are strings, under a type in the Scenario's `roleTypes` or `bodyTypes`. A Role has no `jobDescription` and a Body no `mandate` of its own.
-12. Each file has the shape shown above: an object whose lists (`bodyTypes`, `roleTypes`, `programmeTypes`, `unitTypes`, `nodes`, `relationships`, `signals`) are lists, and `bodyTypeMandates` and `roleTypeJobDescriptions` are objects. A missing list counts as empty, except `programmeTypes` and `unitTypes`, which get their default lists when missing.
+12. Each file has the shape shown above: an object whose lists (`bodyTypes`, `roleTypes`, `programmeTypes`, `unitTypes`, `nodes`, `relationships`, `signals`, `areas`) are lists, and `bodyTypeMandates` and `roleTypeJobDescriptions` are objects. A missing list counts as empty, except `programmeTypes` and `unitTypes`, which get their default lists when missing.
 13. A Membership goes from a Role to a Body or a Unit.
 14. Only a Membership has a `function`, and it is one of `leader`, `secretary`, `observer`, `member`.
 15. A Relationship's `note`, if present, is text.
@@ -340,6 +371,11 @@ The data is invalid, and is rejected or reported, if any of these fail:
 27. A Placed in goes from a Course to a Variant or a Programme, and there is at most one Placed in from the same Course to the same Variant or Programme.
 28. A Variant has a `programme`, and it is the id of a Programme in the same Scenario. Only a Variant has a `programme`.
 29. Only a Variant has `initials`, and they are text of at most two characters.
+30. Every Area `members` entry is the id of a Node in the same Scenario, and not of a Variant.
+31. A Node is listed at most once in the same Area's `members`.
+32. An Area has at least one member.
+33. An Area has a `label` that is not blank; its `description`, if present, is text.
+34. An Area's `colour`, if present, is one of `blue`, `green`, `amber`, `rose`, `violet`, `teal` (`AREA_COLOURS` in `app/model/constants.js`).
 
 A Node without a Line is drawn as a separate root of the tree; that is allowed.
 
@@ -351,24 +387,24 @@ The page also works on a generic static file server, with no Org Tree server run
 
 The picker manages Scenarios through the server; doing the same by hand means editing `scenarios.json` and the Scenario folders to match.
 
-- **New Scenario.** Its id is a readable slug of its name (`Forslag A` → `forslag-a`, with `æ ø å` written `ae o a`), with `-2`, `-3`… added if the id is taken. Its folder gets all three files, empty except for the default Body types `Styre`, `Ledergruppe`, `Utvalg`, `Komité`, `Fagråd`. It is added at the end of the index.
+- **New Scenario.** Its id is a readable slug of its name (`Forslag A` → `forslag-a`, with `æ ø å` written `ae o a`), with `-2`, `-3`… added if the id is taken. Its folder gets all four files, empty except for the default Body types `Styre`, `Ledergruppe`, `Utvalg`, `Komité`, `Fagråd`. It is added at the end of the index.
 - **Duplicate.** The new Scenario's files are a copy of the original's with every id kept, so the two can be compared Node by Node. It gets its own id from its name and is added at the end of the index; the two are independent from then on.
 - **Rename.** Only `name` and `description` in the index change. The id, and so the folder name, stays.
 - **Delete.** The entry is removed from the index and the Scenario's folder is deleted.
 
 ## Saving: how the server writes a Scenario file
 
-The page saves every edit at once by sending the whole changed file to the server (`PUT /api/scenarios/<id>/files/<nodes|relationships|signals>` with `{ "version": "<token>", "content": { ... } }`). The server:
+The page saves every edit at once by sending the whole changed file to the server (`PUT /api/scenarios/<id>/files/<nodes|relationships|signals|areas>` with `{ "version": "<token>", "content": { ... } }`). The server:
 
 1. **Checks the version token.** Reading a Scenario gives each file a `version`: a hash of the file's bytes, so any edit on disk, including Claude's, changes it. A write must name the version it was based on (`null` for a file that does not exist yet). If the file changed since, the write is refused as a conflict (HTTP 409) with the file as it is now, and the page reloads and says so. Nothing is overwritten.
 2. **Validates the whole Scenario** as it would be after the write, with the rules above. If any rule fails, the write is refused (HTTP 422) with the readable messages, which the page shows, and nothing is written.
 3. **Writes the file** in one step (written to a temporary file, then renamed) as JSON indented by two spaces, and answers with the new version.
 
-Deleting a Node changes up to three files: the page first writes `relationships.json` without the Node's Relationships and `signals.json` with the Node taken out of its Pathways, then `nodes.json` without the Node, so the data on disk is valid after each write. When editing by hand, make the same change in all of them.
+Deleting a Node changes up to four files: the page first writes `relationships.json` without the Node's Relationships, `signals.json` with the Node taken out of its Pathways and `areas.json` with the Node taken out of its Areas (an Area left without members is removed), then `nodes.json` without the Node, so the data on disk is valid after each write. When editing by hand, make the same change in all of them.
 
 ## Live updates and editing by hand
 
-The server watches the data folder. When a file changes, whoever changed it (Claude, an editor, `git checkout`), it announces the change on an event stream (`GET /api/events`, server-sent events): `event: change` with `{ "scenario": "<id>", "file": "<nodes|relationships|signals>", "version": "<token>" }` (`version` is `null` if the file was deleted), or `{ "index": true }` when `scenarios.json` changed. A new connection first gets `event: ready`. An open page reloads the Scenario when a file's version differs from the one it holds, keeping its view position and selected Node, so edits made by hand appear within a moment.
+The server watches the data folder. When a file changes, whoever changed it (Claude, an editor, `git checkout`), it announces the change on an event stream (`GET /api/events`, server-sent events): `event: change` with `{ "scenario": "<id>", "file": "<nodes|relationships|signals|areas>", "version": "<token>" }` (`version` is `null` if the file was deleted), or `{ "index": true }` when `scenarios.json` changed. A new connection first gets `event: ready`. An open page reloads the Scenario when a file's version differs from the one it holds, keeping its view position and selected Node, so edits made by hand appear within a moment.
 
 If a hand edit leaves the data broken, the page still shows the Scenario as far as it can and lists the problems in readable form:
 

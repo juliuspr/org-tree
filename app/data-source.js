@@ -65,7 +65,7 @@ export function createStaticSource(dataUrl, fetchFn = globalThis.fetch) {
     },
 
     /**
-     * { id, name, description, files: { nodes|relationships|signals: { version, content } } }
+     * { id, name, description, files: { nodes|relationships|signals|areas: { version, content } } }
      * with every version null. A missing file has content null.
      */
     async readScenario(id) {

@@ -5,7 +5,7 @@ import { TYPE_LISTS } from './type-lists.js';
 /** A new, empty Scenario: the default type lists, and no Nodes, Relationships or Signals yet. */
 export function emptyScenario() {
   const lists = Object.fromEntries(Object.values(TYPE_LISTS).map(({ listField, defaults }) => [listField, [...defaults]]));
-  return { ...lists, nodes: [], relationships: [], signals: [] };
+  return { ...lists, nodes: [], relationships: [], signals: [], areas: [] };
 }
 
 /**

@@ -8,6 +8,7 @@ const LISTS = {
   nodes: { ...Object.fromEntries(TYPE_LIST_FIELDS.map((field) => [field, 'string'])), nodes: 'object' },
   relationships: { relationships: 'object' },
   signals: { signals: 'object' },
+  areas: { areas: 'object' },
 };
 
 /**

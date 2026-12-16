@@ -50,7 +50,13 @@ export const COURSE_RELATIONSHIP_ENDS = Object.freeze({
 export const MEMBERSHIP_FUNCTIONS = Object.freeze(['leader', 'secretary', 'observer', 'member']);
 
 /** The files that make up one Scenario folder, by name. */
-export const SCENARIO_FILES = Object.freeze(['nodes', 'relationships', 'signals']);
+export const SCENARIO_FILES = Object.freeze(['nodes', 'relationships', 'signals', 'areas']);
+
+/**
+ * The names of the Area tints, in the order an Area without a colour takes
+ * them (by its index in the Scenario's list). The tints themselves are in the styles.
+ */
+export const AREA_COLOURS = Object.freeze(['blue', 'green', 'amber', 'rose', 'violet', 'teal']);
 
 /** Where a Pathway ends up. */
 export const PATHWAY_OUTCOMES = Object.freeze(['decided', 'archived', 'lost', 'unknown']);

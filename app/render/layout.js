@@ -10,7 +10,7 @@ import { ROWS_BELOW_PROGRAMMES, buildLineTree, isOutsideTree } from '../model/in
 
 export const NODE_WIDTH = 168;
 export const NODE_HEIGHT = 60;
-const GAP_X = 28;
+export const GAP_X = 28; // between neighbours in a row or band
 const GAP_Y = 64;
 
 const BAND_GAP = 56; // between a band and the tree

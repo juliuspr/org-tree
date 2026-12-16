@@ -151,5 +151,6 @@ test('filesFromScenario splits a Scenario into its file contents and back', () =
   });
   assert.deepEqual(files.relationships, { relationships: base().relationships });
   assert.deepEqual(files.signals, { signals: [] });
-  assert.deepEqual(scenarioFromFiles(files), base());
+  assert.deepEqual(files.areas, { areas: [] });
+  assert.deepEqual(scenarioFromFiles(files), { ...base(), areas: [] });
 });

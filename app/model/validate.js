@@ -4,6 +4,7 @@ import { TYPE_LISTS, typeDocumentsFrom, typeListOf, typeListsFrom } from './type
 import { findLineCycles } from './tree.js';
 import { programmeGroupIds } from './programme-groups.js';
 import { SIGNAL_RULES, listOf } from './validate-signals.js';
+import { AREA_RULES } from './validate-areas.js';
 
 /**
  * Validate a Scenario. Returns a list of errors; an empty list means valid.
@@ -26,14 +27,16 @@ function normalise(scenario) {
     nodes: scenario?.nodes ?? [],
     relationships: scenario?.relationships ?? [],
     signals: scenario?.signals ?? [],
+    areas: scenario?.areas ?? [],
   };
 }
 
-function allIds({ nodes, relationships, signals }) {
+function allIds({ nodes, relationships, signals, areas }) {
   return [
     ...nodes.map((n) => n.id),
     ...relationships.map((r) => r.id),
     ...signals.flatMap((s) => [s.id, ...listOf(s.pathways).map((p) => p?.id)]),
+    ...areas.map((a) => a.id),
   ];
 }
 
@@ -327,5 +330,6 @@ const RULES = [
   courseRelationshipEnds,
   relationshipNotes,
   ...SIGNAL_RULES,
+  ...AREA_RULES,
   positionsAreValid,
 ];

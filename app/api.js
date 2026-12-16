@@ -26,7 +26,7 @@ export async function listScenarios() {
   return (await request('/api/scenarios')).scenarios;
 }
 
-/** { id, name, description, files: { nodes|relationships|signals: { version, content } } } */
+/** { id, name, description, files: { nodes|relationships|signals|areas: { version, content } } } */
 export function readScenario(id) {
   if (isReadOnly()) return files().readScenario(id);
   return request(`/api/scenarios/${encodeURIComponent(id)}`);

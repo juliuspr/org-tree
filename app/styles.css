@@ -416,6 +416,39 @@ dialog::backdrop { background: rgb(0 0 0 / 0.3); overflow: hidden; overscroll-be
 .course-part-band rect { fill: var(--course-part); fill-opacity: 0.45; stroke: var(--course-part-stroke); stroke-opacity: 0.4; stroke-dasharray: 6 4; }
 .course-part-band text { font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; fill: var(--course-part-stroke); }
 
+/* Areas (#58): a translucent outline in a soft tint around chosen Nodes,
+   above the bands and behind everything else. The tints are named in
+   AREA_COLOURS (app/model/constants.js). Each island is made translucent as a
+   whole: its fill covers its edges inside it, so only the outline shows and
+   overlapping boxes don't darken. Only the label tab takes the pointer (for
+   its tooltip). */
+:root {
+  --area-blue: light-dark(#bcd3ee, #34567d);
+  --area-blue-ink: light-dark(#2f5d8a, #c9dcf2);
+  --area-green: light-dark(#c4e1bd, #3a6634);
+  --area-green-ink: light-dark(#3d7a3a, #cde8c6);
+  --area-amber: light-dark(#f2d9a6, #7a5a1c);
+  --area-amber-ink: light-dark(#8a5a12, #f3dfb4);
+  --area-rose: light-dark(#f0c6d0, #7a3447);
+  --area-rose-ink: light-dark(#9a3b55, #f4d0d9);
+  --area-violet: light-dark(#d9cbee, #553f7a);
+  --area-violet-ink: light-dark(#6d4a8a, #e0d5f2);
+  --area-teal: light-dark(#bfe3e3, #2b6668);
+  --area-teal-ink: light-dark(#23707e, #c7ebeb);
+}
+.area-blue { --area-tint: var(--area-blue); --area-ink: var(--area-blue-ink); }
+.area-green { --area-tint: var(--area-green); --area-ink: var(--area-green-ink); }
+.area-amber { --area-tint: var(--area-amber); --area-ink: var(--area-amber-ink); }
+.area-rose { --area-tint: var(--area-rose); --area-ink: var(--area-rose-ink); }
+.area-violet { --area-tint: var(--area-violet); --area-ink: var(--area-violet-ink); }
+.area-teal { --area-tint: var(--area-teal); --area-ink: var(--area-teal-ink); }
+.area-island { opacity: 0.55; pointer-events: none; }
+.area-edge rect { fill: none; stroke: var(--area-ink); stroke-width: 3; }
+.area-fill rect { fill: var(--area-tint); stroke: none; }
+.area-label rect { fill: var(--area-tint); stroke: var(--area-ink); stroke-width: 1; }
+.area-label text { font-size: 11px; font-weight: 600; fill: var(--area-ink); }
+.area-label { cursor: default; }
+
 /* Programme groups (#23): a labelled frame behind the group's Programmes.
    Only the title strip and the edge take the pointer (an empty frame takes
    it all over), so the canvas still pans inside a frame. */

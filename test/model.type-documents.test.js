@@ -106,7 +106,7 @@ test('the maps are stored in the nodes file, next to the type lists, and only wh
   const files = filesFromScenario(base());
   assert.deepEqual(files.nodes.roleTypeJobDescriptions, { Fagkontakt: { text: 'Contact for teachers' } });
   assert.deepEqual(files.nodes.bodyTypeMandates, { Styre: { url: 'https://example.org/mandat.pdf' } });
-  assert.deepEqual(scenarioFromFiles(files), base());
+  assert.deepEqual(scenarioFromFiles(files), { ...base(), areas: [] });
 
   const plain = { ...base(), roleTypeJobDescriptions: undefined, bodyTypeMandates: undefined };
   assert.equal('roleTypeJobDescriptions' in filesFromScenario(plain).nodes, false);

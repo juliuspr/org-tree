@@ -15,6 +15,7 @@ import { toggleInSelection } from '../selection.js';
 import { t } from '../strings.js';
 import { boxSize, layoutScenario, pinPoint, pinPoints } from '../render/layout.js';
 import { addMenu } from './add-menu.js';
+import { deleteQuestion } from './delete-question.js';
 import { commitKeepingFrames } from './empty-frames.js';
 import { createNodePanel } from './node-panel.js';
 import { confirmDeleteProgrammeGroup } from './programme-group-delete.js';
@@ -203,16 +204,14 @@ export function createNodeEditor({ session, svg, toolbarHost, panelHost, countHo
   async function remove(id) {
     const scenario = session.scenario;
     const node = scenario.nodes.find((n) => n.id === id);
-    // A Programme's Variants are deleted with it, and their Relationships and Pathway stops (#43).
-    const { variants: ownVariants, relationships: touching, pathways } = removalEffects(scenario, id);
-    const count = touching.length;
-    const used = pathways.map(({ signal, pathway }) => `${signal.name}: ${pathway.name}`);
     if (node.kind === 'programme_group') {
+      const { relationships: touching, pathways, areas } = removalEffects(scenario, id);
+      const used = pathways.map(({ signal, pathway }) => `${signal.name}: ${pathway.name}`);
       const name = (nodeId) => scenario.nodes.find((n) => n.id === nodeId)?.name ?? nodeId;
       const relationships = touching.map((r) =>
         t('programmeGroup.delete.relationship', { from: name(r.from), type: t(`relationship.${r.type}`), to: name(r.to) }),
       );
-      const answer = await confirmDeleteProgrammeGroup(scenario, node, { relationships, pathways: used });
+      const answer = await confirmDeleteProgrammeGroup(scenario, node, { relationships, pathways: used, areas: areas.map((a) => a.label) });
       if (!answer) return;
       // The Scenario may have changed under the open dialog (live reload): delete from the current one.
       const current = session.scenario;
@@ -221,12 +220,7 @@ export function createNodeEditor({ session, svg, toolbarHost, panelHost, countHo
       session.commit(removeNode(current, id, { ...answer, drawnAt: pinPoints(layoutScenario(current)) }));
       return;
     }
-    let question = t('edit.confirmDelete', { name: node.name, count });
-    if (ownVariants.length > 0) {
-      question += `\n\n${t('variant.deleteWithProgramme', { name: node.name, variants: ownVariants.map((v) => v.name) })}`;
-    }
-    if (used.length > 0) question += `\n\n${t('edit.deleteUsedByPathways', { name: node.name, pathways: used })}`;
-    if (!confirm(question)) return;
+    if (!confirm(deleteQuestion(scenario, id))) return;
     select(null);
     commitKeepingFrames(session, removeNode(scenario, id));
   }

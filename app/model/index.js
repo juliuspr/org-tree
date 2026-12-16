@@ -1,10 +1,10 @@
 // The model module: pure domain rules shared by the server and the page.
 // No DOM, no filesystem. A Scenario here is the plain object
-// { bodyTypes, roleTypes, programmeTypes, nodes, relationships, signals } (see docs/data-format.md).
+// { bodyTypes, roleTypes, programmeTypes, nodes, relationships, signals, areas } (see docs/data-format.md).
 //
 // Each concern lives in its own file; this file is the public interface.
 
-export { COURSE_RELATIONSHIP_ENDS, MEMBERSHIP_FUNCTIONS, NODE_KINDS, OUTSIDE_TREE_KINDS, RELATIONSHIP_TYPES, ROWS_BELOW_PROGRAMMES, RESPONSIBLE_FROM_KINDS, RESPONSIBLE_TO_KINDS, SCENARIO_FILES, isOutsideTree, isShownRelationshipType } from './constants.js';
+export { AREA_COLOURS, COURSE_RELATIONSHIP_ENDS, MEMBERSHIP_FUNCTIONS, NODE_KINDS, OUTSIDE_TREE_KINDS, RELATIONSHIP_TYPES, ROWS_BELOW_PROGRAMMES, RESPONSIBLE_FROM_KINDS, RESPONSIBLE_TO_KINDS, SCENARIO_FILES, isOutsideTree, isShownRelationshipType } from './constants.js';
 export { cardOf } from './card.js';
 export { validateScenario } from './validate.js';
 export { buildLineTree, findLineCycles } from './tree.js';
