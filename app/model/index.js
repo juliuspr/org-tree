@@ -43,5 +43,5 @@ export { isLeadershipGroup, LEADERSHIP_GROUP_TYPE, membersOf } from './groups.js
 export { arrangeNodes, moveNodes, pinNode, pinNodes, unpinNode } from './positions.js';
 export * from './tables/index.js';
 export { isVariantAndOwnProgramme, programmeOf, variantInitials, variantsOf } from './variants.js';
-export { addArea, addAreaMember, areaColour, areasOf, membersOfArea, moveArea, removeArea, removeAreaMember, updateArea } from './areas.js';
+export { addArea, addAreaMember, areaById, areaColour, areasContaining, canBeInArea, membersOfArea, moveArea, removeArea, removeAreaMember, updateArea } from './areas.js';
 export { groupProgrammes, isGroupAndOwnProgramme, isProgrammeOrGroup, pinEmptiedGroups, programmeGroupIds, programmeGroupTypes, programmesOf, responsibleFor } from './programme-groups.js';

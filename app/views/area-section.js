@@ -1,7 +1,7 @@
 // The Areas section of a Node's side panel (#59): the Areas the Node is in,
 // in file order, each a button that opens that Area's panel.
 import { h } from '../dom.js';
-import { areasOf } from '../model/index.js';
+import { areasContaining } from '../model/index.js';
 import { t } from '../strings.js';
 
 /**
@@ -13,7 +13,7 @@ export function areaSection({ scenario, nodeId, open }) {
   const element = h('section', { class: 'node-areas-section' }, h('h3', {}, t('area.areas')), list);
 
   function update(current) {
-    const areas = areasOf(current, nodeId);
+    const areas = areasContaining(current, nodeId);
     list.replaceChildren(
       ...(areas.length > 0
         ? areas.map((area) =>

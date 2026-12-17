@@ -13,15 +13,24 @@ export function areaColour(area, index) {
   return AREA_COLOURS.includes(area?.colour) ? area.colour : AREA_COLOURS[index % AREA_COLOURS.length];
 }
 
+/** The Area `id`, or undefined. */
+export function areaById(scenario, id) {
+  return (scenario.areas ?? []).find((area) => area.id === id);
+}
+
 /** The Areas the Node `nodeId` is in, in file order. */
-export function areasOf(scenario, nodeId) {
+export function areasContaining(scenario, nodeId) {
   return (scenario.areas ?? []).filter((area) => membersOfArea(area).includes(nodeId));
 }
 
-/** Whether the Node `id` exists in `scenario` and can be in an Area (any kind but Variant). */
-function canJoin(scenario, id) {
-  const node = (scenario.nodes ?? []).find((n) => n.id === id);
+/** Whether `node` can be in an Area: any kind but Variant (it sits in its Programme's box). */
+export function canBeInArea(node) {
   return Boolean(node) && node.kind !== 'variant';
+}
+
+/** Whether the Node `id` exists in `scenario` and can be in an Area. */
+function canJoin(scenario, id) {
+  return canBeInArea((scenario.nodes ?? []).find((n) => n.id === id));
 }
 
 /**
@@ -74,7 +83,7 @@ export function addAreaMember(scenario, id, nodeId) {
 
 /** Take the Node `nodeId` out of the Area `id`; an Area left without members goes. */
 export function removeAreaMember(scenario, id, nodeId) {
-  const area = (scenario.areas ?? []).find((a) => a.id === id);
+  const area = areaById(scenario, id);
   const members = membersOfArea(area).filter((member) => member !== nodeId);
   if (area && members.length === 0) return removeArea(scenario, id);
   return editArea(scenario, id, (a) => ({ ...a, members }));
@@ -98,7 +107,7 @@ export function membersOfArea(area) {
  * moves once. An unknown Area changes nothing.
  */
 export function moveArea(scenario, id, offset, from) {
-  const area = (scenario.areas ?? []).find((a) => a.id === id);
+  const area = areaById(scenario, id);
   return area ? moveNodes(scenario, membersOfArea(area), offset, from) : scenario;
 }
 

@@ -14,7 +14,7 @@
 // Each change goes through the Scenario session, which shows it at once and
 // saves the Nodes file (conflicts and refusals are reported by the session).
 // Not wired in read-only mode.
-import { duplicateNode, membersOfArea, moveArea, moveNodes, programmesOf, unpinNode } from '../model/index.js';
+import { areaById, duplicateNode, membersOfArea, moveArea, moveNodes, programmesOf, unpinNode } from '../model/index.js';
 import { isReadOnly } from '../read-only.js';
 import { layoutScenario, pinPoints } from '../render/layout.js';
 
@@ -118,7 +118,7 @@ export function enablePinning({
     areaDrag.from ??= Object.fromEntries(pinPoints(layoutScenario(session.scenario)));
     areaDrag.offset = offset;
     preview(moveArea(session.scenario, areaDrag.area, offset, areaDrag.from));
-    const area = (session.scenario.areas ?? []).find((a) => a.id === areaDrag.area);
+    const area = areaById(session.scenario, areaDrag.area);
     for (const id of membersOfArea(area)) {
       for (const el of elementsMovedWith(id)) el.classList.add('dragging');
     }

@@ -1,7 +1,7 @@
 // Making and editing Areas (#59), through the model's public interface.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { addArea, addAreaMember, areasOf, removeArea, removeAreaMember, updateArea, validateScenario } from '../app/model/index.js';
+import { addArea, addAreaMember, areaById, areasContaining, canBeInArea, removeArea, removeAreaMember, updateArea, validateScenario } from '../app/model/index.js';
 
 const scenario = (areas) => ({
   nodes: [
@@ -72,12 +72,25 @@ test('removeArea removes the Area and leaves its members alone', () => {
   assert.deepEqual(next.nodes, before.nodes);
 });
 
-test('areasOf lists the Areas a Node is in, in file order', () => {
+test('areasContaining lists the Areas a Node is in, in file order', () => {
   const before = scenario([
     { id: 'x', label: 'X', members: ['a', 'b'] },
     { id: 'y', label: 'Y', members: ['b'] },
     { id: 'z', label: 'Z', members: ['b', 'a'] },
   ]);
-  assert.deepEqual(areasOf(before, 'a').map((area) => area.id), ['x', 'z']);
-  assert.deepEqual(areasOf(scenario(), 'a'), []);
+  assert.deepEqual(areasContaining(before, 'a').map((area) => area.id), ['x', 'z']);
+  assert.deepEqual(areasContaining(scenario(), 'a'), []);
+});
+
+test('areaById finds an Area by its id', () => {
+  const before = scenario([{ id: 'x', label: 'X', members: ['a'] }]);
+  assert.equal(areaById(before, 'x').label, 'X');
+  assert.equal(areaById(before, 'gone'), undefined);
+  assert.equal(areaById(scenario(), 'x'), undefined);
+});
+
+test('canBeInArea: any Node but a Variant', () => {
+  const nodes = scenario().nodes;
+  assert.deepEqual(nodes.filter(canBeInArea).map((n) => n.id), ['a', 'b', 'c', 'p']);
+  assert.equal(canBeInArea(undefined), false);
 });

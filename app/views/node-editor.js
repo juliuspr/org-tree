@@ -18,8 +18,10 @@ import {
   addArea,
   addAreaMember,
   addNode,
+  areaById,
   arrangeNodes,
   addNodeType,
+  canBeInArea,
   groupProgrammes,
   isProgrammeOrGroup,
   membersOfArea,
@@ -132,7 +134,7 @@ export function createNodeEditor({ session, svg, toolbarHost, panelHost, countHo
 
   /** The selected Nodes that can be in an Area (not Variants), if they are two or more. */
   function selectedForArea() {
-    const nodes = selection.map((id) => session.scenario.nodes.find((n) => n.id === id)).filter((n) => n && n.kind !== 'variant');
+    const nodes = selection.map((id) => session.scenario.nodes.find((n) => n.id === id)).filter(canBeInArea);
     return nodes.length >= 2 ? nodes : null;
   }
 
@@ -149,7 +151,7 @@ export function createNodeEditor({ session, svg, toolbarHost, panelHost, countHo
 
   /** Select the members of the Area `id` and open its panel. */
   function openArea(id) {
-    const area = (session.scenario.areas ?? []).find((a) => a.id === id);
+    const area = areaById(session.scenario, id);
     if (area) setSelection(membersOfArea(area), { area: id });
   }
 
@@ -252,7 +254,7 @@ export function createNodeEditor({ session, svg, toolbarHost, panelHost, countHo
         variants = variantSection({ session, nodeId: id });
         relationships.element.before(variants.element);
       }
-      if (node.kind !== 'variant') {
+      if (canBeInArea(node)) {
         areas = areaSection({ scenario: session.scenario, nodeId: id, open: openArea });
         relationships.element.before(areas.element);
       }
@@ -285,14 +287,14 @@ export function createNodeEditor({ session, svg, toolbarHost, panelHost, countHo
 
   /** "Add Node…": add the next Node clicked on the canvas (not a Variant, not a member) to the Area `id`. */
   function pickMember(id) {
-    const area = () => (session.scenario.areas ?? []).find((a) => a.id === id);
+    const area = () => areaById(session.scenario, id);
     picking?.stop();
     areaPanel.element.classList.add('is-picking');
     picking = pickNode(svg, {
       message: t('area.pickMember', { label: area()?.label ?? '' }),
       accept: (nodeId) => {
         const node = session.scenario.nodes.find((n) => n.id === nodeId);
-        return Boolean(node) && node.kind !== 'variant' && !membersOfArea(area()).includes(nodeId);
+        return canBeInArea(node) && !membersOfArea(area()).includes(nodeId);
       },
       onPick: (nodeId) => session.commit(addAreaMember(session.scenario, id, nodeId)),
       onEnd: () => {
@@ -360,7 +362,7 @@ export function createNodeEditor({ session, svg, toolbarHost, panelHost, countHo
     /** Bring the panel up to date with `scenario` (after a save, reload or undo of a refused edit). */
     refresh(scenario) {
       // Drop Nodes that no longer exist; an open Area's members stay the selection, and a gone Area closes.
-      const area = areaId && (scenario.areas ?? []).find((a) => a.id === areaId);
+      const area = areaId && areaById(scenario, areaId);
       if (area) setSelection(membersOfArea(area), { area: areaId });
       else setSelection(areaId ? [] : selection);
       areaPanel?.update(scenario);
