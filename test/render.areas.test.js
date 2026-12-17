@@ -1,6 +1,7 @@
 // drawAreas: the Area layer of the canvas. Each Area is drawn in its tint
-// (its own colour, or the palette's in turn), one shape per island, with a
-// label tab whose tooltip is the description.
+// (its own colour, or the palette's in turn) as one band-like shape: a box per
+// island and the corridors between them, with a label whose tooltip is the
+// description.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -37,10 +38,13 @@ test('each Area is drawn in its own colour, or else the next colour of the palet
   assert.ok(classesOf(groups[2]).includes(`area-${AREA_COLOURS[2]}`));
 });
 
-test('an Area is drawn as one shape per island', () => {
+test('an Area is drawn as one shape: a box per island, joined by corridors', () => {
   const layer = draw(scenario([{ id: 'a-1', label: 'Apart', members: ['p-1', 'p-3'] }, { id: 'a-2', label: 'Together', members: ['p-1', 'p-2'] }]));
-  const islands = (group) => dom.find(group, (el) => classesOf(el).includes('area-island'));
-  assert.deepEqual(areaGroups(layer).map((g) => islands(g).length), [2, 1]);
+  const shapes = (group) => dom.find(group, (el) => classesOf(el).includes('area-shape'));
+  assert.deepEqual(areaGroups(layer).map((g) => shapes(g).length), [1, 1]);
+  const [apart, together] = areaGroups(layer).map((g) => dom.find(g, (el) => classesOf(el).includes('area-fill'))[0].children.length);
+  assert.ok(apart > 2, 'two islands and a corridor');
+  assert.equal(together, 1);
 });
 
 test("the label tab shows the label, and the description as its tooltip", () => {

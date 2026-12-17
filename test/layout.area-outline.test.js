@@ -1,7 +1,8 @@
 // areaOutlines: the shape drawn for each Area, from the layout. Each member's
 // box is padded; members whose padded boxes touch or overlap make one island,
-// members far apart make several. The label sits at the top left of the
-// topmost island. Areas never move a Node.
+// drawn as one box around them all. Members far apart make several islands,
+// joined by corridors. The label sits at the top left of the topmost island.
+// Areas never move a Node.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { boxSize, layoutScenario } from './helpers/layout.js';
@@ -32,6 +33,19 @@ function overlaps(a, b) {
   return a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
 }
 
+/** The boxes of `rects` that touch, grouped: one group when they make one connected shape. */
+function connectedGroups(rects) {
+  const touching = (a, b) => a.x <= b.x + b.width && b.x <= a.x + a.width && a.y <= b.y + b.height && b.y <= a.y + a.height;
+  const groups = [];
+  for (const rect of rects) {
+    const joined = groups.filter((g) => g.some((other) => touching(rect, other)));
+    const merged = [rect, ...joined.flat()];
+    for (const g of joined) groups.splice(groups.indexOf(g), 1);
+    groups.push(merged);
+  }
+  return groups;
+}
+
 function outlines(s) {
   const layout = layoutScenario(s);
   return { layout, outlines: areaOutlines(layout, s.areas) };
@@ -47,7 +61,8 @@ test('an Area of one Node is one island: its box, padded, with the label at its 
   const box = padded(drawn(layout, 'n-rector'));
   assert.equal(outline.id, 'a-1');
   assert.equal(outline.islands.length, 1);
-  assert.deepEqual(outline.islands[0].boxes, [box]);
+  assert.deepEqual(outline.islands[0].box, box);
+  assert.deepEqual(outline.corridors, []);
   assert.deepEqual(outline.label, { x: box.x, y: box.y });
 });
 
@@ -65,15 +80,17 @@ test('neighbours in a band make one island', () => {
   assert.deepEqual(outline.islands[0].members, ['n-a', 'n-b']);
 });
 
-test("neighbours' boxes are joined across the seam between them, within both boxes", () => {
-  const s = scenario([programme('n-a'), programme('n-b')], [area(['n-a', 'n-b'])]);
-  const { outlines: [outline] } = outlines(s);
-  const [a, b] = outline.islands[0].boxes;
-  const [joint] = outline.islands[0].joints;
-  const seam = a.x + a.width;
-  assert.ok(joint.x < seam && seam < joint.x + joint.width);
-  assert.ok(joint.x >= a.x && joint.x + joint.width <= b.x + b.width);
-  assert.ok(joint.y >= Math.max(a.y, b.y) && joint.y + joint.height <= Math.min(a.y + a.height, b.y + b.height));
+test('an island is one box around all its members, even where they sit a little out of line', () => {
+  const role = (id, x, y) => ({ id, kind: 'role', name: id, position: { x, y } });
+  const s = scenario([role('n-a', 0, 0), role('n-b', 196, 6), role('n-c', 392, -4)], [area(['n-a', 'n-b', 'n-c'])]);
+  const { layout, outlines: [outline] } = outlines(s);
+  assert.equal(outline.islands.length, 1);
+  const boxes = ['n-a', 'n-b', 'n-c'].map((id) => padded(drawn(layout, id)));
+  const top = Math.min(...boxes.map((b) => b.y));
+  const bottom = Math.max(...boxes.map((b) => b.y + b.height));
+  const left = Math.min(...boxes.map((b) => b.x));
+  const right = Math.max(...boxes.map((b) => b.x + b.width));
+  assert.deepEqual(outline.islands[0].box, { x: left, y: top, width: right - left, height: bottom - top });
 });
 
 test('members with a non-member between them make separate islands, labelled on the leftmost', () => {
@@ -82,6 +99,20 @@ test('members with a non-member between them make separate islands, labelled on 
   assert.deepEqual(outline.islands.map((i) => i.members), [['n-a'], ['n-c']]);
   const left = padded(drawn(layout, 'n-a'));
   assert.deepEqual(outline.label, { x: left.x, y: left.y });
+});
+
+test('islands are joined by corridors into one shape, which go around a Node that is not a member', () => {
+  const s = scenario([programme('n-a'), programme('n-b'), programme('n-c')], [area(['n-a', 'n-c'])]);
+  const { layout, outlines: [outline] } = outlines(s);
+  assert.equal(connectedGroups([...outline.islands.map((i) => i.box), ...outline.corridors]).length, 1);
+  for (const corridor of outline.corridors) assert.ok(!overlaps(corridor, drawn(layout, 'n-b')));
+});
+
+test('members scattered over the tree make one connected shape', () => {
+  const layout = layoutScenario(every);
+  const [outline] = areaOutlines(layout, [area(['n-board', 'n-rector', 'n-unit-a', 'n-unit-b', 'n-students', 'p-5'])]);
+  assert.ok(outline.islands.length > 1);
+  assert.equal(connectedGroups([...outline.islands.map((i) => i.box), ...outline.corridors]).length, 1);
 });
 
 test('the label sits on the topmost island', () => {
@@ -99,7 +130,7 @@ test('a Programme with Variants is outlined at its full height, around its Varia
   const variants = ['v1', 'v2', 'v3', 'v4', 'v5', 'v6', 'v7', 'v8'].map((id) => ({ id, kind: 'variant', name: id, programme: 'n-a' }));
   const s = scenario([programme('n-a'), ...variants], [area(['n-a'])]);
   const { layout, outlines: [outline] } = outlines(s);
-  const [box] = outline.islands[0].boxes;
+  const { box } = outline.islands[0];
   for (const id of ['n-a', ...variants.map((v) => v.id)]) assert.ok(contains(box, drawn(layout, id)), id);
 });
 
@@ -109,7 +140,7 @@ test('a Programme group is outlined around its frame and its Programmes', () => 
     [area(['g'])],
   );
   const { layout, outlines: [outline] } = outlines(s);
-  const [box] = outline.islands[0].boxes;
+  const { box } = outline.islands[0];
   assert.deepEqual(box, padded(layout.frames.get('g')));
   for (const id of ['n-a', 'n-b']) assert.ok(contains(box, drawn(layout, id)), id);
 });
@@ -117,6 +148,7 @@ test('a Programme group is outlined around its frame and its Programmes', () => 
 test('an Area whose members are not drawn has no islands and no label', () => {
   const { outlines: [outline] } = outlines(scenario([], [area(['n-gone'])]));
   assert.deepEqual(outline.islands, []);
+  assert.deepEqual(outline.corridors, []);
   assert.equal(outline.label, null);
 });
 
@@ -162,7 +194,7 @@ test("no member's padded box covers a Node that is not a member, except what is 
   const ids = [...layout.positions.keys()];
   for (const member of ids.filter((id) => layout.kinds.get(id) !== 'variant')) {
     const [outline] = areaOutlines(layout, [area([member])]);
-    const [box] = outline.islands[0].boxes;
+    const { box } = outline.islands[0];
     for (const other of ids.filter((id) => id !== member)) {
       const [mine, theirs] = [drawn(layout, member), drawn(layout, other)];
       if (contains(mine, theirs) || contains(theirs, mine)) continue; // a frame and its Programmes, a Programme and its Variants

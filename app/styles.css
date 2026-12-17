@@ -442,11 +442,12 @@ dialog::backdrop { background: rgb(0 0 0 / 0.3); overflow: hidden; overscroll-be
 .area-rose { --area-tint: var(--area-rose); --area-ink: var(--area-rose-ink); }
 .area-violet { --area-tint: var(--area-violet); --area-ink: var(--area-violet-ink); }
 .area-teal { --area-tint: var(--area-teal); --area-ink: var(--area-teal-ink); }
-.area-island { opacity: 0.55; pointer-events: none; }
-.area-edge rect { fill: none; stroke: var(--area-ink); stroke-width: 3; }
+.area-shape { opacity: 0.5; pointer-events: none; }
+/* Twice a band's edge, as the fill over it hides its inner half. */
+.area-edge rect { fill: none; stroke: var(--area-ink); stroke-opacity: 0.8; stroke-width: 2; stroke-dasharray: 6 4; }
 .area-fill rect { fill: var(--area-tint); stroke: none; }
-.area-label rect { fill: var(--area-tint); stroke: var(--area-ink); stroke-width: 1; }
-.area-label text { font-size: 11px; font-weight: 600; fill: var(--area-ink); }
+.area-label rect { fill: transparent; }
+.area-label text { font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; fill: var(--area-ink); }
 .area-label { cursor: default; }
 .area.dimmed { opacity: 0.3; } /* like an uninvolved Node, see app/render/focus.js */
 

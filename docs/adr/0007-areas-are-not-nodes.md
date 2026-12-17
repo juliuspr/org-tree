@@ -11,5 +11,5 @@ We want to mark non-binding groupings on the canvas, such as the Fagkontakter, t
 ## Consequences
 
 - Nothing can point at an Area. If a grouping needs arrows, it should be a Body or another Node.
-- Areas never move Nodes; members far apart give an Area several islands.
+- Areas never move Nodes; members far apart give an Area several islands, joined by corridors so it still reads as one region.
 - Removing a Node removes it from every Area; an Area with no members is removed.
