@@ -3,7 +3,7 @@
 // and one label tab on its topmost island, whose tooltip is the description.
 // The renderer puts this layer above the bands and behind everything else.
 import { s } from '../dom.js';
-import { areaColour } from '../model/index.js';
+import { areaColour, membersOfArea } from '../model/index.js';
 import { AREA_PADDING, areaOutlines } from './area-outline.js';
 
 const TAB_HEIGHT = 18;
@@ -22,7 +22,7 @@ export function drawAreas(scenario, layout) {
 }
 
 function drawArea(area, colour, { islands, label }) {
-  const members = Array.isArray(area.members) ? area.members : [];
+  const members = membersOfArea(area);
   return s(
     'g',
     { class: `area area-${colour}`, 'data-area': area.id, 'data-members': members.join(' ') },

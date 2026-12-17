@@ -6,6 +6,7 @@
 // boxes touch or overlap make one island; members far apart make several.
 // The padding is half the gap between neighbours in a row, so neighbours'
 // boxes just touch, and a padded box never covers a Node that is not a member.
+import { membersOfArea } from '../model/index.js';
 import { boxSize, GAP_X } from './layout.js';
 
 export const AREA_PADDING = GAP_X / 2;
@@ -24,7 +25,7 @@ const TOUCHING = 0.5; // padded boxes this close count as touching (layout posit
  */
 export function areaOutlines(layout, areas = []) {
   return areas.map((area) => {
-    const members = (Array.isArray(area.members) ? area.members : []).filter((id) => layout.positions.has(id));
+    const members = membersOfArea(area).filter((id) => layout.positions.has(id));
     const boxes = new Map(members.map((id) => [id, paddedBox(layout, id)]));
     const islands = islandsOf(members, boxes);
     return { id: area.id, islands, label: labelAnchor([...boxes.values()]) };
