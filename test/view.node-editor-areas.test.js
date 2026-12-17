@@ -26,19 +26,23 @@ const start = (areas = []) => ({
 });
 
 let dom;
-let prompted;
 beforeEach(() => {
   dom = installFakeDom();
-  prompted = [];
-  globalThis.prompt = (question) => {
-    prompted.push(question);
-    return '  Fagkontakter ';
-  };
 });
 afterEach(() => {
   dom.restore();
-  delete globalThis.prompt;
 });
+
+/** The open text dialog (text-dialog.js), if any. */
+const textDialog = () => dom.find(document.body, (el) => el.tag === 'dialog' && el.open)[0];
+
+/** Answer the open text dialog with `text`, then let the editor go on. */
+async function answer(text) {
+  const dialog = textDialog();
+  dom.find(dialog, (el) => el.tag === 'input')[0].value = text;
+  dialog.close('ok');
+  await new Promise(setImmediate);
+}
 
 /** A node editor on a stand-in session whose commits are counted and reported back, as the page does. */
 function setUp(areas) {
@@ -93,11 +97,13 @@ test('"Make Area" shows with two or more selected Nodes that aren\'t Variants', 
   assert.equal(shown(make), true);
 });
 
-test('"Make Area" asks for a label and makes the Area, without Variants, in one undo step', () => {
+test('"Make Area" asks for a label in a dialog and makes the Area, without Variants, in one undo step', async () => {
   const { editor, session, countHost, panelHost } = setUp([{ id: 'x', label: 'Other', members: ['c'] }]);
   editor.setSelection(['a', 'v', 'b']);
   button(countHost, 'Make Area').dispatchEvent({ type: 'click' });
-  assert.equal(prompted.length, 1);
+  assert.match(dom.textOf(textDialog()), /Label the Area/);
+  assert.equal(session.commits, 0);
+  await answer('  Fagkontakter ');
   assert.equal(session.commits, 1);
   const made = session.scenario.areas[1];
   assert.equal(made.label, 'Fagkontakter');
@@ -107,12 +113,16 @@ test('"Make Area" asks for a label and makes the Area, without Variants, in one 
   assert.equal(named(areaPanel(panelHost), 'label').value, 'Fagkontakter');
 });
 
-test('"Make Area" makes nothing when the label is left blank', () => {
+test('"Make Area" makes nothing when the label is left blank or the dialog cancelled', async () => {
   const { editor, session, countHost } = setUp();
-  globalThis.prompt = () => '  ';
   editor.setSelection(['a', 'b']);
   button(countHost, 'Make Area').dispatchEvent({ type: 'click' });
+  await answer('  ');
+  button(countHost, 'Make Area').dispatchEvent({ type: 'click' });
+  textDialog().close('');
+  await new Promise(setImmediate);
   assert.equal(session.commits, 0);
+  assert.equal(textDialog(), undefined);
 });
 
 test('clicking a label tab selects every member and opens the Area panel', () => {

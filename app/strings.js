@@ -161,6 +161,7 @@ const en = {
   'picker.deleteExplain':
     'Its Nodes, Relationships and Signals are deleted too. This cannot be undone in the app.',
   'picker.cancel': 'Cancel',
+  'dialog.ok': 'OK',
   'picker.fieldName': 'Name',
   'picker.fieldDescription': 'Description',
   'picker.actionsFor': ({ name }) => `Actions for ${name}`,

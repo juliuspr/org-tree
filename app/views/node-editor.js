@@ -42,6 +42,7 @@ import { createNodePanel } from './node-panel.js';
 import { confirmDeleteProgrammeGroup } from './programme-group-delete.js';
 import { programmeGroupSection } from './programme-group-section.js';
 import { relationshipSection } from './relationship-editor.js';
+import { askText } from './text-dialog.js';
 import { askVariantProgramme } from './variant-dialog.js';
 import { variantSection } from './variant-section.js';
 
@@ -113,14 +114,17 @@ export function createNodeEditor({ session, svg, toolbarHost, panelHost, countHo
   }
 
   /** Ask for a name and put the selected Programmes in a new Programme group. */
-  function groupSelection() {
+  async function groupSelection() {
     const programmes = selectedProgrammes();
     if (!programmes) return;
     // Programmes run together often share a name (Kirkemusikk BA, MA, VU): suggest it.
     const names = new Set(programmes.map((p) => p.name));
-    const name = prompt(t('programmeGroup.namePrompt'), names.size === 1 ? programmes[0].name : '');
-    if (!name?.trim()) return;
-    const { scenario, group } = groupProgrammes(session.scenario, programmes.map((p) => p.id), name);
+    const name = await askText(t('programmeGroup.namePrompt'), names.size === 1 ? programmes[0].name : '');
+    if (!name) return;
+    // The Scenario may have changed under the open dialog (live reload): group what is still there.
+    const current = selectedProgrammes();
+    if (!current) return;
+    const { scenario, group } = groupProgrammes(session.scenario, current.map((p) => p.id), name);
     commitKeepingFrames(session, scenario);
     select(group.id);
   }
@@ -132,11 +136,13 @@ export function createNodeEditor({ session, svg, toolbarHost, panelHost, countHo
   }
 
   /** Ask for a label and make an Area of the selected Nodes, then open it. */
-  function makeArea() {
+  async function makeArea() {
+    if (!selectedForArea()) return;
+    const label = await askText(t('area.labelPrompt'));
+    if (!label) return;
+    // The Scenario may have changed under the open dialog (live reload): make it of what is still there.
     const nodes = selectedForArea();
     if (!nodes) return;
-    const label = prompt(t('area.labelPrompt'), '');
-    if (!label?.trim()) return;
     const { scenario, area } = addArea(session.scenario, nodes.map((n) => n.id), label);
     session.commit(scenario);
     openArea(area.id);
@@ -165,9 +171,10 @@ export function createNodeEditor({ session, svg, toolbarHost, panelHost, countHo
     let scenario = session.scenario;
     // A Node whose type is required cannot be added until its list has a type.
     if (TYPE_LISTS[kind]?.required && typeListOf(scenario, kind).length === 0) {
-      const type = prompt(t(`edit.firstType.${kind}`));
-      if (!type?.trim()) return;
-      scenario = addNodeType(scenario, kind, type);
+      const type = await askText(t(`edit.firstType.${kind}`));
+      if (!type) return;
+      // The Scenario may have changed under the open dialog (live reload): add to the current one.
+      scenario = addNodeType(session.scenario, kind, type);
     }
     // A Variant cannot be added without its Programme.
     let programme;

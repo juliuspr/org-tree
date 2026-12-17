@@ -13,7 +13,7 @@
 // (as `dataset`), `hidden` and `classList` (reflecting their attributes), `textContent`, `contains`,
 // `querySelectorAll` and `querySelector` (simple selectors such as 'input, textarea',
 // '.node[data-id="n-1"]' or '[data-members~="n-1"]'), `before`, `after`, `parentElement`,
-// `focus`, `select` and `dispatchEvent`.
+// `focus`, `select`, `dispatchEvent`, a <dialog>'s `showModal` and `close`, and `document.body`.
 
 class Text {
   constructor(text) {
@@ -192,6 +192,17 @@ export class El {
    * Run this element's listener for `event.type` with the event's other fields
    * (e.g. `key`). Returns false if the listener called `preventDefault`, as in a browser.
    */
+  /** A <dialog>'s showModal and close: close sets returnValue and runs the 'close' listener. */
+  showModal() {
+    this.open = true;
+  }
+
+  close(value = '') {
+    this.open = false;
+    this.returnValue = value;
+    this.dispatchEvent({ type: 'close' });
+  }
+
   dispatchEvent(event) {
     let prevented = false;
     this.listeners[event.type]?.({
@@ -239,6 +250,7 @@ export function installFakeDom() {
     createElementNS: (_ns, tag) => new El(tag, doc),
     querySelector: () => null,
   };
+  doc.body = new El('body', doc);
   globalThis.document = doc;
   globalThis.addEventListener = () => {};
   globalThis.removeEventListener = () => {};
