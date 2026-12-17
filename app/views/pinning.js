@@ -41,7 +41,8 @@ export function enablePinning({
   onGrab = () => {},
 }) {
   if (isReadOnly()) return () => {}; // no server: pins are shown, not changed
-  let drag = null;
+  let drag = null; // a Node or Programme group frame being dragged
+  let areaDrag = null; // an Area's label tab being dragged
 
   function onPointerDown(event) {
     if (event.button !== 0) return;
@@ -73,17 +74,28 @@ export function enablePinning({
   /** A press on the label tab of the Area `areaId`: a drag of its members, once it moves. */
   function pressAreaLabel(event, areaId) {
     event.preventDefault(); // never pans the canvas; the click still reaches the editor
-    drag = { area: areaId, pointerId: event.pointerId, startX: event.clientX, startY: event.clientY, from: null, offset: null };
+    areaDrag = { area: areaId, pointerId: event.pointerId, startX: event.clientX, startY: event.clientY, from: null, offset: null };
+  }
+
+  /** How far the pointer of `press` has moved, in canvas units, or null while it is still within the threshold. */
+  function dragOffset(press, event, started) {
+    const dx = event.clientX - press.startX;
+    const dy = event.clientY - press.startY;
+    if (!started && Math.hypot(dx, dy) < DRAG_THRESHOLD) return null;
+    const { k } = viewport.state;
+    return { x: dx / k, y: dy / k };
   }
 
   function onPointerMove(event) {
+    if (areaDrag && event.pointerId === areaDrag.pointerId) {
+      const offset = dragOffset(areaDrag, event, areaDrag.offset);
+      if (offset) moveAreaBy(offset);
+      return;
+    }
     if (!drag || event.pointerId !== drag.pointerId) return;
-    const dx = event.clientX - drag.startX;
-    const dy = event.clientY - drag.startY;
-    if (!drag.offset && !drag.position && Math.hypot(dx, dy) < DRAG_THRESHOLD) return;
-    const { k } = viewport.state;
-    if (drag.area) return moveAreaBy(drag, { x: dx / k, y: dy / k });
-    drag.position = { x: drag.origin.x + dx / k, y: drag.origin.y + dy / k };
+    const offset = dragOffset(drag, event, drag.position);
+    if (!offset) return;
+    drag.position = { x: drag.origin.x + offset.x, y: drag.origin.y + offset.y };
     if (!drag.duplicate && !drag.moving) drag.moving = startMove(drag.id);
     if (drag.duplicate) {
       const { scenario, node } = duplicateNode(session.scenario, drag.id, drag.position);
@@ -93,7 +105,7 @@ export function enablePinning({
       preview(withId(scenario, node.id, drag.copy));
       svg.classList.add('duplicating');
     } else {
-      drag.offset = { x: dx / k, y: dy / k };
+      drag.offset = offset;
       preview(moveNodes(session.scenario, drag.moving.ids, drag.offset, drag.moving.from));
     }
     const dragged = drag.copy ? [drag.copy] : (drag.moving?.ids ?? []);
@@ -114,7 +126,7 @@ export function enablePinning({
   }
 
   /** Show the members of the dragged Area moved by `offset`, pinned where they are drawn at the start. */
-  function moveAreaBy(areaDrag, offset) {
+  function moveAreaBy(offset) {
     areaDrag.from ??= Object.fromEntries(pinPoints(layoutScenario(session.scenario)));
     areaDrag.offset = offset;
     preview(moveArea(session.scenario, areaDrag.area, offset, areaDrag.from));
@@ -125,13 +137,13 @@ export function enablePinning({
   }
 
   function onPointerUp(event) {
-    if (!drag || event.pointerId !== drag.pointerId) return;
-    if (drag.area) {
-      const { area, offset, from } = drag;
-      drag = null;
+    if (areaDrag && event.pointerId === areaDrag.pointerId) {
+      const { area, offset, from } = areaDrag;
+      areaDrag = null;
       if (offset) session.commit(moveArea(session.scenario, area, offset, from));
       return;
     }
+    if (!drag || event.pointerId !== drag.pointerId) return;
     const { id, position, moving, offset, onMarker, duplicate } = drag;
     drag = null;
     svg.classList.remove('duplicating');
@@ -145,8 +157,14 @@ export function enablePinning({
   }
 
   function onPointerCancel(event) {
+    if (areaDrag && event.pointerId === areaDrag.pointerId) {
+      const moved = areaDrag.offset;
+      areaDrag = null;
+      if (moved) preview(session.scenario);
+      return;
+    }
     if (!drag || event.pointerId !== drag.pointerId) return;
-    const moved = drag.position ?? drag.offset;
+    const moved = drag.position;
     drag = null;
     svg.classList.remove('duplicating');
     if (moved) preview(session.scenario);
