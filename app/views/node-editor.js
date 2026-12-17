@@ -26,7 +26,6 @@ import {
   isProgrammeOrGroup,
   membersOfArea,
   pinNode,
-  removalEffects,
   removeArea,
   removeAreaMember,
   removeNode,
@@ -42,7 +41,7 @@ import { addMenu } from './add-menu.js';
 import { createAreaPanel } from './area-panel.js';
 import { areaSection } from './area-section.js';
 import { pickNode } from './canvas-pick.js';
-import { deleteQuestion } from './delete-question.js';
+import { deleteQuestion, removalNames } from './delete-question.js';
 import { commitKeepingFrames } from './empty-frames.js';
 import { createNodePanel } from './node-panel.js';
 import { confirmDeleteProgrammeGroup } from './programme-group-delete.js';
@@ -308,13 +307,12 @@ export function createNodeEditor({ session, svg, toolbarHost, panelHost, countHo
     const scenario = session.scenario;
     const node = scenario.nodes.find((n) => n.id === id);
     if (node.kind === 'programme_group') {
-      const { relationships: touching, pathways, areas } = removalEffects(scenario, id);
-      const used = pathways.map(({ signal, pathway }) => `${signal.name}: ${pathway.name}`);
+      const { relationships: touching, pathways, areas } = removalNames(scenario, id);
       const name = (nodeId) => scenario.nodes.find((n) => n.id === nodeId)?.name ?? nodeId;
       const relationships = touching.map((r) =>
         t('programmeGroup.delete.relationship', { from: name(r.from), type: t(`relationship.${r.type}`), to: name(r.to) }),
       );
-      const answer = await confirmDeleteProgrammeGroup(scenario, node, { relationships, pathways: used, areas: areas.map((a) => a.label) });
+      const answer = await confirmDeleteProgrammeGroup(scenario, node, { relationships, pathways, areas });
       if (!answer) return;
       // The Scenario may have changed under the open dialog (live reload): delete from the current one.
       const current = session.scenario;
