@@ -418,10 +418,9 @@ dialog::backdrop { background: rgb(0 0 0 / 0.3); overflow: hidden; overscroll-be
 
 /* Areas (#58): a translucent outline in a soft tint around chosen Nodes,
    above the bands and behind everything else. The tints are named in
-   AREA_COLOURS (app/model/constants.js). Each island is made translucent as a
-   whole: its fill covers its edges inside it, so only the outline shows and
-   overlapping boxes don't darken. Only the label tab takes the pointer (for
-   its tooltip). */
+   AREA_COLOURS (app/model/constants.js). Drawn like a band: the tint at the
+   same strength and a dashed edge. Only the label takes the pointer (for its
+   tooltip, a click and a drag). */
 :root {
   --area-blue: light-dark(#bcd3ee, #34567d);
   --area-blue-ink: light-dark(#2f5d8a, #c9dcf2);
@@ -442,10 +441,7 @@ dialog::backdrop { background: rgb(0 0 0 / 0.3); overflow: hidden; overscroll-be
 .area-rose { --area-tint: var(--area-rose); --area-ink: var(--area-rose-ink); }
 .area-violet { --area-tint: var(--area-violet); --area-ink: var(--area-violet-ink); }
 .area-teal { --area-tint: var(--area-teal); --area-ink: var(--area-teal-ink); }
-.area-shape { opacity: 0.5; pointer-events: none; }
-/* Twice a band's edge, as the fill over it hides its inner half. */
-.area-edge rect { fill: none; stroke: var(--area-ink); stroke-opacity: 0.8; stroke-width: 2; stroke-dasharray: 6 4; }
-.area-fill rect { fill: var(--area-tint); stroke: none; }
+.area-shape { fill: var(--area-tint); fill-opacity: 0.45; stroke: var(--area-ink); stroke-opacity: 0.4; stroke-dasharray: 6 4; pointer-events: none; }
 .area-label rect { fill: transparent; }
 .area-label text { font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; fill: var(--area-ink); }
 .area-label { cursor: default; }
