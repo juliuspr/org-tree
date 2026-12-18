@@ -2,9 +2,9 @@
 // from the layout: it reads positions and sizes and never changes them.
 //
 // Each member's box (a Node, a Programme made taller by its Variants, or a
-// Programme group's frame) is padded by AREA_PADDING, half the gap between
-// neighbours in a row, so neighbours' boxes just touch and a padded box never
-// covers a Node that is not a member. Edges a little out of line are evened
+// Programme group's frame) is padded by AREA_PADDING, a little more than half
+// the gap between neighbours in a row, so there is room around the members
+// and a padded box still never reaches a Node that is not a member. Edges a little out of line are evened
 // out first, so the outline doesn't wobble.
 //
 // The shape is the smallest stepped shape around the padded boxes with no
@@ -20,9 +20,9 @@
 import { membersOfArea } from '../model/index.js';
 import { boxSize, GAP_X } from './layout.js';
 
-export const AREA_PADDING = GAP_X / 2;
+export const AREA_PADDING = 22;
 
-const CORRIDOR = AREA_PADDING; // a joining strip's width
+const CORRIDOR = GAP_X / 2; // a joining strip's width
 const EVEN = AREA_PADDING; // edges closer than this are evened out
 
 /**
@@ -67,7 +67,8 @@ function shapeOf(boxes, obstacles) {
     grid = gridOf([...rectsOf(grid), ...join(pieces, obstacles)], boxes);
   }
 
-  // Bite out the obstacles that reach the edge; the members stay whole.
+  // Bite out the obstacles that reach the edge. A bite can reach into a member's
+  // padding, so the members' boxes are put back whole after.
   const near = obstacles.filter((box) => overlap(box, bounds(rectsOf(grid))));
   const bites = near.map((box) => padded(box));
   grid = gridOf(rectsOf(grid), [...boxes, ...bites.flatMap((bite) => [bite, padded(bite, 1)])]);

@@ -5,7 +5,7 @@
 // pieces. The label sits at the top left of the shape. Areas never move a Node.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { boxSize, layoutScenario } from './helpers/layout.js';
+import { boxSize, GAP_X, layoutScenario } from './helpers/layout.js';
 
 // Loaded after the helper, which lets Node resolve the layout's import of d3-hierarchy.
 const { AREA_PADDING, areaOutlines } = await import('../app/render/area-outline.js');
@@ -15,7 +15,7 @@ const programme = (id, extra = {}) => ({ id, kind: 'programme', name: id, progra
 const role = (id, x, y) => ({ id, kind: 'role', name: id, position: { x, y } });
 const area = (members, id = 'a-1') => ({ id, label: id, members });
 
-// Pinned roles this far apart are neighbours: their padded boxes just touch.
+// Pinned roles this far apart are neighbours: their padded boxes touch.
 const ACROSS = 196;
 const DOWN = 60 + 2 * AREA_PADDING;
 
@@ -65,8 +65,8 @@ function covers(outline, box) {
   return corners(box).every((point) => inside(outline, point));
 }
 
-test('the padding is about 10 units', () => {
-  assert.ok(AREA_PADDING >= 8 && AREA_PADDING <= 14);
+test('the padding is more than half the gap between neighbours in a row, but less than all of it', () => {
+  assert.ok(AREA_PADDING > GAP_X / 2 && AREA_PADDING < GAP_X);
 });
 
 test('an Area of one Node is its box, padded, with the label at its top left', () => {

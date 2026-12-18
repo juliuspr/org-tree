@@ -11,4 +11,4 @@ registerHooks({
   },
 });
 
-export const { boxSize, layoutScenario, pinPoint } = await import('../../app/render/layout.js');
+export const { boxSize, GAP_X, layoutScenario, pinPoint } = await import('../../app/render/layout.js');
