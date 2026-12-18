@@ -2,7 +2,7 @@
 // (types the UI leaves out, such as Appoints, are not listed). Hiding works with a class on the
 // canvas (`hide-<type>`), so it survives every redraw. The choice is kept for
 // the rest of the visit, across Scenarios and reloads (in the tab's
-// sessionStorage, so a new tab starts with everything shown), as is whether
+// sessionStorage, so a new tab starts with only Line and Membership shown), as is whether
 // the box is collapsed. Show all and Show none switch every listed type at
 // once. While any type is hidden the heading counts what is shown, so a
 // collapsed box never hides that.
@@ -11,6 +11,9 @@ import { RELATIONSHIP_TYPES, isShownRelationshipType } from '../model/index.js';
 import { t } from '../strings.js';
 
 const STORAGE_KEY = 'org-tree.relationshipToggles';
+
+/** The types shown when the tab has no choice saved; the rest start hidden. */
+const SHOWN_AT_FIRST = new Set(['line', 'membership']);
 
 /** The tab's sessionStorage, or null where there is none (or it refuses). */
 function storage() {
@@ -26,9 +29,9 @@ function load() {
     const saved = JSON.parse(storage()?.getItem(STORAGE_KEY) ?? 'null');
     if (saved) return { hidden: new Set(saved.hidden ?? []), collapsed: saved.collapsed === true };
   } catch {
-    // Unreadable: start with everything shown.
+    // Unreadable: start as a new tab does.
   }
-  return { hidden: new Set(), collapsed: false };
+  return { hidden: new Set(RELATIONSHIP_TYPES.filter((type) => isShownRelationshipType(type) && !SHOWN_AT_FIRST.has(type))), collapsed: false };
 }
 
 const { hidden, collapsed: wasCollapsed } = load();

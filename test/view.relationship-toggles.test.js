@@ -47,6 +47,16 @@ const board = {
   signals: [],
 };
 
+test('a new tab starts with only Line and Membership shown', async () => {
+  const fresh = await import('../app/views/relationship-toggles.js?new-tab');
+  const svg = canvas();
+  const legend = fresh.relationshipToggles(svg);
+  const checked = rows(legend).filter((li) => 'checked' in box(li).attrs).map((li) => dom.textOf(li));
+  assert.deepEqual(checked, ['Line', 'Membership']);
+  assert.ok(!svg.classes.has('hide-line') && !svg.classes.has('hide-membership'));
+  assert.ok(svg.classes.has('hide-advises'));
+});
+
 test('the legend leaves out Appoints', () => {
   const legend = relationshipToggles(canvas());
   assert.ok(row(legend, 'Advises'));
@@ -89,6 +99,7 @@ test('Show none turns every type off, and Show all turns them back on', () => {
 
 test('the box collapses under its heading, and stays collapsed when drawn again', () => {
   const legend = relationshipToggles(canvas());
+  dom.find(legend, (el) => el.tag === 'button' && dom.textOf(el) === 'Show all')[0].dispatchEvent({ type: 'click' });
   assert.equal(legend.tag, 'details');
   assert.ok('open' in legend.attrs, 'open at first');
   assert.equal(dom.textOf(dom.find(legend, (el) => el.tag === 'summary')[0]), 'Relationships shown');
@@ -122,6 +133,7 @@ test('what is hidden and whether the box is collapsed survive a reload of the ta
 
 test('the heading counts what is shown when some types are hidden', () => {
   const legend = relationshipToggles(canvas());
+  dom.find(legend, (el) => el.tag === 'button' && dom.textOf(el) === 'Show all')[0].dispatchEvent({ type: 'click' });
   const heading = () => dom.textOf(dom.find(legend, (el) => el.tag === 'summary')[0]);
   const total = rows(legend).length;
   assert.equal(heading(), 'Relationships shown');
