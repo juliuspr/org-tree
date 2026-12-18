@@ -1,0 +1,46 @@
+{
+  "areas": [
+    {
+      "id": "a-lm8ne7",
+      "label": "Komiteer - klassisk",
+      "members": [
+        "n-06lr9d",
+        "n-lqb299",
+        "n-40z5wj",
+        "n-blynbp",
+        "n-ydkczv",
+        "n-9jzm62",
+        "n-bad0be",
+        "n-m7dbl6"
+      ],
+      "colour": "blue"
+    },
+    {
+      "id": "a-ql5dn0",
+      "label": "Ledelse",
+      "members": [
+        "n-cfh8pf",
+        "n-fyt37f",
+        "n-0puchc",
+        "n-7trqwn",
+        "n-9rnj6p",
+        "n-8uk9gc",
+        "n-fdotgc"
+      ],
+      "colour": "amber"
+    },
+    {
+      "id": "a-g9e3qo",
+      "label": "Ledergrupper - studier",
+      "members": [
+        "n-ic04ll",
+        "n-w8jwdq",
+        "n-s0pffz",
+        "n-evpxhu",
+        "n-5xvizn",
+        "n-edyd0p"
+      ],
+      "colour": "amber"
+    }
+  ]
+}

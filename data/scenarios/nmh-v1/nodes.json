@@ -69,8 +69,8 @@
       "kind": "role",
       "name": "Rektor",
       "position": {
-        "x": 100,
-        "y": 61
+        "x": 85,
+        "y": 55
       },
       "roleType": "Rektor"
     },
@@ -79,8 +79,8 @@
       "kind": "role",
       "name": "Direktør",
       "position": {
-        "x": 1921,
-        "y": 60
+        "x": 1773,
+        "y": 70
       },
       "roleType": "Direktør"
     },
@@ -244,8 +244,8 @@
       "name": "Fagseksjonledere",
       "bodyType": "Ledergruppe",
       "position": {
-        "x": -383,
-        "y": -657
+        "x": -324,
+        "y": -231
       }
     },
     {
@@ -254,8 +254,8 @@
       "name": "Studieledere",
       "bodyType": "Ledergruppe",
       "position": {
-        "x": -1261,
-        "y": 337
+        "x": -1804,
+        "y": 313
       }
     },
     {
@@ -437,23 +437,13 @@
       }
     },
     {
-      "id": "n-mgkye1",
-      "kind": "body",
-      "name": "Pedagogiske emner",
-      "bodyType": "Komité",
-      "position": {
-        "x": -300,
-        "y": 1581
-      }
-    },
-    {
       "id": "n-oolyhg",
       "kind": "body",
       "name": "EXMUS",
       "bodyType": "Komité",
       "position": {
-        "x": -507,
-        "y": 1580
+        "x": -1293,
+        "y": 4
       }
     },
     {
@@ -462,8 +452,18 @@
       "name": "Musikerhelse",
       "bodyType": "Komité",
       "position": {
-        "x": -507,
-        "y": 1655
+        "x": -1293,
+        "y": 79
+      }
+    },
+    {
+      "id": "n-xuvzeh",
+      "kind": "body",
+      "name": "Musikken i perspektiv",
+      "bodyType": "Komité",
+      "position": {
+        "x": -1105,
+        "y": 7
       }
     },
     {
@@ -846,8 +846,8 @@
       "name": "Klassisk",
       "bodyType": "Ledergruppe",
       "position": {
-        "x": -1946,
-        "y": 344
+        "x": -2157,
+        "y": 313
       }
     },
     {
@@ -856,8 +856,8 @@
       "name": "IJ/Folkemusikk/FRI-",
       "bodyType": "Ledergruppe",
       "position": {
-        "x": -2456,
-        "y": 333
+        "x": -2652,
+        "y": 313
       }
     },
     {
@@ -866,8 +866,8 @@
       "name": "Pedagogiske emner",
       "bodyType": "Ledergruppe",
       "position": {
-        "x": -3256,
-        "y": 381
+        "x": -3229,
+        "y": 313
       }
     },
     {
@@ -876,8 +876,8 @@
       "name": "TUP-klassisk",
       "bodyType": "Ledergruppe",
       "position": {
-        "x": -3761,
-        "y": 390
+        "x": -3639,
+        "y": 313
       }
     },
     {
@@ -886,8 +886,8 @@
       "name": "TUP-tenketank",
       "bodyType": "Ledergruppe",
       "position": {
-        "x": -4152,
-        "y": 369
+        "x": -3984,
+        "y": 313
       }
     },
     {
@@ -2313,8 +2313,8 @@
       "kind": "role",
       "name": "Undervisere IJ",
       "position": {
-        "x": -1414,
-        "y": -648
+        "x": -1407,
+        "y": -664
       },
       "roleType": "Underviser"
     },
@@ -2323,8 +2323,8 @@
       "kind": "role",
       "name": "Undervisere folkemusikk",
       "position": {
-        "x": -1409,
-        "y": -567
+        "x": -1407,
+        "y": -583
       },
       "roleType": "Underviser"
     },
