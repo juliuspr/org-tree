@@ -2007,8 +2007,8 @@
       "kind": "course",
       "name": "Blåseensemble",
       "position": {
-        "x": -108,
-        "y": 2080
+        "x": 136,
+        "y": 2103
       },
       "code": "BLENS"
     },
@@ -2041,6 +2041,24 @@
       }
     },
     {
+      "id": "n-z3e4yd",
+      "kind": "course_part",
+      "name": "Masterprosjekt",
+      "position": {
+        "x": -1727,
+        "y": 2336
+      }
+    },
+    {
+      "id": "n-qweyw4",
+      "kind": "course_part",
+      "name": "Interpretasjonsseminar",
+      "position": {
+        "x": -1939,
+        "y": 2333
+      }
+    },
+    {
       "id": "n-sj6xjn",
       "kind": "course_part",
       "name": "Innstudering og akkompagnement",
@@ -2063,8 +2081,8 @@
       "kind": "course_part",
       "name": "Klassetimer",
       "position": {
-        "x": -1463,
-        "y": 2477
+        "x": -1472,
+        "y": 2421
       }
     },
     {
@@ -2144,7 +2162,7 @@
         "y": -1270
       },
       "roleType": "Underviser",
-      "headcount": 38
+      "headcount": 18
     },
     {
       "id": "n-8ya5ji",
@@ -2155,7 +2173,7 @@
         "y": -1344
       },
       "roleType": "Underviser",
-      "headcount": 38
+      "headcount": 14
     },
     {
       "id": "n-ci1jyq",
@@ -2166,7 +2184,7 @@
         "y": -1419
       },
       "roleType": "Underviser",
-      "headcount": 38
+      "headcount": 8
     },
     {
       "id": "n-9m1ikc",
@@ -2186,7 +2204,8 @@
         "x": -1411,
         "y": -1193
       },
-      "roleType": "Underviser"
+      "roleType": "Underviser",
+      "headcount": 11
     },
     {
       "id": "n-ngendj",
@@ -2412,8 +2431,8 @@
       "kind": "stakeholder",
       "name": "Studenter",
       "position": {
-        "x": -381,
-        "y": -1348
+        "x": 155,
+        "y": -1189
       }
     },
     {
@@ -2662,6 +2681,15 @@
       "name": "Prosjektbasert hovedinstrumentvariant",
       "programme": "n-258pct",
       "initials": "PB"
+    },
+    {
+      "id": "n-vudbng",
+      "kind": "stakeholder",
+      "name": "Akkompagnatører",
+      "position": {
+        "x": -1175,
+        "y": 2656
+      }
     }
   ]
 }

@@ -1467,6 +1467,60 @@
       "type": "membership",
       "from": "n-m7dbl6",
       "to": "n-w8jwdq"
+    },
+    {
+      "id": "r-2qab9k",
+      "type": "part_of",
+      "from": "n-z3e4yd",
+      "to": "n-2gioxt"
+    },
+    {
+      "id": "r-uc78he",
+      "type": "stakeholder_of",
+      "from": "n-vudbng",
+      "to": "n-sj6xjn"
+    },
+    {
+      "id": "r-bdr3tp",
+      "type": "stakeholder_of",
+      "from": "n-vudbng",
+      "to": "n-zm2u50"
+    },
+    {
+      "id": "r-forfsn",
+      "type": "stakeholder_of",
+      "from": "n-vudbng",
+      "to": "n-tghyti"
+    },
+    {
+      "id": "r-lrnjm6",
+      "type": "stakeholder_of",
+      "from": "n-vudbng",
+      "to": "n-sos5zo"
+    },
+    {
+      "id": "r-i54yep",
+      "type": "part_of",
+      "from": "n-zm2u50",
+      "to": "n-2gioxt"
+    },
+    {
+      "id": "r-a4s13c",
+      "type": "part_of",
+      "from": "n-zm2u50",
+      "to": "n-v19mxl"
+    },
+    {
+      "id": "r-9sfjts",
+      "type": "part_of",
+      "from": "n-zm2u50",
+      "to": "n-vtkx2w"
+    },
+    {
+      "id": "r-mplcmc",
+      "type": "part_of",
+      "from": "n-qweyw4",
+      "to": "n-2gioxt"
     }
   ]
 }
